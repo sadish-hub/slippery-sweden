@@ -771,11 +771,12 @@ swedish-slipperiness-predictor/
 - Implement `fetchRoadWeather` (Trafikverket, if API key available)
 - Expand eval dataset: 10 hand-labeled weather scenarios
 
-### Phase 2: Full Agent Reasoning
+### Phase 2: Full Agent Reasoning & Persona
 - Enhance agent prompt with reasoning examples
+- **Integrate humour and Swedish sayings into agent persona/system prompt** (as specified in spec.md)
 - Add structured output schema for `AssessmentResponse`
 - Implement production guardrails
-- Expand eval dataset: 30+ cases with LLM-as-judge scoring
+- Expand eval dataset: 30+ cases with LLM-as-judge scoring (including humour appropriateness and Swedish saying authenticity checks)
 
 ### Phase 3: REST API & Production Readiness
 - Assessment controller with validation
