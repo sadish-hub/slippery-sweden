@@ -113,58 +113,88 @@ Can Sadish obtain a Trafikverket API key **before Phase 0**? If not, should we d
 
 ---
 
-## 3. LLM Judge Model Selection
+## 3. LLM Model Selection (Agent and Judge)
 
-**Context**: The eval strategy uses LLM-as-judge for fuzzy qualities (reasoning clarity, advice appropriateness). We need to decide which model evaluates the agent's output.
+**Context**: The eval strategy uses LLM-as-judge for fuzzy qualities (reasoning clarity, advice appropriateness). We need to decide which model runs the agent and which evaluates its output.
+
+**Important Note**: The original recommendation of "Gemini 1.5 Flash" is **outdated**. As of November 2026, the current Gemini model lineup has evolved significantly:
+
+**Current Gemini Models (Nov 2026)**:
+- **Gemini 3.8 Flash** (`gemini-3.8-flash`): Current stable Flash model, GA since Sept 2026. Most intelligent Flash model for long-horizon software, agents, and enterprise workflows.
+- **Gemini 3.6 Flash** (`gemini-3.6-flash`): Previous generation, still stable.
+- **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`): Low-latency, cost-effective for high-volume tasks.
+- **Gemini 4 Hydrogen** (`gemini-4-hydrogen`): GA general-purpose model for everyday coding, web apps, tool-using agents. Recommended upgrade from Gemini 3.8 Flash.
+- **Gemini 4 Carbon** and **Gemini 4 Neon**: More advanced Gemini 4 models for complex tasks.
+- **Gemini 3.1 Pro Preview** (`gemini-3.1-pro-preview`): Preview model optimized for precise agentic/tool workflows.
+
+**Deprecated Models**:
+- Gemini 2.5 Flash/Pro: Deprecated; auto-routes to Gemini 3.x as of Dec 1, 2026.
+- Gemini 1.5 Flash/Pro: No longer current.
+
+**Reference**: [Google Gemini API Models (Nov 2026)](https://aistudio.google.com/docs/models) and [Firebase AI Logic Model Support](https://firebase.google.com/docs/ai-logic/models)
 
 ### Options
 
-#### A. Use Same Model (Gemini 1.5 Flash)
+#### A. Gemini 3.8 Flash for Both Agent and Judge
 **Pros**:
 - Simpler config (one API key, one model)
-- Cheaper evals (Flash is free tier)
-- Consistency: judge uses same "worldview" as agent
+- Current stable Flash model (GA)
+- Free tier available
+- Good balance of capability and cost
 
 **Cons**:
 - Judge may be biased toward agent's reasoning style
-- Less capable judging than a more powerful model
-- Risk of judge missing subtle errors
+- Less capable than Gemini 4 models
 
-#### B. Use More Capable Model (Gemini 1.5 Pro or Sonnet)
+#### B. Gemini 4 Hydrogen for Agent, Same for Judge
 **Pros**:
-- Higher quality judgments
-- Less likely to miss subtle reasoning flaws
-- Better for nuanced criteria (e.g. "advice appropriateness")
+- Recommended by Google for tool-using agents
+- More capable than Flash models
+- Still general-purpose, not overkill
+- Unified 1M-token context window
 
 **Cons**:
-- More expensive (Pro is not free tier; Sonnet requires Anthropic API key)
-- Adds complexity (second API key, second model config)
+- More expensive than Flash
+- May be overkill for Phase 0 learning
+- Adds cost to evals
 
-#### C. Mix: Flash for Trajectory, Pro for Fuzzy Qualities
+#### C. Gemini 3.8 Flash for Agent, Gemini 4 Hydrogen for Judge
 **Pros**:
-- Cost-optimize: use Flash for deterministic checks (tool calls), Pro for nuanced grading
-- Best of both worlds
+- Cost-optimize: cheaper agent, more capable judge
+- Judge less biased toward agent's style
+- Best for catching subtle errors
 
 **Cons**:
-- Most complex setup
-- Harder to debug which judge is failing
+- More complex setup (two model configs)
+- Harder to debug
+
+#### D. Gemini 3.1 Pro Preview for Agent (Agentic Focus)
+**Pros**:
+- Optimized for "precise agentic/tool workflows"
+- May handle tool calling better
+
+**Cons**:
+- Preview status (less stable than GA)
+- Recommended to migrate to Gemini 4 Hydrogen eventually
 
 ### Recommendation
 
-**Start with Gemini 1.5 Flash (same model)** for Phase 0-1.
+**Phase 0-1: Gemini 3.8 Flash for both agent and judge.**
+
+**Phase 2+: Consider upgrading to Gemini 4 Hydrogen for the agent** (same model for judge, or keep Flash judge for cost).
 
 **Rationale**:
-1. **Simplicity**: One API key, one model, easier debugging
-2. **Cost**: Free tier is sufficient for eval dataset of 50-100 cases
-3. **Iterative improvement**: If judge quality is insufficient, we can upgrade to Pro in Phase 2 without changing eval logic (just model name)
-4. **Learning**: Understanding agent behavior is more important than perfect judge in Phase 0
+1. **Current and stable**: Gemini 3.8 Flash is GA and the latest Flash model
+2. **Simplicity**: One API key, one model, easier debugging
+3. **Cost**: Free tier sufficient for eval dataset of 50-100 cases
+4. **Iterative improvement**: Easy to upgrade to Gemini 4 Hydrogen later without changing logic (just model name)
+5. **Learning**: Understanding agent behavior is more important than maximum capability in Phase 0
 
-**Future**: Consider upgrading to Gemini 1.5 Pro for LLM-judge if:
-- Flash judge shows bias (high false positive/negative rate)
-- Fuzzy criteria (reasoning clarity) have poor inter-rater reliability
-- Budget allows (Sadish's Google Cloud credits)
+**Action Required**: Sadish to verify current model availability and pricing in his Google Cloud account before Phase 0, and choose:
+- **Gemini 3.8 Flash** (recommended for Phase 0)
+- **Gemini 4 Hydrogen** (if budget allows and immediate production quality desired)
 
-**Decision Point**: Sadish to confirm or override.
+**Decision Point**: Sadish to confirm model choice and verify access before implementation.
 
 ---
 
@@ -486,7 +516,97 @@ How should the approval workflow work during Phase 1+ implementation?
 
 ---
 
-## 11. Production Deployment (Out of Scope for Phase 0-1, But Plan Ahead)
+## 11. Humour Intensity and Swedish Saying Frequency
+
+**Context**: The spec now includes light humour and Swedish proverbs/sayings in agent responses. Need to decide on intensity, frequency, and translation approach.
+
+### Question
+How much humour and how many Swedish sayings should appear in responses? Should they be user-configurable?
+
+### Options
+
+#### A. Fixed Tone: Light Humour + Occasional Swedish Saying
+**Approach**:
+- Every response includes **one light quip or joke** (as specified)
+- Swedish saying appears **occasionally** (~20-30% of responses) when contextually appropriate
+- English translation/gloss always provided for Swedish phrases
+
+**Pros**:
+- Consistent persona across all users
+- Easier to evaluate (deterministic expectations)
+- Simple implementation (no config needed)
+
+**Cons**:
+- No user choice if they prefer serious/formal tone
+- May not fit all contexts (e.g. API used by another app)
+
+#### B. User-Configurable Tone (Three Levels)
+**Approach**:
+- **Off**: No humour, no Swedish sayings; purely factual assessment
+- **Light** (default): One quip per response; Swedish sayings occasional (~20-30%)
+- **Playful**: More frequent humour (up to 2 quips); Swedish sayings more common (~40-50%)
+
+**Config**: Optional query parameter `?tone=off|light|playful` or user setting (if auth added later)
+
+**Pros**:
+- User choice; fits different use cases
+- Professional users can get formal output
+- Culture enthusiasts can get more Swedish flavor
+
+**Cons**:
+- More complex implementation (three prompt variations)
+- Evaluation needs to cover all three modes
+- Risk of inconsistent quality across modes
+
+#### C. Swedish Saying Frequency: Contextual Only
+**Approach**:
+- Humour always present (one quip)
+- Swedish sayings appear **only when highly contextual** (e.g. "Det som göms i snö kommer fram vid tö" for thaw conditions)
+- Never forced; some responses may have no Swedish saying
+
+**Pros**:
+- Feels more natural; not gimmicky
+- Agent has flexibility to judge fit
+
+**Cons**:
+- Less predictable; harder to evaluate frequency
+
+#### D. Translation Approach: Always vs. Context-Dependent
+**Sub-question**: When Swedish saying is used, should English translation always be provided?
+
+- **Always translate**: More accessible, but verbose
+- **Translate well-known sayings optionally**: "Det finns inget dåligt väder..." is well-known enough to skip translation
+- **Translate obscure sayings always**: Rare proverbs get glossed
+
+### Recommendation
+
+**Option A + C + Translation approach: Context-dependent**
+
+**Specific Recommendations**:
+1. **Humour**: Always include one light quip/joke per response (as specified in spec)
+2. **Swedish sayings**: Appear only when highly contextual (~20-30% of responses); never forced
+3. **Translation**: 
+   - Always provide English gloss for sayings that are not extremely well-known
+   - "Det finns inget dåligt väder, bara dåliga kläder" → translation optional (very well-known)
+   - "Det som göms i snö kommer fram vid tö" → translation recommended (less common internationally)
+4. **No user configuration in Phase 0-1**: Keep it simple; add config in Phase 2+ if users request it
+
+**Rationale**:
+- **Predictable**: One quip always; Swedish saying when contextual = consistent eval criteria
+- **Natural**: Doesn't force Swedish phrases where they don't fit
+- **Accessible**: Translations provided for clarity, not assumed knowledge
+- **Testable**: Clear eval criteria (humour present, Swedish saying authentic if used, translation accurate)
+
+**Future Enhancement (Phase 2+)**: If API usage shows demand, add `?tone=off|light|playful` query parameter. For now, keep one tone.
+
+**Decision Point**: Sadish to confirm:
+- Is the recommended frequency appropriate? (one quip always, Swedish saying ~20-30%)
+- Should translation always be provided, or context-dependent?
+- Is user-configurability needed in Phase 0-1, or defer to Phase 2+?
+
+---
+
+## 12. Production Deployment (Out of Scope for Phase 0-1, But Plan Ahead)
 
 **Context**: Eventually, this may be deployed for real use. Where should it run?
 
@@ -527,7 +647,7 @@ How should the approval workflow work during Phase 1+ implementation?
 |---|----------|----------------|----------|-------|
 | 1 | Agent Framework | **Mastra** | P0 | Phase 0 |
 | 2 | Trafikverket API Key | **Defer to Phase 1** | P1 | Phase 1 |
-| 3 | LLM Judge Model | **Gemini 1.5 Flash (same model)** | P2 | Phase 0 |
+| 3 | LLM Model (Agent & Judge) | **Gemini 3.8 Flash** (current GA; verify before Phase 0) | P0 | Phase 0 |
 | 4 | Geocoding API | **Nominatim (free, cached)** | P1 | Phase 0 |
 | 5 | SMHI Forecast API | **SNOW1gv1 (current)** | P0 | Phase 1 |
 | 6 | Guardrail Scope | **Minimal (3 rules)** | P0 | Phase 2 |
@@ -535,7 +655,8 @@ How should the approval workflow work during Phase 1+ implementation?
 | 8 | Testing Strategy | **Mocks for units, live for integration, mocks for evals** | P1 | Phase 0 |
 | 9 | Error Handling | **Retry + graceful degradation** | P2 | Phase 1 |
 | 10 | Commit Approval | **Show diff + message before each commit** | P2 | Phase 1 |
-| 11 | Deployment | **Local dev (Phase 0-1); Fly.io later** | P3 | Phase 3+ |
+| 11 | Humour & Swedish Sayings | **One quip always; Swedish ~20-30% contextual; translation context-dependent** | P1 | Phase 1 |
+| 12 | Deployment | **Local dev (Phase 0-1); Fly.io later** | P3 | Phase 3+ |
 
 **Next Steps for Sadish**:
 1. Review all recommendations
