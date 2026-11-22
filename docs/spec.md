@@ -204,6 +204,13 @@ The agent has access to the following tools:
   - License: Custom API license (requires acceptance on registration)
   - Ref: [Trafikverket API docs](https://data.trafikverket.se/documentation/datacache)
 
+#### 5. `retrieveKnowledgeBase`
+- **Purpose**: Retrieve relevant safety and footwear guidance from RAG knowledge base
+- **Input**: `{ query: string, topK: number }`
+- **Output**: Array of relevant document chunks with metadata (source, URL, snippet)
+- **Data Source**: Curated winter-safety knowledge base (see RAG Knowledge Base section below)
+- **Implementation**: Vector similarity search against embedded documents
+
 #### Tool Selection Logic (Agent Prompt Guidance)
 
 The agent should:
@@ -211,7 +218,128 @@ The agent should:
 2. Fetch weather history to detect thaw-refreeze patterns
 3. Fetch forecast to understand upcoming conditions
 4. Optionally fetch road weather if available nearby (urban areas more likely to have stations)
-5. Synthesize all signals into assessment
+5. **Retrieve relevant safety/footwear guidance from knowledge base** (for grounding advice in authoritative sources)
+6. Synthesize all signals and retrieved context into assessment
+
+---
+
+## RAG Knowledge Base
+
+### Purpose
+
+Ground the agent's footwear and safety advice in **authoritative, citable sources** rather than relying solely on the LLM's pre-training. The knowledge base provides:
+- Evidence-based fall prevention guidance
+- Ice cleat and footwear selection criteria
+- Gritting/sanding practices and road conditions context
+- Citations for user transparency
+
+### Source Documents
+
+All sources are **publicly accessible, legally reusable**, and attribution is provided:
+
+#### 1. **1177 Vårdguiden: Fall Prevention for Older Adults**
+- **URL**: https://www.1177.se/olyckor--skador/skador-pa-overkropp-och-hofter/fallskador/
+- **License**: Public domain health information (1177 is Swedish public healthcare advice)
+- **Content**: 
+  - Risk factors for falls (balance, medication, alcohol)
+  - Indoor/outdoor safety measures
+  - Halkskydd (ice cleat) recommendations
+  - Training exercises (strength, balance)
+  - What to do if you fall
+- **Chunk examples**: "Använd halkskydd till dina skor, till exempel broddar", "Sanda eller salta vid ingången till ditt hus när det är halt"
+
+#### 2. **NTF (Nationalföreningen för Trafiksäkerhetens Främjande): Ice Cleat Guidance**
+- **URL**: https://ntf.se/konsumentupplysning/gaende/halkskydd/
+- **License**: Public traffic safety information
+- **Content**:
+  - CE-marked ice cleat selection criteria
+  - Different types of halkskydd (dubbade skor, löstagbara broddar)
+  - When to use/remove ice cleats (indoor vs outdoor)
+  - Statistics on fall injuries (2000 serious injuries/year)
+- **Chunk examples**: "Leta efter CE-märkta halkskydd", "Undvik att gå långa sträckor på barmark med halkskyddet på"
+
+#### 3. **Trafikverket: Winter Road Maintenance**
+- **URL**: https://www.trafikverket.se/resa-och-trafik/underhall/sa-skotervi-vagar/vintervaghallning/
+- **License**: Public infrastructure information
+- **Content**:
+  - Road classification (vägklass 1-5) and priority
+  - Salt vs. sand usage by road type
+  - Temperature limits for salt effectiveness (-6 to -10°C)
+  - Plowing timelines after snowfall
+- **Chunk examples**: "Högtrafikerade vägar (vägklass 1–3) saltas normalt", "Salt används vanligen vid temperaturer ner till cirka 6–10 minusgrader"
+
+#### 4. **Seniorval: Winter Walking Tips**
+- **URL**: https://seniorval.se/tips-och-guider/sa-undviker-du-att-halka
+- **License**: Public advisory content
+- **Content**:
+  - Walking technique for icy conditions (short steps, bent knees, hands out of pockets)
+  - Free broddar programs in some municipalities
+  - Practical tips (whole foot on ground, avoid distractions)
+
+### Ingestion Pipeline
+
+```
+1. Document Collection
+   ├─ Scrape/fetch source URLs (HTML/text)
+   ├─ Extract clean text (remove navigation, ads, etc.)
+   └─ Preserve metadata (URL, title, section, last-updated)
+
+2. Chunking Strategy
+   ├─ Semantic chunking by paragraph/section (~300-500 tokens per chunk)
+   ├─ Preserve context: include section heading in chunk metadata
+   └─ Overlap: 50-token overlap between consecutive chunks for continuity
+
+3. Embedding Generation
+   ├─ Model: gemini-embedding-2 (current, multimodal, 8192 token limit)
+   ├─ Dimension: 768 (recommended for storage efficiency)
+   ├─ Task type prefix: "RETRIEVAL_DOCUMENT: <text>" for document chunks
+   └─ Endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent
+
+4. Vector Storage
+   ├─ Store in chosen vector database (see open-questions.md)
+   ├─ Metadata fields: source, url, title, section, text, chunk_id, timestamp
+   └─ Index name: "winter-safety-kb"
+```
+
+**Reference**: [Google Gemini Embeddings API](https://ai.google.dev/gemini-api/docs/embeddings)
+
+### Retrieval at Inference
+
+When agent needs context:
+```typescript
+// 1. Embed user query or agent's intermediate reasoning
+const queryEmbedding = await embedQuery("ice cleats selection criteria");
+
+// 2. Vector similarity search (cosine similarity)
+const results = await vectorStore.query({
+  indexName: "winter-safety-kb",
+  queryVector: queryEmbedding,
+  topK: 3,  // Top 3 most relevant chunks
+  minScore: 0.7,  // Similarity threshold
+});
+
+// 3. Provide to agent as context
+// Agent cites sources in its response
+```
+
+### Citation Format
+
+Agent responses must cite retrieved sources:
+```
+"Ice cleats (broddar) are essential. CE-marked ice cleats provide tested grip on ice [1]. 
+Remove them indoors to avoid slipping on smooth floors [1]."
+
+[1] NTF Halkskydd Guide: https://ntf.se/konsumentupplysning/gaende/halkskydd/
+```
+
+### Licensing & Attribution
+
+- **1177 Vårdguiden**: Public Swedish healthcare information; attribution provided
+- **NTF**: Public traffic safety guidance; attribution provided
+- **Trafikverket**: Public infrastructure information; attribution provided
+- **Seniorval**: Public advisory content; attribution provided
+
+All sources allow redistribution for informational purposes with proper attribution. URLs are cited in agent responses for user verification.
 
 ---
 
@@ -239,14 +367,16 @@ The agent should:
 │  - SMHI Obs     │
 │  - SMHI Fcst    │
 │  - Trafikverket │
-└─────────────────┘
-         │
-         ▼
-┌─────────────────┐
-│  External APIs  │
-│  - SMHI         │
-│  - Trafikverket │
-│  - Nominatim    │
+│  - RAG Retrieval│
+└─────────┬───────┘
+          │
+          ├──────────────┐
+          ▼              ▼
+┌─────────────────┐  ┌─────────────────┐
+│  External APIs  │  │  Vector Store   │
+│  - SMHI         │  │  (Knowledge Base│
+│  - Trafikverket │  │   Embeddings)   │
+│  - Nominatim    │  └─────────────────┘
 └─────────────────┘
 ```
 
@@ -266,8 +396,20 @@ src/
       weather-history.tool.ts
       weather-forecast.tool.ts
       road-weather.tool.ts
+      rag-retrieval.tool.ts     # RAG knowledge base retrieval
     guardrails/
       safety-guardrail.ts       # Deterministic safety checks
+  
+  rag/
+    rag.module.ts               # RAG module
+    ingestion.service.ts        # Document ingestion pipeline
+    embedding.service.ts        # Gemini embedding generation
+    vector-store.service.ts     # Vector DB operations
+    sources/
+      1177-fallskador.md        # Ingested source documents
+      ntf-halkskydd.md
+      trafikverket-vinter.md
+      seniorval-tips.md
   
   assessment/
     assessment.module.ts
