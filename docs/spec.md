@@ -296,12 +296,22 @@ All sources are **publicly accessible, legally reusable**, and attribution is pr
    └─ Endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent
 
 4. Vector Storage
-   ├─ Store in chosen vector database (see open-questions.md)
+   ├─ **Vector Store**: PostgreSQL with pgvector extension
+   ├─ **Deployment**: Local PostgreSQL in Docker container (docker-compose)
+   ├─ **Testing**: Testcontainers for isolated integration tests
    ├─ Metadata fields: source, url, title, section, text, chunk_id, timestamp
    └─ Index name: "winter-safety-kb"
 ```
 
-**Reference**: [Google Gemini Embeddings API](https://ai.google.dev/gemini-api/docs/embeddings)
+**Vector Store Setup**:
+- **Database**: PostgreSQL with pgvector extension
+- **Local Development**: Docker Compose with `pgvector/pgvector` official image
+- **Benefits**: Single database for app data, embeddings, and eval results
+- **Testing**: Testcontainers for integration tests (isolated ephemeral containers)
+
+**Reference**: 
+- [Google Gemini Embeddings API](https://ai.google.dev/gemini-api/docs/embeddings)
+- [Mastra PgVector Integration](https://mastra.ai/integrations/vectors/pg)
 
 ### Retrieval at Inference
 

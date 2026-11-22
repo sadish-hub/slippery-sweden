@@ -778,7 +778,21 @@ swedish-slipperiness-predictor/
 - Implement production guardrails
 - Expand eval dataset: 30+ cases with LLM-as-judge scoring (including humour appropriateness and Swedish saying authenticity checks)
 
-### Phase 3: REST API & Production Readiness
+### Phase 3: RAG Knowledge Base
+- **PostgreSQL + pgvector setup**: 
+  - Create docker-compose.yml with `pgvector/pgvector:pg17` image
+  - Configure database schema for app data, embeddings, and eval results
+  - Install Testcontainers for integration tests
+  - Install `@mastra/pg` for vector operations
+- **Document ingestion pipeline**: scrape/clean 1177, NTF, Trafikverket, Seniorval sources
+- **Chunking strategy**: semantic chunking (~300-500 tokens/chunk, 50-token overlap)
+- **Embedding generation**: Gemini `gemini-embedding-2` (768 dimensions)
+- **Vector store integration**: Configure PgVector with HNSW or IVFFlat indexing
+- **Retrieval tool**: Implement `retrieveKnowledgeBase` agent tool
+- **RAG evals**: Retrieval precision/recall, groundedness, citation correctness
+- **Agent integration**: Update agent prompt to use retrieved context and cite sources
+
+### Phase 4: REST API & Production Readiness
 - Assessment controller with validation
 - Error handling & logging
 - OpenTelemetry tracing

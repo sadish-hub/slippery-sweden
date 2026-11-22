@@ -637,7 +637,182 @@ How much humour and how many Swedish sayings should appear in responses? Should 
 
 **Phase 2+**: If deployment needed, **Fly.io or Railway (C)** is the best fit for NestJS. Both have free tiers, simple Dockerfile deploys, and good support for background jobs (if evals run in CI).
 
-**Decision Point**: No decision needed now. This is a Phase 3+ concern.
+**Decision Point**: No decision needed now. This is a Phase 4+ concern.
+
+---
+
+## 13. Vector Store Choice for RAG Knowledge Base ✓ DECIDED
+
+**Context**: The RAG knowledge base needs a vector database to store and retrieve embeddings. Mastra supports multiple options.
+
+### Decision: PostgreSQL with pgvector (Local Docker)
+
+**Sadish's Choice**: Use PostgreSQL with pgvector extension, running locally in a Docker container.
+
+**Implementation Details**:
+- **Container**: `pgvector/pgvector` official Docker image
+- **Orchestration**: Docker Compose configuration
+- **Database Usage**: Single PostgreSQL database for:
+  - Application data (users, settings, etc.)
+  - Vector embeddings (knowledge base chunks)
+  - Eval results (test runs, metrics, historical data)
+- **Testing**: Testcontainers for integration tests (ephemeral isolated containers)
+
+**Setup**:
+```bash
+npm install @mastra/pg
+```
+
+**Docker Compose** (to be created in Phase 3):
+```yaml
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: slippery_sweden
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+```
+
+**Testcontainers Setup** (for integration tests):
+```typescript
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+
+const container = await new PostgreSqlContainer('pgvector/pgvector:pg17')
+  .withDatabase('test_db')
+  .start();
+```
+
+**Rationale**:
+1. **Unified data model**: One database for all persistent data
+2. **Local development**: Docker Compose runs locally, no external dependencies
+3. **Production-ready**: Same stack for dev and prod
+4. **Testing**: Testcontainers provide clean isolated test environments
+5. **Learning**: Practice with production-grade vector DB from the start
+
+**Reference**: [Mastra PgVector Docs](https://mastra.ai/integrations/vectors/pg)
+
+**Status**: ✓ Decided by Sadish (2026-11-22)
+
+---
+
+## 14. RAG Chunking Strategy
+
+**Context**: Source documents (1177, NTF, Trafikverket, Seniorval) must be split into chunks for embedding. Strategy affects retrieval quality.
+
+### Question
+How should documents be chunked for optimal retrieval?
+
+### Options
+
+#### A. Fixed-Size Chunking (Simple)
+**Approach**: Split by character/token count (e.g. 500 tokens per chunk).
+
+**Pros**: Simple to implement, predictable chunk sizes
+**Cons**: Can split mid-sentence or mid-thought; loses semantic coherence
+
+#### B. Semantic Chunking by Paragraph/Section
+**Approach**: Split at natural boundaries (paragraphs, section headings).
+
+**Pros**:
+- Preserves semantic units
+- Chunks represent complete thoughts
+- Section headings provide context
+
+**Cons**: Variable chunk sizes (some very short, some long)
+
+#### C. Sliding Window with Overlap
+**Approach**: Fixed-size chunks with overlap (e.g. 500 tokens, 50-token overlap).
+
+**Pros**:
+- Ensures context continuity across chunks
+- Retrieves chunks with partial matches
+
+**Cons**: Duplicate information in overlaps
+
+### Recommendation
+
+**Semantic chunking (B) with metadata + light overlap**:
+- **Primary split**: By paragraph or section
+- **Target size**: 300-500 tokens per chunk
+- **Overlap**: 50 tokens between consecutive chunks (sliding window on long sections)
+- **Metadata**: Include section heading, source, URL, timestamp
+
+**Example**:
+```json
+{
+  "chunk_id": "ntf-halkskydd-01",
+  "text": "Leta efter CE-märkta halkskydd, då vet du att det genomförts mätningar på friktion...",
+  "metadata": {
+    "source": "ntf-halkskydd",
+    "section": "Vad kan du som gångtrafikant göra",
+    "url": "https://ntf.se/konsumentupplysning/gaende/halkskydd/",
+    "timestamp": "2026-11-22"
+  }
+}
+```
+
+**Rationale**: Semantic chunking preserves meaning; overlap prevents edge-case misses; metadata enables filtering and citation.
+
+**Decision Point**: Sadish to confirm chunking strategy.
+
+---
+
+## 15. RAG Source Document Selection
+
+**Context**: The spec lists 4 initial sources (1177, NTF, Trafikverket, Seniorval). Should we include more?
+
+### Question
+Which additional sources (if any) should be ingested into the knowledge base?
+
+### Options
+
+#### A. Start with Specified 4 Sources Only
+**Approach**: 1177 fallskador, NTF halkskydd, Trafikverket vinter, Seniorval tips.
+
+**Pros**:
+- Manageable scope for Phase 3
+- High-quality, authoritative sources
+- All verified as publicly accessible with proper licensing
+
+**Cons**: Limited coverage (no commercial footwear reviews, no municipality-specific guidance)
+
+#### B. Add Municipality Winter Maintenance Pages
+**Approach**: Scrape Stockholm, Gothenburg, Malmö city pages on sanding/gritting schedules.
+
+**Pros**: Hyperlocal context (e.g. "Nacka prioritizes main roads first")
+**Cons**: Many municipalities; maintenance schedules change frequently; attribution complex
+
+#### C. Add Footwear Retailer Guidance (e.g. Icebug, Stadium)
+**Approach**: Include commercial ice cleat product guides.
+
+**Pros**: Detailed product comparisons, usage tips
+**Cons**: Commercial bias; licensing unclear; may appear as endorsements
+
+#### D. Add Medical Research (Fall Prevention Studies)
+**Approach**: Ingest academic papers on ice cleat effectiveness, fall biomechanics.
+
+**Pros**: Evidence-based, authoritative
+**Cons**: Dense technical language; may not translate well to user advice; licensing varies
+
+### Recommendation
+
+**Start with 4 specified sources** (Option A) for Phase 3.
+
+**Phase 4 expansion**: Add Stockholm city winter maintenance page + 1177 balance training guide (both public, relevant).
+
+**Avoid** commercial content (C) and academic papers (D) for now—risk of bias/complexity.
+
+**Rationale**: The 4 specified sources provide comprehensive coverage of safety, footwear, and road conditions. Quality > quantity for RAG. Can always add more sources later based on retrieval gaps identified in evals.
+
+**Decision Point**: Sadish to confirm initial source list. If he wants hyperlocal context, add Stockholm city page in Phase 3.
 
 ---
 
@@ -655,17 +830,21 @@ How much humour and how many Swedish sayings should appear in responses? Should 
 | 8 | Testing Strategy | **Mocks for units, live for integration, mocks for evals** | P1 | Phase 0 |
 | 9 | Error Handling | **Retry + graceful degradation** | P2 | Phase 1 |
 | 10 | Commit Approval | **Show diff + message before each commit** | P2 | Phase 1 |
-| 11 | Humour & Swedish Sayings | **One quip always; Swedish ~20-30% contextual; translation context-dependent** | P1 | Phase 1 |
-| 12 | Deployment | **Local dev (Phase 0-1); Fly.io later** | P3 | Phase 3+ |
+| 11 | Humour & Swedish Sayings | **One quip always; Swedish ~20-30% contextual; translation context-dependent** | P1 | Phase 2 |
+| 12 | Deployment | **Local dev (Phase 0-2); Fly.io later** | P3 | Phase 4+ |
+| 13 | Vector Store | **✓ pgvector (local Docker) - DECIDED** | P1 | Phase 3 |
+| 14 | RAG Chunking | **Semantic by paragraph/section, 300-500 tokens, 50-token overlap** | P1 | Phase 3 |
+| 15 | RAG Source Documents | **Start with 4 specified (1177, NTF, Trafikverket, Seniorval)** | P1 | Phase 3 |
 
 **Next Steps for Sadish**:
 1. Review all recommendations
 2. Confirm or override decisions marked P0 (blocking Phase 0)
 3. Register for Trafikverket API key (for Phase 1 readiness)
-4. Approve Phase 0 plan, then implementation begins
+4. Confirm RAG decisions (vector store, chunking, sources) for Phase 3
+5. Approve Phase 0 plan, then implementation begins
 
 ---
 
-**Version**: 1.0  
-**Last Updated**: 2026-11-19  
+**Version**: 1.1  
+**Last Updated**: 2026-11-22  
 **Awaiting**: Sadish's review and approval
