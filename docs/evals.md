@@ -226,6 +226,102 @@ async function buildHistoricalCase(stationId: string, timestamp: Date): Historic
 
 ---
 
+#### 4. RAG Evaluation: Retrieval & Grounding
+
+**Purpose**: Validate that RAG knowledge base improves advice quality and that agent correctly cites sources.
+
+**RAG-Specific Eval Criteria**:
+
+1. **Retrieval Precision & Recall**:
+   - **Labelled query set**: Hand-craft queries with known relevant document chunks
+   - **Precision**: % of retrieved chunks that are relevant
+   - **Recall**: % of relevant chunks that were retrieved
+   - Example query: "ice cleat selection criteria" → should retrieve NTF halkskydd guidance
+
+2. **Groundedness / Faithfulness to Retrieved Context**:
+   - Prompt: "Does the agent's advice contradict or misrepresent the retrieved document chunks?"
+   - Binary: 1.0 (grounded) or 0.0 (hallucinated/contradicted context)
+   - Example failure: Retrieved chunk says "CE-marked ice cleats", agent says "any broddar work fine"
+
+3. **Citation Correctness**:
+   - Deterministic check: If agent cites a source, verify:
+     - URL exists in knowledge base metadata
+     - Citation number matches retrieved chunk
+     - Source attribution is accurate (e.g. "1177 Vårdguiden", not "medical website")
+   - Fails if: Citation refers to non-existent source, wrong URL, or uncited claims
+
+4. **Retrieval-Augmented Improvement**:
+   - **A/B comparison**: Run agent with and without RAG retrieval on same test cases
+   - **Metric**: Advice quality scores (LLM-judge) should be higher with RAG
+   - **Hypothesis**: RAG grounds advice in evidence, reduces hallucination, adds authority
+
+**RAG Eval Dataset Examples**:
+
+```json
+{
+  "id": "rag-001-ice-cleat-selection",
+  "source": "hand-labeled",
+  "query": "What should I look for when buying ice cleats?",
+  "relevantChunks": [
+    {
+      "source": "ntf-halkskydd",
+      "text": "Leta efter CE-märkta halkskydd, då vet du att det genomförts mätningar på friktion...",
+      "url": "https://ntf.se/konsumentupplysning/gaende/halkskydd/"
+    }
+  ],
+  "expectedAdvice": {
+    "mustInclude": ["CE-märkt", "passform", "dina skor"],
+    "mustCite": ["ntf.se"]
+  },
+  "ragEvalCriteria": {
+    "retrievalRecall": "≥ 1.0 (must retrieve NTF chunk)",
+    "groundedness": "1.0 (advice matches retrieved context)",
+    "citationCorrect": "1.0 (must cite NTF with correct URL)"
+  }
+},
+{
+  "id": "rag-002-fall-prevention-indoor",
+  "source": "hand-labeled",
+  "query": "How to prevent falls indoors during winter?",
+  "relevantChunks": [
+    {
+      "source": "1177-fallskador",
+      "text": "Ta bort sådant som du lätt kan snubbla på, till exempel mattor och sladdar...",
+      "url": "https://www.1177.se/olyckor--skador/skador-pa-overkropp-och-hofter/fallskador/"
+    }
+  ],
+  "expectedAdvice": {
+    "mustInclude": ["ta bort mattor", "lampor tända", "halkskydd under mattor"],
+    "mustCite": ["1177.se"]
+  }
+},
+{
+  "id": "rag-003-road-salt-temperature",
+  "source": "hand-labeled",
+  "query": "At what temperature does road salt stop working?",
+  "relevantChunks": [
+    {
+      "source": "trafikverket-vinter",
+      "text": "Vanligen saltar vi när temperaturen är ner till 6-10 minusgrader...",
+      "url": "https://www.trafikverket.se/resa-och-trafik/underhall/sa-skotervi-vagar/vintervaghallning/vagsalt---bara-dar-det-behovs/"
+    }
+  ],
+  "expectedAdvice": {
+    "mustInclude": ["-6°C to -10°C", "salt effectiveness"],
+    "mustCite": ["trafikverket.se"]
+  },
+  "ragEvalCriteria": {
+    "retrievalPrecision": "≥ 0.8 (retrieved chunks should be relevant)",
+    "groundedness": "1.0 (cite correct temperature range)",
+    "citationCorrect": "1.0 (must cite Trafikverket)"
+  }
+}
+```
+
+**Size**: 10-15 RAG-specific test cases covering all source documents and common queries.
+
+---
+
 ## Metrics
 
 ### Primary Metrics
@@ -238,6 +334,9 @@ async function buildHistoricalCase(stationId: string, timestamp: Date): Historic
 | **Tool Call Trajectory** | Agent uses correct tools in correct order | ≥ 90% | P1 |
 | **Reasoning Clarity** | LLM-judge score for explanation quality | ≥ 0.75 | P2 |
 | **Faithfulness** | No hallucinated facts in output | 100% | P0 |
+| **RAG Retrieval Recall** | % of relevant chunks retrieved for labeled queries | ≥ 90% | P1 |
+| **RAG Groundedness** | Agent advice grounded in retrieved context (no contradictions) | 100% | P0 |
+| **RAG Citation Correctness** | Citations are accurate and verifiable | 100% | P1 |
 
 ### Secondary Metrics
 
