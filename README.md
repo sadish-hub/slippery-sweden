@@ -2,52 +2,200 @@
 
 A learning project exploring agentic AI with evaluations in a real-world context: predicting winter road and sidewalk conditions in Sweden.
 
-## Purpose
+## Phase 0: Foundation Complete ✅
 
-This project serves as a hands-on learning environment for **Sadish** to explore:
+This is Phase 0 implementation - establishing the foundation with one working geocoding tool.
 
-- **Agentic AI patterns**: Building agents that reason over external data sources and make contextual judgments
-- **Evaluation-driven development**: Creating comprehensive eval sets that combine hand-labeled scenarios, real-world ground truth, and LLM-as-judge metrics
-- **Production guardrails**: Implementing safety checks that catch dangerous misses without replacing agent reasoning
+### What's Implemented
 
-## The Problem
+- **NestJS Project Structure** with TypeScript strict mode
+- **Mastra Agent Integration** with Google Gemini model
+- **Geocoding Tool** using Nominatim API (OpenStreetMap)
+  - Rate-limited (1 req/sec as per Nominatim guidelines)
+  - Restricted to Swedish locations
+  - Proper User-Agent header
+- **Evaluation Harness** with 5 hand-labeled test cases
+- **Test-Driven Development** with 30 passing tests
+  - 91.66% statement coverage
+  - 70.27% branch coverage
+  - 100% function coverage
 
-Winter weather in Sweden creates unpredictable walking conditions. Snow that falls and refreezes becomes icy; thaw-then-freeze cycles create black ice; fresh snow stays soft at steady cold. Standard weather apps show temperature and precipitation but don't translate this into actionable advice: "Should I wear ice cleats today?" or "Will my white sneakers survive the walk to the station?"
+### Tech Stack
 
-This app takes an area name (e.g. "Nacka, Stockholm"), fetches relevant weather data, and uses an AI agent to reason about slipperiness risk and appropriate footwear.
+- **Framework**: NestJS (TypeScript)
+- **Agent Framework**: Mastra (`@mastra/core`)
+- **AI Model**: Google Gemini (configurable via `GEMINI_MODEL` env var)
+- **Testing**: Vitest with coverage reporting
+- **Geocoding API**: Nominatim (OpenStreetMap)
 
-## Approach
+## Setup
 
-- **NestJS backend** (TypeScript)
-- **Google Gemini model** for agent reasoning
-- **Evaluation-first development**: eval set drives quality, not hard-coded rules
-- **Data sources**: SMHI (Swedish meteorology) and Trafikverket (road weather stations)
-- **Lightweight guardrails**: deterministic checks catch only the most obvious dangerous misses
+### Prerequisites
 
-## Current Status
+- Node.js 20+ and npm
+- Google API key for Gemini (optional for Phase 0 - tests use mocks)
 
-**Planning phase**: This repository contains specifications and planning documents only. Implementation begins after Sadish reviews and approves the approach.
+### Installation
 
-## Repository Structure
+```bash
+# Install dependencies
+npm install
+
+# Copy environment template
+cp .env.example .env
+
+# Edit .env and add your GOOGLE_API_KEY (optional for Phase 0)
+```
+
+### Environment Variables
+
+Create a `.env` file based on `.env.example`:
+
+```bash
+NODE_ENV=development
+PORT=3000
+GEMINI_MODEL=gemini-3.8-flash
+GOOGLE_API_KEY=your_google_api_key_here  # Optional for Phase 0
+LOG_LEVEL=info
+```
+
+## Development
+
+```bash
+# Run tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with coverage
+npm run test:cov
+
+# Build the project
+npm run build
+
+# Start (requires .env with GOOGLE_API_KEY)
+npm start
+```
+
+## Project Structure
 
 ```
-docs/
-  spec.md                    # Product specification
-  evals.md                   # Evaluation strategy
-  plans/
-    phase-0-plan.md          # Phase 0: scaffolding and first tool
-  open-questions.md          # Decisions awaiting Sadish's input
+swedish-slipperiness-predictor/
+├── src/
+│   ├── agent/
+│   │   ├── agent.service.ts       # Mastra agent with Gemini
+│   │   └── agent.service.spec.ts
+│   ├── geocoding/
+│   │   ├── geocoding.tool.ts      # Nominatim geocoding tool
+│   │   └── geocoding.tool.spec.ts
+│   └── evals/
+│       ├── evals.service.ts       # Evaluation harness
+│       └── evals.service.spec.ts
+├── test/
+│   ├── geocoding.e2e.spec.ts      # E2E tests for geocoding
+│   ├── agent.e2e.spec.ts          # E2E tests for agent
+│   └── phase0-geocoding.json      # Hand-labeled test cases
+├── docs/
+│   ├── spec.md                    # Project specification
+│   ├── evaluation-strategy.md     # Eval approach
+│   ├── open-questions.md          # Decisions & rationale
+│   └── plans/
+│       └── phase-0-plan.md        # This phase's implementation plan
+└── README.md                      # This file
 ```
 
-## Next Steps
+## Testing
 
-1. Review specifications and open questions
-2. Choose agent framework (recommendation: Mastra)
-3. Execute Phase 0: project scaffold, first data-source tool, test setup
-4. Build eval dataset iteratively
-5. Develop agent with eval-driven refinement
+The project uses Test-Driven Development (TDD) throughout:
+
+### Unit Tests
+- Input validation
+- Error handling
+- Output structure validation
+- Coordinate bounds checking
+
+### E2E Tests (Mocked)
+- Full agent workflow with tool calling
+- Rate limiting verification
+- API request format validation
+
+### Evaluation Tests
+- 5 hand-labeled Swedish locations
+- Coordinate range validation
+- Distance-based accuracy scoring
+- Coverage tracking
+
+### Current Test Results
+
+```
+Test Files:  5 passed (5)
+Tests:       30 passed (30)
+Coverage:    91.66% statements
+             70.27% branches
+             100% functions
+             91.54% lines
+```
+
+## Evaluation Harness
+
+The eval harness validates geocoding accuracy against known Swedish locations:
+
+1. **Stockholm** - Capital city
+2. **Nacka, Stockholm** - Suburb
+3. **Göteborg** - Second largest city
+4. **Malmö** - Southern city
+5. **Kiruna** - Northern city
+
+Scoring:
+- Perfect score (1.0) if within 1km of expected center
+- Linear decay to 0.5 at 10km
+- Tests pass if score ≥ 0.9 and coordinates within expected range
+
+## Agent Persona
+
+The agent has a Swedish persona with:
+- Practical and safety-focused approach
+- Light humor about winter challenges
+- Occasional Swedish proverbs (e.g., "Det finns inget dåligt väder, bara dåliga kläder")
+- Warm but direct communication style
+
+## Next Phases
+
+### Phase 1: Weather Data Tools
+- SMHI weather observations
+- SMHI forecasts
+- Trafikverket road weather (optional)
+
+### Phase 2: Full Reasoning & Persona Enhancement
+- Enhanced reasoning examples
+- Structured output schema
+- Production guardrails
+- LLM-as-judge evaluations
+
+### Phase 3: RAG Knowledge Base
+- PostgreSQL + pgvector setup
+- Document ingestion pipeline (1177, NTF, Trafikverket, Seniorval)
+- Semantic chunking and embeddings
+- Retrieval tool integration
+
+### Phase 4: REST API & Production
+- Assessment controller
+- Error handling & logging
+- OpenTelemetry tracing
+- CI pipeline with eval gates
+
+## Contributing
+
+This is a learning project. Feedback welcome!
+
+## License
+
+ISC
 
 ---
 
-**License**: Personal learning project  
-**Author**: Sadish Kumar Neelamegam
+**Phase 0 Status**: ✅ Complete  
+**Test Coverage**: 91.66%  
+**Tests Passing**: 30/30  
+**Next Phase**: Weather Data Tools
