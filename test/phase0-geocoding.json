@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "dataset": "phase0-geocoding",
+  "description": "Hand-labeled geocoding test cases for Swedish locations",
+  "cases": [
+    {
+      "id": "geocode-001-stockholm",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Stockholm"
+      },
+      "expectedOutput": {
+        "latRange": [59.2, 59.4],
+        "lonRange": [17.9, 18.2]
+      }
+    },
+    {
+      "id": "geocode-002-nacka",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Nacka, Stockholm"
+      },
+      "expectedOutput": {
+        "latRange": [59.2, 59.4],
+        "lonRange": [18.0, 18.3]
+      }
+    },
+    {
+      "id": "geocode-003-goteborg",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Göteborg"
+      },
+      "expectedOutput": {
+        "latRange": [57.6, 57.8],
+        "lonRange": [11.8, 12.1]
+      }
+    },
+    {
+      "id": "geocode-004-malmo",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Malmö"
+      },
+      "expectedOutput": {
+        "latRange": [55.5, 55.7],
+        "lonRange": [12.9, 13.2]
+      }
+    },
+    {
+      "id": "geocode-005-kiruna",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Kiruna"
+      },
+      "expectedOutput": {
+        "latRange": [67.8, 68.0],
+        "lonRange": [20.0, 20.5]
+      }
+    }
+  ]
+}
