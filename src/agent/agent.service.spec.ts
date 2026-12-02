@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AppLoggerService } from '../common/observability/app-logger.service';
 import { runWithContext } from '../common/observability/run-context';
+import {
+  isAssessErrorEnvelope,
+  isToolErrorEnvelope,
+  toToolErrorEnvelope,
+} from './guardrails';
 import { AgentService } from './agent.service';
 
 // Mock the Mastra Agent with proper constructor
@@ -521,9 +526,10 @@ describe('AgentService', () => {
         },
       };
       vi.spyOn(agent, 'generate').mockImplementation(async () => {
-        await expect(
-          agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' }),
-        ).rejects.toThrow('nominatim down');
+        const failed = await agent.tools.geocodeLocation.execute({
+          locationName: 'Stockholm',
+        });
+        expect(isToolErrorEnvelope(failed)).toBe(true);
         await agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' });
         return {
           text: JSON.stringify(structuredOk),
@@ -553,13 +559,111 @@ describe('AgentService', () => {
     });
   });
 
-  describe('assessStructured method', () => {
-    it('delegates to assess (structured AssessmentResponse + runId path)', async () => {
+  describe('production guardrails (tool / assess failure paths)', () => {
+    it('instructs never invent weather data and to keep safety messaging under uncertainty', () => {
+      const agent = agentService.getAgent();
+      expect(agent.instructions).toMatch(/never invent/i);
+      expect(agent.instructions).toMatch(/uncertain|unavailable|confidence/i);
+      expect(agent.instructions).toMatch(/do not weaken safety messaging/i);
+      expect(agent.instructions).toMatch(/never soften/i);
+    });
+
+    it('returns a structured envelope when geocodeLocation fails (does not throw)', async () => {
+      const geocodeExecute = vi
+        .fn()
+        .mockRejectedValue(new Error('Location not found: Atlantis'));
+      const service = new AgentService(
+        undefined,
+        { execute: geocodeExecute } as never,
+      );
+      const agent = service.getAgent() as {
+        tools: {
+          geocodeLocation: { execute: (i: unknown) => Promise<unknown> };
+        };
+      };
+
+      const result = await agent.tools.geocodeLocation.execute({
+        locationName: 'Atlantis',
+      });
+
+      expect(isToolErrorEnvelope(result)).toBe(true);
+      if (isToolErrorEnvelope(result)) {
+        expect(result.error.code).toBe('GEOCODE_FAILED');
+        expect(result.uncertainty).toBe(true);
+        expect(result.inventWeatherForbidden).toBe(true);
+        expect(result).not.toHaveProperty('lat');
+      }
+    });
+
+    it('returns a structured envelope when fetchWeatherHistory fails (does not throw)', async () => {
+      const historyExecute = vi
+        .fn()
+        .mockRejectedValue(new Error('SMHI metobs 503'));
+      const service = new AgentService(
+        undefined,
+        undefined,
+        { execute: historyExecute } as never,
+      );
+      const agent = service.getAgent() as {
+        tools: {
+          fetchWeatherHistory: { execute: (i: unknown) => Promise<unknown> };
+        };
+      };
+
+      const result = await agent.tools.fetchWeatherHistory.execute({
+        lat: 59.3,
+        lon: 18.0,
+        hoursBack: 24,
+      });
+
+      expect(isToolErrorEnvelope(result)).toBe(true);
+      if (isToolErrorEnvelope(result)) {
+        expect(result.error.code).toBe('WEATHER_HISTORY_FAILED');
+        expect(result).not.toHaveProperty('observations');
+      }
+    });
+
+    it('assessGuarded returns a non-throwing envelope when generate fails after geocode error', async () => {
+      const service = new AgentService();
+      const agent = service.getAgent();
+      vi.spyOn(agent, 'generate').mockRejectedValue(
+        new Error('Location not found: Nowhere'),
+      );
+
+      const result = await service.assessGuarded('Nowhere');
+
+      expect(isAssessErrorEnvelope(result)).toBe(true);
+      if (isAssessErrorEnvelope(result)) {
+        expect(result.error.code).toBe('GEOCODE_FAILED');
+        expect(result.assessment.confidence).toBe('low');
+        expect(result.dataContext).toBeUndefined();
+        expect(result.advice.footwear).toMatch(/caution|cleat|grip/i);
+      }
+    });
+
+    it('assessGuarded returns weather envelope when weather tools fail', async () => {
+      const service = new AgentService();
+      const agent = service.getAgent();
+      vi.spyOn(agent, 'generate').mockRejectedValue(
+        new Error('SMHI weather history failed'),
+      );
+
+      const result = await service.assessGuarded('Stockholm');
+
+      expect(isAssessErrorEnvelope(result)).toBe(true);
+      if (isAssessErrorEnvelope(result)) {
+        expect(result.error.code).toBe('WEATHER_DATA_UNAVAILABLE');
+        expect(result.uncertainty).toBe(true);
+        expect(result.assessment.reasoning).toMatch(/do not invent/i);
+      }
+    });
+
+    it('assessGuarded returns ok payload when generate succeeds', async () => {
       const fixture = {
         location: {
-          name: 'Stockholm',
-          lat: 59.3293,
-          lon: 18.0686,
+          name: 'Göteborg',
+          lat: 57.7089,
+          lon: 11.9746,
         },
         assessment: {
           riskLevel: 'moderate' as const,
@@ -577,10 +681,111 @@ describe('AgentService', () => {
           observationTime: '2026-12-02T10:00:00Z',
         },
       };
-      const agent = agentService.getAgent();
+      const service = new AgentService();
+      const agent = service.getAgent();
       vi.spyOn(agent, 'generate').mockResolvedValue({
         text: JSON.stringify(fixture),
         object: fixture,
+        toolCalls: [],
+      } as never);
+
+      const result = await service.assessGuarded('Göteborg');
+
+      expect(isAssessErrorEnvelope(result)).toBe(false);
+      expect(result).toMatchObject({
+        ok: true,
+        result: expect.objectContaining({
+          location: expect.objectContaining({ name: 'Göteborg' }),
+          assessment: expect.objectContaining({ riskLevel: 'moderate' }),
+        }),
+      });
+    });
+
+    it('rejects oversized location names before calling generate', async () => {
+      const service = new AgentService();
+      const agent = service.getAgent();
+      const generateSpy = vi.spyOn(agent, 'generate');
+
+      await expect(service.assess('X'.repeat(201))).rejects.toThrow(/too long/i);
+      expect(generateSpy).not.toHaveBeenCalled();
+    });
+
+    it('refuses overconfident ice advice when weather toolResults failed', async () => {
+      const icyFixture = {
+        location: {
+          name: 'Stockholm',
+          lat: 59.3293,
+          lon: 18.0686,
+        },
+        assessment: {
+          riskLevel: 'high' as const,
+          primaryCondition: 'icy' as const,
+          reasoning: 'Definitely black ice.',
+          confidence: 'high' as const,
+        },
+        advice: { footwear: 'Ice cleats essential' },
+        dataContext: {
+          currentTemp: -3,
+          tempRange24h: { min: -4, max: 1 },
+          precipitation24h: 2,
+          observationTime: '2026-12-02T10:00:00Z',
+        },
+      };
+      const agent = agentService.getAgent();
+      vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: JSON.stringify(icyFixture),
+        object: icyFixture,
+        toolResults: [
+          {
+            toolName: 'fetchWeatherHistory',
+            result: toToolErrorEnvelope(
+              'fetchWeatherHistory',
+              new Error('SMHI metobs unavailable'),
+            ),
+          },
+        ],
+      } as never);
+
+      const result = await agentService.assess('Stockholm');
+
+      expect(result.assessment.confidence).toBe('low');
+      expect(result.assessment.reasoning).toMatch(
+        /uncertain|unavailable|refus|without data|overconfident/i,
+      );
+      expect(result.assessment.riskLevel).toBe('high');
+      expect(result.advice.footwear).toMatch(/ice cleats/i);
+    });
+  });
+
+  describe('assessStructured method', () => {
+    const structuredFixture = {
+      location: {
+        name: 'Stockholm',
+        lat: 59.3293,
+        lon: 18.0686,
+      },
+      assessment: {
+        riskLevel: 'moderate' as const,
+        primaryCondition: 'slushy' as const,
+        reasoning: 'Temps near 0°C with light precip; slush and patchy ice.',
+        confidence: 'medium' as const,
+      },
+      advice: {
+        footwear: 'Waterproof boots with good tread',
+      },
+      dataContext: {
+        currentTemp: 0.5,
+        tempRange24h: { min: -1.0, max: 1.2 },
+        precipitation24h: 2.0,
+        observationTime: '2026-12-02T10:00:00Z',
+      },
+    };
+
+    it('delegates to assess (structured AssessmentResponse + runId path)', async () => {
+      const agent = agentService.getAgent();
+      vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: JSON.stringify(structuredFixture),
+        object: structuredFixture,
         toolCalls: [],
       } as never);
 
@@ -588,6 +793,42 @@ describe('AgentService', () => {
 
       expect(result.assessment.riskLevel).toBe('moderate');
       expect(result.location.name).toBe('Stockholm');
+    });
+
+    it('throws when generate returns invalid structured payload', async () => {
+      const agent = agentService.getAgent();
+      vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: 'not json assessment',
+        toolCalls: [],
+      } as never);
+
+      await expect(
+        agentService.assessStructured('Stockholm'),
+      ).rejects.toThrow();
+    });
+
+    it('flags low confidence when toolResults include weather failure envelopes', async () => {
+      const agent = agentService.getAgent();
+      vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: JSON.stringify(structuredFixture),
+        object: structuredFixture,
+        toolResults: [
+          {
+            toolName: 'fetchWeatherHistory',
+            result: toToolErrorEnvelope(
+              'fetchWeatherHistory',
+              new Error('SMHI metobs unavailable'),
+            ),
+          },
+        ],
+      } as never);
+
+      const result = await agentService.assessStructured('Stockholm');
+
+      expect(result.assessment.confidence).toBe('low');
+      expect(result.assessment.reasoning).toMatch(/uncertain|unavailable/i);
+      expect(result.assessment.riskLevel).toBe('moderate');
+      expect(result.advice.footwear).toContain('Waterproof');
     });
   });
 });
