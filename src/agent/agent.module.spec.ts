@@ -64,6 +64,25 @@ describe('AgentModule DI', () => {
     expect(agentService.getAgent().model).toContain('gemini-from-env');
   });
 
+  it('registers fetchWeatherHistory on the agent via WeatherHistoryTool DI', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          isGlobal: true,
+          load: [() => loadConfig()],
+        }),
+        AgentModule,
+      ],
+    }).compile();
+
+    const agentService = moduleRef.get(AgentService);
+    const agent = agentService.getAgent();
+
+    expect(agent.tools).toHaveProperty('fetchWeatherHistory');
+    expect(typeof (agent.tools as { fetchWeatherHistory: { execute: unknown } })
+      .fetchWeatherHistory.execute).toBe('function');
+  });
+
   it('AgentService prefers ConfigService over process.env for GEMINI_MODEL', () => {
     const configService = {
       get: (key: string) => (key === 'GEMINI_MODEL' ? 'gemini-from-config' : undefined),
