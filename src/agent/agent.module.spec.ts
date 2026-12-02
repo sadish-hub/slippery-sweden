@@ -29,7 +29,7 @@ vi.mock('@mastra/core/agent', () => ({
   },
 }));
 
-/** Nest TestingModule cold-start is slow under parallel load; keep assertions strict. */
+/** Nest TestingModule cold-start is slow under parallel load / @mastra/evals; keep assertions strict. */
 const NEST_DI_TIMEOUT_MS = 20_000;
 
 describe('AgentModule DI', () => {
