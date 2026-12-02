@@ -29,7 +29,7 @@ describe('RoadWeatherTool', () => {
   });
 
   describe('when TRAFIKVERKET_API_KEY is missing', () => {
-    it('returns a structured skipped result instead of throwing', async () => {
+    it('returns a clear not_configured skipped result instead of throwing', async () => {
       delete process.env.TRAFIKVERKET_API_KEY;
       const tool = new RoadWeatherTool();
       global.fetch = vi.fn() as unknown as typeof fetch;
@@ -38,9 +38,29 @@ describe('RoadWeatherTool', () => {
       const parsed = roadWeatherOutputSchema.parse(result);
 
       expect(parsed.status).toBe('skipped');
-      expect(parsed.reason).toBe('missing_api_key');
+      expect(parsed.reason).toBe('not_configured');
       expect(parsed.stations).toEqual([]);
       expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('reads the key from ConfigService when env is unset', async () => {
+      delete process.env.TRAFIKVERKET_API_KEY;
+      const configService = {
+        get: vi.fn((key: string) =>
+          key === 'TRAFIKVERKET_API_KEY' ? 'config-tv-key' : undefined,
+        ),
+      };
+      const tool = new RoadWeatherTool(configService as never);
+      global.fetch = vi.fn(async () =>
+        jsonResponse(measurePoints),
+      ) as unknown as typeof fetch;
+
+      const result = await tool.execute(stockholm);
+      expect(result.status).toBe('ok');
+      expect(configService.get).toHaveBeenCalledWith('TRAFIKVERKET_API_KEY');
+      const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+      const body = String(fetchMock.mock.calls[0]?.[1]?.body ?? '');
+      expect(body).toContain('authenticationkey="config-tv-key"');
     });
   });
 

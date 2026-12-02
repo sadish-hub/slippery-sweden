@@ -162,11 +162,11 @@ describe('roadWeatherOutputSchema', () => {
   it('accepts skipped / unavailable results without stations', () => {
     const skipped = roadWeatherOutputSchema.parse({
       status: 'skipped',
-      reason: 'missing_api_key',
+      reason: 'not_configured',
       stations: [],
     });
     expect(skipped.status).toBe('skipped');
-    expect(skipped.reason).toBe('missing_api_key');
+    expect(skipped.reason).toBe('not_configured');
 
     const unavailable = roadWeatherOutputSchema.parse({
       status: 'unavailable',

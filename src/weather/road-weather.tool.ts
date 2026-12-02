@@ -63,8 +63,8 @@ type TrafikverketResponse = {
 /**
  * Trafikverket road weather (WeatherMeasurePoint) for nearby stations.
  *
- * Graceful degradation: missing API key → `{ status: 'skipped' }` (no throw).
- * HTTP/network failures → `{ status: 'unavailable' }` (no throw).
+ * Graceful degradation: missing API key → `{ status: 'skipped', reason: 'not_configured' }`
+ * (clear not-configured error; no throw). HTTP/network failures → `{ status: 'unavailable' }`.
  *
  * Spatial strategy: WGS84 bounding box from lat/lon/radiusKm, then haversine
  * filter so only stations within `radiusKm` are returned.
@@ -84,7 +84,7 @@ export class RoadWeatherTool {
     if (!apiKey) {
       return roadWeatherOutputSchema.parse({
         status: 'skipped',
-        reason: 'missing_api_key',
+        reason: 'not_configured',
         stations: [],
       });
     }
