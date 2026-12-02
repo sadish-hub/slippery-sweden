@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  roadWeatherInputSchema,
+  roadWeatherOutputSchema,
   weatherForecastInputSchema,
   weatherForecastOutputSchema,
   weatherHistoryInputSchema,
@@ -99,6 +101,94 @@ describe('weatherForecastOutputSchema', () => {
       weatherForecastOutputSchema.parse({
         hours: [],
         attribution: 'SMHI',
+      }),
+    ).toThrow();
+  });
+});
+
+describe('roadWeatherInputSchema', () => {
+  it('accepts lat, lon, and radiusKm', () => {
+    const parsed = roadWeatherInputSchema.parse({
+      lat: 59.3293,
+      lon: 18.0686,
+      radiusKm: 25,
+    });
+
+    expect(parsed.radiusKm).toBe(25);
+  });
+
+  it('rejects non-positive radiusKm or out-of-range coordinates', () => {
+    expect(() =>
+      roadWeatherInputSchema.parse({
+        lat: 59.3,
+        lon: 18.0,
+        radiusKm: 0,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      roadWeatherInputSchema.parse({
+        lat: 200,
+        lon: 18.0,
+        radiusKm: 10,
+      }),
+    ).toThrow();
+  });
+});
+
+describe('roadWeatherOutputSchema', () => {
+  it('accepts ok result with stations and attribution', () => {
+    const parsed = roadWeatherOutputSchema.parse({
+      status: 'ok',
+      stations: [
+        {
+          stationId: '1401',
+          name: 'Stockholm',
+          lat: 59.33,
+          lon: 18.07,
+          distanceKm: 2.1,
+          observedAt: '2026-12-02T10:00:00Z',
+          roadTemp: -3.2,
+          airTemp: -1.5,
+          friction: 0.28,
+          surfaceCondition: 'ice',
+        },
+      ],
+      attribution: 'Data from Trafikverket Open API (WeatherMeasurePoint).',
+    });
+
+    expect(parsed.status).toBe('ok');
+    if (parsed.status === 'ok') {
+      expect(parsed.stations[0]?.friction).toBeCloseTo(0.28);
+    }
+  });
+
+  it('accepts skipped result when API key is missing', () => {
+    const parsed = roadWeatherOutputSchema.parse({
+      status: 'skipped',
+      reason: 'missing_api_key',
+      message: 'TRAFIKVERKET_API_KEY is not set; road weather skipped.',
+    });
+
+    expect(parsed.status).toBe('skipped');
+  });
+
+  it('accepts unavailable result when no stations are nearby', () => {
+    const parsed = roadWeatherOutputSchema.parse({
+      status: 'unavailable',
+      reason: 'no_stations',
+      message: 'No road weather stations within radius.',
+    });
+
+    expect(parsed.status).toBe('unavailable');
+  });
+
+  it('rejects ok result with empty stations', () => {
+    expect(() =>
+      roadWeatherOutputSchema.parse({
+        status: 'ok',
+        stations: [],
+        attribution: 'Trafikverket',
       }),
     ).toThrow();
   });

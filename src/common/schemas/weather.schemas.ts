@@ -40,9 +40,55 @@ export const weatherForecastOutputSchema = z.object({
   attribution: z.string().min(1),
 });
 
+export const roadWeatherInputSchema = z.object({
+  lat: latitudeSchema,
+  lon: longitudeSchema,
+  radiusKm: z.number().positive().max(200),
+});
+
+export const roadWeatherStationSchema = z.object({
+  stationId: z.string().min(1),
+  name: z.string().min(1).optional(),
+  lat: z.number().optional(),
+  lon: z.number().optional(),
+  distanceKm: z.number().nonnegative().optional(),
+  observedAt: z.string().min(1).optional(),
+  roadTemp: z.number().optional(),
+  airTemp: z.number().optional(),
+  friction: z.number().optional(),
+  surfaceCondition: z.string().min(1).optional(),
+});
+
+export const roadWeatherOkSchema = z.object({
+  status: z.literal('ok'),
+  stations: z.array(roadWeatherStationSchema).min(1),
+  attribution: z.string().min(1),
+});
+
+export const roadWeatherSkippedSchema = z.object({
+  status: z.literal('skipped'),
+  reason: z.literal('missing_api_key'),
+  message: z.string().min(1),
+});
+
+export const roadWeatherUnavailableSchema = z.object({
+  status: z.literal('unavailable'),
+  reason: z.enum(['no_stations', 'api_error']),
+  message: z.string().min(1),
+});
+
+export const roadWeatherOutputSchema = z.discriminatedUnion('status', [
+  roadWeatherOkSchema,
+  roadWeatherSkippedSchema,
+  roadWeatherUnavailableSchema,
+]);
+
 export type WeatherHistoryInput = z.infer<typeof weatherHistoryInputSchema>;
 export type WeatherObservation = z.infer<typeof weatherObservationSchema>;
 export type WeatherHistoryOutput = z.infer<typeof weatherHistoryOutputSchema>;
 export type WeatherForecastInput = z.infer<typeof weatherForecastInputSchema>;
 export type WeatherForecastHour = z.infer<typeof weatherForecastHourSchema>;
 export type WeatherForecastOutput = z.infer<typeof weatherForecastOutputSchema>;
+export type RoadWeatherInput = z.infer<typeof roadWeatherInputSchema>;
+export type RoadWeatherStation = z.infer<typeof roadWeatherStationSchema>;
+export type RoadWeatherOutput = z.infer<typeof roadWeatherOutputSchema>;
