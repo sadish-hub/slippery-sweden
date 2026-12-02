@@ -18,7 +18,7 @@
 | Phase 0 — Observability (structured logs / OTel) | — | — | **missing** | Nest bootstrap | Spec/Phase 4; org-ready bar wants early foothold | JSON logs; basic spans on tool calls |
 | Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` (on `orch/integration`) | — | — | `vitest` 50/50; declare-deps OK; env/assessment/weather/geocoding schemas |
 | WP-1 Nest foundation close-out | — | `orch/wp-p0-nest-foundation` | **READY** | WP-0 INTEGRATED | Must not invent product APIs beyond health | Boot + health e2e; config tests; declare-deps clean |
-| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **COMPLETED** | WP-0 INTEGRATED | None for history tool; Nest/agent wiring deferred to WP-1 | `vitest` 59/59; mocks + `test/fixtures/smhi/`; declare-deps OK |
+| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **COMPLETED** @ `149d347` (+ docs `bfcba0f`) | WP-0 INTEGRATED | Nest/agent wiring deferred to WP-1 (see `src/weather/index.ts`) | `vitest` 59/59; mocks + `test/fixtures/smhi/`; declare-deps OK |
 | Phase 1 — Weather forecast (SNOW1gv1) | — | — | **blocked** | contracts; history preferred first | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key; contracts | Open Q #2; key may be unavailable | Graceful skip if no key |
 | Phase 2 — Persona / structured output / guardrails | — | — | **blocked** | Phase 1 weather signals | AssessmentResponse schema exists (WP-0) | LLM-judge + guardrail evals |
@@ -29,6 +29,7 @@
 ## Integration notes (supervisor)
 
 - **2026-12-02**: `orch/wp-shared-contracts` → `orch/integration`: already up to date at `3a269a2` (no conflicts; no new merge commit). Verified `npm test` **50/50** and declare-deps **OK**. WP-1 + WP-2 marked **READY** (not RUNNING until agents dispatched).
+- **2026-12-02**: WP-2 weather history **COMPLETED** on `orch/wp-p1-weather-history` @ `149d347` (docs `bfcba0f`). Plain `WeatherHistoryTool` under `src/weather/`; Nest provider + Mastra `fetchWeatherHistory` registration left for WP-1. Verified `npm test` **59/59**, declare-deps **OK**. Not pushed.
 - Base WP-1 / WP-2 worktrees from **`orch/integration`**, not from dirty primary `main`.
 - Do **not** merge to `main` or push without Sadish approval.
 
