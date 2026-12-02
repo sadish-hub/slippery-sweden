@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**:   
-**Git**: `orch/integration` @ `904861f` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; DI timeout flake fix `002a07d` from `68badad`; verify **82/82**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `cf82b61` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; DI timeout flake fix `002a07d` from `68badad`; verify **82/82**); primary `main` @ `a90e1e3` left alone  
 **Remote**:   
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
