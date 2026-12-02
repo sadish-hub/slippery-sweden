@@ -18,8 +18,9 @@ describe('rag-retrieval.schemas', () => {
     ).toThrow();
   });
 
-  it('parses output with ranked chunks', () => {
+  it('parses ok output with ranked chunks', () => {
     const parsed = retrieveKnowledgeBaseOutputSchema.parse({
+      status: 'ok',
       query: 'ice cleats',
       topK: 2,
       chunks: [
@@ -34,5 +35,19 @@ describe('rag-retrieval.schemas', () => {
     });
     expect(parsed.chunks).toHaveLength(1);
     expect(parsed.chunks[0]!.sourceId).toBe('ntf');
+    expect(parsed.status).toBe('ok');
+  });
+
+  it('parses skipped output when RAG is not configured', () => {
+    const parsed = retrieveKnowledgeBaseOutputSchema.parse({
+      status: 'skipped',
+      reason: 'missing_database_url',
+      message: 'DATABASE_URL is not set',
+      query: 'halkskydd',
+      topK: 5,
+      chunks: [],
+    });
+    expect(parsed.status).toBe('skipped');
+    expect(parsed.chunks).toHaveLength(0);
   });
 });

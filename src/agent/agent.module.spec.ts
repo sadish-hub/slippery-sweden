@@ -126,6 +126,22 @@ describe('AgentModule DI', () => {
   );
 
   it(
+    'registers retrieveKnowledgeBase on the agent via KnowledgeBaseRetrievalTool DI',
+    () => {
+      const agentService = moduleRef.get(AgentService);
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('retrieveKnowledgeBase');
+      expect(
+        typeof (
+          agent.tools as { retrieveKnowledgeBase: { execute: unknown } }
+        ).retrieveKnowledgeBase.execute,
+      ).toBe('function');
+    },
+    NEST_DI_TIMEOUT_MS,
+  );
+
+  it(
     'registers fetchRoadWeather on the agent via RoadWeatherTool DI',
     () => {
       const agentService = moduleRef.get(AgentService);

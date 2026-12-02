@@ -13,6 +13,7 @@ describe('Phase 3 RAG retrieval recall scorers', () => {
     const recall = scoreRetrievalRecall({
       case: evalCase,
       retrieval: {
+        status: 'ok',
         query: evalCase.query,
         topK: 5,
         chunks: [
@@ -34,6 +35,7 @@ describe('Phase 3 RAG retrieval recall scorers', () => {
     const recall = scoreRetrievalRecall({
       case: evalCase,
       retrieval: {
+        status: 'ok',
         query: evalCase.query,
         topK: 3,
         chunks: [

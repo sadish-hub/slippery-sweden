@@ -45,3 +45,4 @@ export {
   type ScrapedDocument,
 } from './ingest.schemas';
 export { IngestionService } from './ingestion.service';
+export { RagModule, RAG_PG_POOL } from './rag.module';
