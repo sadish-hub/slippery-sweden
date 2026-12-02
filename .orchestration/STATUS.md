@@ -29,7 +29,7 @@
 | Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **INTEGRATED** @ feat `f0f3d95` / tip `b449d28` (merge `4cb8f0e`) | WP-p2-SO + contracts | — | tool/assess envelopes; uncertainty; input-limits; refuse-overconfident-ice; tip verify **194/194** + build + declare-deps |
 | Phase 2 — Humour / persona evals | WP-p2-HE | `orch/wp-p2-humour-evals` | **INTEGRATED** @ `093c9af` (merge `bed0441`) | WP-5 `@mastra/evals` + Phase-2 contracts | — | `humour-judge.scorers` + `humour-swedish-saying.json`; mocked judge; verify **200/200** + build + declare-deps |
 | Phase 3 — Document ingest foothold | WP-p3-ingest | `orch/wp-p3-ingest` | **INTEGRATED** @ `88929a4` (merge `2ada001`) | WP-11 pgvector | — | scraper iface + HTML clean/chunk + 1177 fixture + Zod catalog; verify **212/212** + build + declare-deps; **not** embeddings/retrieval |
-| Phase 3 — Embeddings + pgvector persist | WP-p3-embeddings | `orch/wp-p3-embeddings` | **IN PROGRESS** | WP-p3-ingest + WP-11 | — | gemini-embedding-2 + `embeddings` table writes; retrieval later |
+| Phase 3 — Embeddings + pgvector persist | WP-p3-embeddings | `orch/wp-p3-embeddings` | **COMPLETED** (merge pending) | WP-p3-ingest + WP-11 | — | `GeminiEmbeddingService` + `PgVectorStore` + pipeline; `pg` declared; verify **217/217** + build + declare-deps; **no** retrieval |
 | Phase 2–4 | — | — | **partial** | prior phases | retrieval / OTel later | embeddings WP in flight; Phase 4 later |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
