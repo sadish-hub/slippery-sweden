@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `002a07d` (Wave 3: WP-0/1/2 + WP-4 agent wire `orch/wp-agent-weather-wire` feat `b9992ed` / merge `c490f45` + WP-3 forecast `9a8945d` / `752f025` + both tools on agent; Nest DI timeout harden `002a07d`); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `57a0c7f` (Wave 3: WP-0/1/2 + WP-4 agent wire `orch/wp-agent-weather-wire` feat `b9992ed` / merge `c490f45` + WP-3 forecast `9a8945d` / `752f025` + both tools on agent; Nest DI timeout harden `57a0c7f`); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -20,7 +20,7 @@
 | WP-1 Nest foundation close-out | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 INTEGRATED | — | **not pushed** |
 | WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` (feat `149d347`) | WP-0 INTEGRATED | Station strategy documented; Nest/agent wiring by WP-4 lineage | mocks + fixtures; declare-deps **OK** |
 | WP-3 SMHI weather forecast (SNOW1gv1) | WP-3 | `orch/wp-p1-weather-forecast` | **INTEGRATED** @ `24f7c19` (feat `9a8945d`; merge `752f025`) | WP-0 + WP-2 patterns | — | SNOW1gv1 + fixture; Nest providers; agent `fetchWeatherForecast` wired |
-| WP-4 Wire weather tools into Nest/Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c02bb4e` (feat `b9992ed`; merge `c490f45`) | WP-1 + WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** @ `49798f2` / earlier merge `b3314b1` — do not re-merge | `WeatherModule` + `fetchWeatherHistory` (+ `fetchWeatherForecast`); DI specs; Nest timeout harden `002a07d` |
+| WP-4 Wire weather tools into Nest/Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c02bb4e` (feat `b9992ed`; merge `c490f45`) | WP-1 + WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** @ `49798f2` / earlier merge `b3314b1` — do not re-merge | `WeatherModule` + `fetchWeatherHistory` (+ `fetchWeatherForecast`); DI specs; Nest timeout harden `57a0c7f` |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key; contracts | Open Q #2 | Graceful skip if no key |
 | Phase 2 — Persona / structured output / guardrails | — | — | **blocked** | Phase 1 weather signals | AssessmentResponse schema exists (WP-0) | LLM-judge + guardrail evals |
 | Phase 3 — RAG / pgvector | — | — | **blocked** | Phase 2 preferred first | Docker pgvector decided; no compose yet | Retrieval + citation evals |
@@ -32,11 +32,11 @@
 - **2026-12-02 (Wave 3 stabilize)**: Merged preferred `orch/wp-agent-weather-wire` (feat `b9992ed` → tip `c02bb4e` → merge `c490f45`; supervisor originally pinned `81f39df` before rebase onto `4464c20`). Absorbed DI routing test + `weather.module.spec` over earlier duplicate. Discarded junk: `.npm-exclusive-lock`, `node_modules.old.*`. Aborted in-progress `orch/wp-mastra-evals` merge (out of Wave 3 scope). Duplicate `orch/wp-agent-wire-weather` **PARKED**. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-4 INTEGRATED)**: Authoritative lineage `orch/wp-agent-weather-wire`. Parallel duplicate already present via `b3314b1` — keep one wiring path.
 - **2026-12-02 (WP-3 INTEGRATED)**: Forecast feat `9a8945d` / tip `24f7c19` via `752f025`; agent `fetchWeatherForecast` registered. Numbering: **WP-3 = forecast**, **WP-4 = agent wire**.
-- **2026-12-02 (verify)**: Nest DI specs raised timeouts under parallel/IDE load (`002a07d`). Prefer isolated verify / `vitest --maxWorkers=1` when concurrent agents race `node_modules`.
+- **2026-12-02 (verify)**: Nest DI specs raised timeouts under parallel/IDE load (`57a0c7f`). Prefer isolated verify / `vitest --maxWorkers=1` when concurrent agents race `node_modules`.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — Nest foundation, weather history + forecast tools, and both Mastra weather tools (`fetchWeatherHistory`, `fetchWeatherForecast`) are **INTEGRATED** on `orch/integration` @ `002a07d`. Preferred wiring `orch/wp-agent-weather-wire`; duplicate `orch/wp-agent-wire-weather` **PARKED**. Remaining: `@mastra/evals`, observability, assess REST API. **Not pushed**; `main` untouched.
+**PARTIAL** — Nest foundation, weather history + forecast tools, and both Mastra weather tools (`fetchWeatherHistory`, `fetchWeatherForecast`) are **INTEGRATED** on `orch/integration` @ `57a0c7f`. Preferred wiring `orch/wp-agent-weather-wire`; duplicate `orch/wp-agent-wire-weather` **PARKED**. Remaining: `@mastra/evals`, observability, assess REST API. **Not pushed**; `main` untouched.
 
 - **Next READY**: `orch/wp-mastra-evals` (@mastra/evals).
