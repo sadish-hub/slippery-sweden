@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `20c8d15` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; agent geocode+history+forecast wired; conflict markers cleared; verify **84/84** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `PENDING_TIP` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; agent `geocodeLocation` + `fetchWeatherHistory` + `fetchWeatherForecast` wired; verify **82/82** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -23,14 +23,15 @@
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
-## Integration notes (supervisor)
+## Integration notes
 
-- **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent `fetchWeatherHistory` + `fetchWeatherForecast`. Isolated verify: `npm test` **84/84**, `npm run build` OK, declare-deps OK. Tip pin `20c8d15`. **Not pushed**; `main` untouched.
-- **2026-12-02 (DECISIONS)**: **D-002** SNOW1gv1; **D-003** `@mastra/evals` scaffold. WP-5 tip `8c5ae92` ancestor.
-- **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`.
+- **2026-12-02 (STATUS conflict fix)**: Rewrote `.orchestration/STATUS.md` after tip-pin races left conflict markers; aborted redundant `orch/wp-p1-weather-forecast` re-merge that would delete Nest `WeatherModule`. Agent keeps `fetchWeatherForecast`. Verify **82/82**. **Not pushed**; `main` untouched.
+- **2026-12-02 (forecast wire verify)**: WeatherModule provides/exports `WeatherForecastTool`; `AgentService` registers `fetchWeatherForecast` (geocode→history→forecast). `vitest --maxWorkers=1` **82/82**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (Wave 3 stabilize)**: Preferred `orch/wp-agent-weather-wire` merge `c490f45` (feat `b9992ed`). Duplicate `orch/wp-agent-wire-weather` **PARKED**. **Not pushed**; `main` untouched.
+- **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`. **Not pushed**; `main` untouched.
 - **Next READY**: Trafikverket road weather (API key) or observability.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + `@mastra/evals` tips are ancestors of `orch/integration` (verify **84/84**). Remaining: observability, Trafikverket.
+**PARTIAL** — weather path + `@mastra/evals` on `orch/integration` (verify **82/82**). Remaining: observability, Trafikverket.
