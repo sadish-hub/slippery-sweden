@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `51a552a` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; forecast tip `d01b3b7`/`b431d54` ancestor; WP-5 tip `8c5ae92` ancestor; verify **84/84** + evals **9/9**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` tip `b80fc1d`; verify **84/84** + evals **11/11** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -11,7 +11,7 @@
 | Phase 0 — Geocoding tool (Nominatim) | (prior) | main | **done** | — | — | geocoding unit + e2e |
 | Phase 0 — Mastra agent + Gemini tool wiring | (prior)+WP-1+WP-4+WP-3 | `orch/integration` | **partial** | geocoding + weather | process.env fallback; no assess REST | geocodeLocation + fetchWeatherHistory + fetchWeatherForecast on agent |
 | Phase 0 — Custom geocoding eval harness | (prior)+WP-1 | `orch/integration` | **partial** | agent + dataset | Not org-ready CLI alone | Nest EvalsModule |
-| Phase 0 — `@mastra/evals` + org-ready eval CLI | WP-5 | `orch/wp-mastra-evals` | **INTEGRATED** @ `8c5ae92` | contracts | — | harness under `src/evals/`; `@mastra/evals` in package.json; `npm run evals` **9/9** |
+| Phase 0 — `@mastra/evals` + org-ready eval CLI | WP-5 | `orch/wp-mastra-evals` | **INTEGRATED** @ `b80fc1d` | contracts | — | harness under `src/evals/`; `@mastra/evals` in package.json; keyword + Phase 0 geocode `createScorer`; `npm run evals` **11/11** |
 | Phase 0 — Nest bootstrap / Config / modules | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` | WP-0 | — | Boot + health + ConfigModule + modules |
 | Phase 0 — Observability | — | — | **missing** | Nest | Spec/Phase 4 | JSON logs; spans |
 | Shared contracts (WP-0) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` | — | — | schemas OK |
@@ -25,13 +25,13 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (WP-5 bookkeeping)**: Confirmed `@mastra/evals` in package.json+lock committed; WP-5 **INTEGRATED** @ `8c5ae92` (ancestor); `npm run evals` exists (`vitest run src/evals/`). Tip pin `51a552a`. **Not pushed**; `main` untouched.
-- **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent weather tools. Isolated verify **84/84**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
-- **2026-12-02 (DECISIONS)**: **D-002** SNOW1gv1; **D-003** `@mastra/evals` scaffold. WP-5 tip `8c5ae92` ancestor.
-- **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`.
+- **2026-12-02 (WP-5 INTEGRATED @ `b80fc1d`)**: `orch/wp-mastra-evals` tip `b80fc1d` (Phase 0 geocoding fixtures via Mastra `createScorer`) is an ancestor of `orch/integration`. Kept integration STATUS table; DECISIONS retain **D-002**/**D-003**. Verify: `vitest --maxWorkers=1` **84/84** (15 files), `npm run evals` **11/11**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent `fetchWeatherHistory` + `fetchWeatherForecast`. Isolated verify: `npm test` **84/84**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (DECISIONS)**: **D-002** SNOW1gv1; **D-003** `@mastra/evals` scaffold.
+- **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `b80fc1d` are ancestors of `orch/integration`.
 - **Next READY**: Trafikverket road weather (API key) or observability.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + `@mastra/evals` tips are ancestors of `orch/integration` (verify **84/84**). Remaining: observability, Trafikverket.
+**PARTIAL** — weather path + WP-5 `@mastra/evals` tip `b80fc1d` on `orch/integration` (verify **84/84**, evals **11/11**). Remaining: observability, Trafikverket.
