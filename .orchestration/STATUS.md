@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ tip (Wave 2 **complete**: Nest + contracts + SMHI history/forecast + agent wire incl. `19c887f` `fetchWeatherForecast`; verify **79/79** vitest, declare-deps OK; Nest DI timeouts `002a07d`); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `ff3a398` (Wave 2 **complete**: Nest + contracts + SMHI history/forecast + agent wire incl. `19c887f` `fetchWeatherForecast`; verify **79/79** vitest, declare-deps OK; Nest DI timeouts `002a07d`); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
