@@ -25,7 +25,7 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (conflict-clean verify)**: No `<<<<<<<` markers remain; agent specs keep `fetchWeatherHistory` + `fetchWeatherForecast` matching WeatherModule exports. Isolated verify: `npm test` **82/82**, `npm run build` OK, declare-deps OK. Tip pin `7ab9c1e`. **Not pushed**; `main` untouched.
+- **2026-12-02 (conflict-clean verify)**: No merge conflict markers remain; agent specs keep `fetchWeatherHistory` + `fetchWeatherForecast` matching WeatherModule exports. Isolated verify: `npm test` **82/82**, `npm run build` OK, declare-deps OK. Tip pin `7ab9c1e`. **Not pushed**; `main` untouched.
 - **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`. Content already present (WeatherModule history+forecast exports; `@mastra/evals` harness; Nest DI timeouts). Forecast ancestry recorded via `merge -s ours` after conflict-race aborts. Verify: `npm test` **82/82** (15 files), `npm run evals` **9/9**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **Next READY**: Trafikverket road weather (API key) or observability.
 - Do **not** merge to `main` or push without Sadish approval.
