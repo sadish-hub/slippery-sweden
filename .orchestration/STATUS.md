@@ -27,7 +27,7 @@
 | WP-11 Phase 3 pgvector foothold | WP-11 | `orch/wp-pgvector-foothold` | **INTEGRATED** @ `a3efc50` (feat `927f81b`; merge `0785002`) | — | — | docker pg17 + `db/init/001_embeddings.sql`; Phase 3 ingest next |
 | Phase 2 — Guardrail + eval fixture contracts | WP-p2-contracts | `orch/wp-p2-contracts` | **INTEGRATED** @ `9e2b12e` (merge `7033fb8`) | WP-8 schemas | — | Zod GuardrailResult + Phase-2 eval fixtures |
 | Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **INTEGRATED** @ feat `f0f3d95` / tip `b449d28` (merge `4cb8f0e`) | WP-p2-SO + contracts | — | tool/assess envelopes; uncertainty; input-limits; refuse-overconfident-ice; tip verify **194/194** + build + declare-deps |
-| Phase 2 — Humour / persona evals | WP-p2-HE | `orch/wp-p2-humour-evals` | **COMPLETED** | WP-5 `@mastra/evals` + Phase-2 contracts | — | `humour-judge.scorers` + `humour-swedish-saying.json`; mocked judge in `npm test` |
+| Phase 2 — Humour / persona evals | WP-p2-HE | `orch/wp-p2-humour-evals` | **COMPLETED** @ `093c9af` | WP-5 `@mastra/evals` + Phase-2 contracts | — | `humour-judge.scorers` + `humour-swedish-saying.json`; mocked judge; verify **200/200** + build + declare-deps |
 | Phase 3 — Document ingest foothold | WP-p3-ingest | `orch/wp-p3-ingest` | **READY** (dispatch) | WP-11 pgvector | — | stub/scraper interface + 1 winter-safety fixture (1177/NTF/Trafikverket/Seniorval) + tests; **not** full RAG |
 | Phase 2–4 | — | — | **partial** | prior phases | full RAG / OTel later | ingest scaffold next; retrieval + Phase 4 later |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
