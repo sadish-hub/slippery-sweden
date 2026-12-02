@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `b9ba81a` (WP-0 + WP-1 + WP-2; merge tip `152dee7`); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` (WP-0 + WP-1 + WP-2; merge tip `152dee7`; WP-1 branch tip `dbf5cd3`/`45e0611`); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
