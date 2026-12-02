@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  roadWeatherInputSchema,
+  roadWeatherOutputSchema,
   weatherForecastInputSchema,
   weatherForecastOutputSchema,
   weatherHistoryInputSchema,
@@ -99,6 +101,86 @@ describe('weatherForecastOutputSchema', () => {
       weatherForecastOutputSchema.parse({
         hours: [],
         attribution: 'SMHI',
+      }),
+    ).toThrow();
+  });
+});
+
+describe('roadWeatherInputSchema', () => {
+  it('accepts lat, lon, and radiusKm', () => {
+    const parsed = roadWeatherInputSchema.parse({
+      lat: 59.3293,
+      lon: 18.0686,
+      radiusKm: 25,
+    });
+
+    expect(parsed.radiusKm).toBe(25);
+  });
+
+  it('rejects missing radiusKm or out-of-range coordinates', () => {
+    expect(() =>
+      roadWeatherInputSchema.parse({ lat: 59.3, lon: 18.0 }),
+    ).toThrow();
+
+    expect(() =>
+      roadWeatherInputSchema.parse({
+        lat: 200,
+        lon: 18.0,
+        radiusKm: 10,
+      }),
+    ).toThrow();
+  });
+});
+
+describe('roadWeatherOutputSchema', () => {
+  it('accepts an ok payload with stations and attribution', () => {
+    const parsed = roadWeatherOutputSchema.parse({
+      status: 'ok',
+      stations: [
+        {
+          stationId: 'SE_Stockholm_E4',
+          name: 'E4 Stockholm',
+          lat: 59.33,
+          lon: 18.07,
+          distanceKm: 3.2,
+          observedAt: '2026-12-02T10:00:00Z',
+          surfaceTemp: -2.1,
+          friction: 0.28,
+          surfaceCondition: 'ice',
+          airTemp: -1.5,
+        },
+      ],
+      attribution:
+        'Data from Trafikverket Open API (WeatherMeasurePoint). https://data.trafikverket.se/',
+    });
+
+    expect(parsed.status).toBe('ok');
+    expect(parsed.stations).toHaveLength(1);
+    expect(parsed.stations[0]?.friction).toBe(0.28);
+  });
+
+  it('accepts skipped / unavailable results without stations', () => {
+    const skipped = roadWeatherOutputSchema.parse({
+      status: 'skipped',
+      reason: 'missing_api_key',
+      stations: [],
+    });
+    expect(skipped.status).toBe('skipped');
+    expect(skipped.reason).toBe('missing_api_key');
+
+    const unavailable = roadWeatherOutputSchema.parse({
+      status: 'unavailable',
+      reason: 'api_error:401',
+      stations: [],
+    });
+    expect(unavailable.status).toBe('unavailable');
+  });
+
+  it('rejects ok results missing attribution', () => {
+    expect(() =>
+      roadWeatherOutputSchema.parse({
+        status: 'ok',
+        stations: [{ stationId: 'x' }],
       }),
     ).toThrow();
   });
