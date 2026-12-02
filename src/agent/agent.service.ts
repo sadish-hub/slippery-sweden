@@ -20,7 +20,22 @@ import {
   assessmentResponseSchema,
   type AssessmentResponse,
 } from '../common/schemas';
+import {
+  flagUncertainty,
+  isAssessErrorEnvelope,
+  normalizeAssessLocationInput,
+  refuseOverconfidentIceAdvice,
+  toAssessErrorEnvelope,
+  toToolErrorEnvelope,
+  uncertaintyFlagsFromToolResults,
+  type AssessErrorCause,
+  type AssessErrorEnvelope,
+} from './guardrails';
 import { parseAssessmentResponse } from './parse-assessment-response';
+
+export type AssessGuardedResult =
+  | { ok: true; result: AssessmentResponse }
+  | AssessErrorEnvelope;
 
 @Injectable()
 export class AgentService {
@@ -78,6 +93,13 @@ Always:
 6. Provide clear risk level (LOW/MODERATE/HIGH)
 7. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
 
+Production guardrails (mandatory):
+- Never invent weather data. If a tool returns an error / unavailable envelope, say so clearly, set confidence to low, and do not fabricate temperatures, precipitation, observations, or forecasts.
+- Flag low confidence whenever geocoding or weather data is missing or incomplete.
+- Refuse overconfident ice advice when weather/geocode data is missing — do not claim high confidence about ice without observations.
+- Do not weaken safety messaging under uncertainty — prefer more cautious footwear advice, never soften a high-risk verdict because data is incomplete.
+- Humour must never obscure, soften, or contradict the risk verdict and footwear advice.
+
 Remember: Safety first, but keep it friendly. A little humor helps people remember the advice!`,
       model: `google/${modelName}`,
       tools: {
@@ -127,16 +149,38 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
 
   /**
    * Generate with Mastra structuredOutput (AssessmentResponse Zod schema),
-   * then post-parse/validate. Preserves ALS runId correlation when present.
+   * then post-parse/validate + production guardrails.
+   * Preserves ALS runId correlation when present.
    */
   async assess(locationName: string): Promise<AssessmentResponse> {
+    const normalized = normalizeAssessLocationInput(locationName);
     const existingRunId = getRunId();
     if (existingRunId) {
-      return this.runAssess(locationName);
+      return this.runAssess(normalized);
     }
     return runWithContext({ runId: createRunId() }, () =>
-      this.runAssess(locationName),
+      this.runAssess(normalized),
     );
+  }
+
+  /**
+   * Assess with a non-throwing structured error envelope on tool/data failures.
+   * Leaves `assess()` throw behavior unchanged for merge friendliness.
+   */
+  async assessGuarded(locationName: string): Promise<AssessGuardedResult> {
+    try {
+      const result = await this.assess(locationName);
+      return { ok: true, result };
+    } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : 'unknown assess failure';
+      return toAssessErrorEnvelope({
+        locationName:
+          typeof locationName === 'string' ? locationName.trim() : '',
+        cause: classifyAssessFailure(detail),
+        detail,
+      });
+    }
   }
 
   private async runAssess(locationName: string): Promise<AssessmentResponse> {
@@ -154,7 +198,10 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
           },
         },
       );
-      const assessment = parseAssessmentResponse(result);
+      const flags = uncertaintyFlagsFromToolResults(result);
+      let assessment = parseAssessmentResponse(result);
+      assessment = flagUncertainty(assessment, flags);
+      assessment = refuseOverconfidentIceAdvice(assessment, flags);
       this.logger?.info('assess.end', {
         event: 'end',
         durationMs: Date.now() - started,
@@ -175,7 +222,7 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
   private async instrumentedExecute<T>(
     tool: string,
     fn: () => Promise<T>,
-  ): Promise<T> {
+  ): Promise<T | ReturnType<typeof toToolErrorEnvelope>> {
     const started = Date.now();
     this.logger?.info('tool.start', { event: 'start', tool });
     try {
@@ -193,7 +240,9 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
         durationMs: Date.now() - started,
         error: error instanceof Error ? error.message : 'unknown',
       });
-      throw error;
+      // Prefer structured envelopes so the agent can degrade with uncertainty
+      // instead of inventing weather readings after a hard tool throw.
+      return toToolErrorEnvelope(tool, error);
     }
   }
 
@@ -202,3 +251,35 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     return this.assess(locationName);
   }
 }
+
+function classifyAssessFailure(detail: string): AssessErrorCause {
+  const lower = detail.toLowerCase();
+  if (
+    lower.includes('location name') ||
+    lower.includes('location input') ||
+    lower.includes('too long') ||
+    lower.includes('empty')
+  ) {
+    return 'unknown';
+  }
+  if (
+    lower.includes('location not found') ||
+    lower.includes('nominatim') ||
+    lower.includes('geocode')
+  ) {
+    return 'geocode';
+  }
+  if (
+    lower.includes('weather') ||
+    lower.includes('smhi') ||
+    lower.includes('metobs') ||
+    lower.includes('snow1') ||
+    lower.includes('forecast')
+  ) {
+    return 'weather';
+  }
+  return 'unknown';
+}
+
+// Re-export type guard for callers that only import AgentService.
+export { isAssessErrorEnvelope };
