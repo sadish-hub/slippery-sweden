@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `55e7721` (WP-0 + WP-1 Nest `b35d878`/`86d27ba` + WP-2 weather `149d347`/`824953c`; verified **62/62**); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `0ea28c0` (WP-0 + WP-1 Nest `b35d878`/`86d27ba` + WP-2 weather `149d347`/`cf472e9`; verified **62/62**); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -17,9 +17,9 @@
 | Phase 0 — `@mastra/evals` + org-ready eval CLI | — | — | **missing** | contracts + Nest (optional) | Package not in `package.json`; docs reference only | `npm run evals` + Mastra scorers gate |
 | Phase 0 — Observability (structured logs / OTel) | — | — | **missing** | Nest bootstrap | Spec/Phase 4; org-ready bar wants early foothold | JSON logs; basic spans on tool calls |
 | Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` (on `orch/integration`) | — | — | `vitest` 50/50; declare-deps OK; env/assessment/weather/geocoding schemas |
-| WP-1 Nest foundation close-out | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`, tests `91e3667`; merge `86d27ba`; includes tip `45e0611`) | WP-0 INTEGRATED | — | Combined on `orch/integration` @ `152dee7`: `vitest` **62/62**; `npm run build` OK; declare-deps OK; **not pushed** |
-| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `b9ba81a` on `orch/integration` (merge tip `152dee7`; feat `149d347`; branch tip `cf472e9`; earlier FF tip `824953c`) | WP-0 INTEGRATED | Nest/agent wiring still deferred (see `src/weather/index.ts`); station strategy documented | Combined `vitest` **62/62**; `npm run build` OK; mocks + `test/fixtures/smhi/`; declare-deps **OK** |
-| Phase 1 — Weather forecast (SNOW1gv1) | — | — | **blocked** | contracts; history preferred first | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
+| WP-1 Nest foundation close-out | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`, tests `91e3667`; merge `86d27ba`; includes tip `45e0611`) | WP-0 INTEGRATED | — | Combined on `orch/integration`: `vitest` **62/62**; `npm run build` OK; declare-deps OK; **not pushed** |
+| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` (feat `149d347`; includes `9ff36c8`; merge `b526310`/`152dee7`) | WP-0 INTEGRATED | Nest/agent wiring still deferred (see `src/weather/index.ts`); station strategy documented | Combined `vitest` **62/62**; `npm run build` OK; mocks + `test/fixtures/smhi/`; declare-deps **OK** |
+| Phase 1 — Weather forecast (SNOW1gv1) | — | `orch/wp-p1-weather-forecast` | **READY** | WP-0+WP-1+WP-2 INTEGRATED | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key; contracts | Open Q #2; key may be unavailable | Graceful skip if no key |
 | Phase 2 — Persona / structured output / guardrails | — | — | **blocked** | Phase 1 weather signals | AssessmentResponse schema exists (WP-0) | LLM-judge + guardrail evals |
 | Phase 3 — RAG / pgvector | — | — | **blocked** | Phase 2 reasoning stable preferred | Docker pgvector decided; no compose yet | Retrieval + citation evals |
@@ -29,13 +29,13 @@
 ## Integration notes (supervisor)
 
 - **2026-12-02**: `orch/wp-shared-contracts` → `orch/integration`: already up to date at `3a269a2` (no conflicts; no new merge commit). Verified `npm test` **50/50** and declare-deps **OK**.
-- **2026-12-02 (WP-2)**: WP-2 weather history **COMPLETED** on `orch/wp-p1-weather-history` @ tip `cf472e9` (feat `149d347`). Plain `WeatherHistoryTool` under `src/weather/`; nearest active metobs station (param 1) for v1. Branch-only verify: `npm test` **59/59**, declare-deps **OK**.
-- **2026-12-02**: `orch/wp-p1-weather-history` → `orch/integration`: **fast-forward** feature lineage through `824953c`, then tip STATUS merge through `cf472e9` → integration tip `152dee7` (merge commits `b526310` / `152dee7`). STATUS.md conflict only (no Nest ownership fights). Not pushed; `main` untouched.
-- **2026-12-02 (WP-1)**: Nest foundation closed on `orch/wp-p0-nest-foundation` @ `dbf5cd3`. Commits: `91e3667` (health e2e + `supertest`), `b35d878` (bootstrap / ConfigModule / DI modules). Pre-merge: `npm test` **53/53**, declare-deps **OK**. **Not RUNNING** — completed on branch then merged.
-- **2026-12-02**: `orch/wp-p0-nest-foundation` → `orch/integration`: merge `86d27ba` / `c256682` (WP-1 Nest + WP-2 weather both present). **Not pushed**; `main` untouched.
-- **2026-12-02 (verify)**: On combined tip `152dee7`, isolated clean `npm ci` then `npm test` **62/62** (12 files), declare-deps **OK**, `npm run build` **OK** (in-worktree `node_modules` was raced by concurrent agents; verification used temp worktree). STATUS conflict during WP-1 merge resolved keeping Nest + weather. **Not pushed**; `main` untouched.
+- **2026-12-02 (WP-2)**: WP-2 weather history **COMPLETED** on `orch/wp-p1-weather-history` @ tip `cf472e9` (feat `149d347`; STATUS `9ff36c8`). Plain `WeatherHistoryTool` under `src/weather/`; nearest active metobs station (param 1) for v1. Branch-only verify: `npm test` **59/59**, declare-deps **OK**.
+- **2026-12-02**: `orch/wp-p1-weather-history` → `orch/integration`: feature FF through `824953c`, then tip STATUS merge `cf472e9` via `b526310`/`152dee7`. Only conflict: `.orchestration/STATUS.md`. Not pushed; `main` untouched.
+- **2026-12-02 (WP-1)**: Nest foundation closed on `orch/wp-p0-nest-foundation` @ `dbf5cd3` (feat `b35d878` / tip `45e0611`). Pre-merge: `npm test` **53/53**, declare-deps **OK**. Merged first (before remaining WP-2 tip) via `86d27ba`.
+- **2026-12-02 (verify)**: Isolated temp worktree + `npm ci` on tip: `npm test` **62/62** (12 files), declare-deps **OK**, `npm run build` **OK**. In-worktree `node_modules` was raced by concurrent agents — use isolated verify. **Not pushed**; `main` untouched.
+- **Next wave ready**: forecast tool (`orch/wp-p1-weather-forecast`) and agent weather wiring (`orch/wp-agent-weather-wire` / `orch/wp-agent-wire-weather`) can start from `orch/integration`.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — Nest bootstrap/health/config/modules (WP-1) and SMHI weather history tool (WP-2) are **INTEGRATED** on `orch/integration` @ `b9ba81a`. Remaining gaps: `@mastra/evals` org-ready CLI, observability, Nest/Mastra wiring for weather history. Combined verification (isolated archive + npm ci): **62/62** tests, declare-deps **OK**, build **OK**.
+**PARTIAL** — Nest bootstrap/health/config/modules (WP-1) and SMHI weather history tool (WP-2) are **INTEGRATED** on `orch/integration`. Remaining gaps: `@mastra/evals` org-ready CLI, observability, Nest/Mastra wiring for weather history + forecast tool. Combined verification: **62/62** tests, declare-deps **OK**, build **OK**.
