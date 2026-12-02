@@ -94,4 +94,34 @@ describe('loadConfig', () => {
 
     expect(() => loadConfig()).toThrow(/Config validation failed/);
   });
+
+  it('defaults OTEL flags off and sets service name', () => {
+    resetEnv({
+      NODE_ENV: 'test',
+    });
+    delete process.env.OTEL_ENABLED;
+    delete process.env.OTEL_SERVICE_NAME;
+    delete process.env.OTEL_EXPORTER_OTLP_ENDPOINT;
+
+    const config = loadConfig();
+    expect(config.OTEL_ENABLED).toBe(false);
+    expect(config.OTEL_SERVICE_NAME).toBe('slippery-sweden');
+    expect(config.OTEL_EXPORTER_OTLP_ENDPOINT).toBeUndefined();
+  });
+
+  it('coerces OTEL_ENABLED and accepts OTLP endpoint', () => {
+    resetEnv({
+      NODE_ENV: 'test',
+      OTEL_ENABLED: 'true',
+      OTEL_SERVICE_NAME: 'ss-dev',
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318/v1/traces',
+    });
+
+    const config = loadConfig();
+    expect(config.OTEL_ENABLED).toBe(true);
+    expect(config.OTEL_SERVICE_NAME).toBe('ss-dev');
+    expect(config.OTEL_EXPORTER_OTLP_ENDPOINT).toBe(
+      'http://localhost:4318/v1/traces',
+    );
+  });
 });

@@ -1,6 +1,6 @@
-# Observability (Phase 0 foothold)
+# Observability (Phase 0 + Phase 4 foothold)
 
-Lightweight structured logging until full OpenTelemetry lands in Phase 4.
+Structured JSON logging (Phase 0) plus optional OpenTelemetry trace export (Phase 4 foothold).
 
 ## Structured JSON logs
 
@@ -26,9 +26,19 @@ Lightweight structured logging until full OpenTelemetry lands in Phase 4.
 
 `redactSecrets` strips known secret keys (`GOOGLE_API_KEY`, `TRAFIKVERKET_API_KEY`, `apiKey`, tokens, passwords, …) and known secret substrings inside string values before a log line is written.
 
-## Tracing stub
+## Tracing
 
-`TRACER` / `NoopTracer` mirror a minimal span API so call sites can grow into real `@opentelemetry/api` later without a rewrite. Span-like fields (`tool`, `durationMs`, `event`) already ride on JSON logs.
+| Env | Behaviour |
+|-----|-----------|
+| `OTEL_ENABLED=false` (default) | `NoopTracer` — same as Phase 0 stub |
+| `NODE_ENV=test` | Always noop (no SDK registration) |
+| `OTEL_ENABLED=true` | `createTracer` uses `@opentelemetry/api`; `maybeInitOpenTelemetry` (in `main.ts`) registers `NodeTracerProvider` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` set | OTLP/HTTP trace export |
+| endpoint unset | `ConsoleSpanExporter` for local/dev |
+
+`TRACER` still exposes the same span API (`startSpan`, `setAttributes`, `end`). Span-like fields (`tool`, `durationMs`, `event`) also ride on JSON logs.
+
+Optional env (see `.env.example`): `OTEL_SERVICE_NAME` (default `slippery-sweden`).
 
 ## Module wiring
 

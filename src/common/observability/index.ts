@@ -8,6 +8,8 @@ export {
   type RunContext,
 } from './run-context';
 export { RunContextInterceptor } from './run-context.interceptor';
+export { maybeInitOpenTelemetry, shutdownOpenTelemetry } from './otel.bootstrap';
+export { createTracer, type TracerResolveOptions } from './tracing.factory';
 export {
   NoopTracer,
   defaultTracer,
