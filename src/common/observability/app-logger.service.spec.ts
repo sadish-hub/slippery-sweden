@@ -70,6 +70,22 @@ describe('AppLoggerService', () => {
     expect(entry.event).toBe('exit');
     expect(entry.runId).toBe('run-tool');
   });
+
+  it('redacts inline GOOGLE_API_KEY values on assessment.http.end error logs', () => {
+    runWithContext({ runId: 'run-assess-err' }, () => {
+      logger.error('assessment.http.end', {
+        event: 'end',
+        runId: 'run-assess-err',
+        error: 'GOOGLE_API_KEY=secret-leak Gemini upstream boom',
+      });
+    });
+
+    const raw = writes.join('\n');
+    expect(raw).not.toContain('secret-leak');
+    const entry = JSON.parse(writes[0]);
+    expect(entry.message).toBe('assessment.http.end');
+    expect(entry.error).toBe('GOOGLE_API_KEY=[REDACTED] Gemini upstream boom');
+  });
 });
 
 describe('runWithContext', () => {

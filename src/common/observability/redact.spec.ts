@@ -48,4 +48,16 @@ describe('redactSecrets', () => {
     expect(JSON.stringify(result)).not.toContain(secret);
     expect(result.url).toContain('[REDACTED]');
   });
+
+  it('redacts inline GOOGLE_API_KEY=value assignments in error strings', () => {
+    const input = {
+      event: 'end',
+      error: 'GOOGLE_API_KEY=secret-leak Gemini upstream boom',
+    };
+
+    const result = redactSecrets(input);
+
+    expect(JSON.stringify(result)).not.toContain('secret-leak');
+    expect(result.error).toBe('GOOGLE_API_KEY=[REDACTED] Gemini upstream boom');
+  });
 });

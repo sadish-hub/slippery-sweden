@@ -20,6 +20,10 @@ function isSecretKey(key: string): boolean {
   return DEFAULT_SECRET_KEYS.has(key) || SECRET_KEY_PATTERN.test(key);
 }
 
+/** Inline `GOOGLE_API_KEY=…` / `api_key=…` assignments embedded in free text. */
+const INLINE_SECRET_ASSIGNMENT =
+  /\b((?:GOOGLE_API_KEY|TRAFIKVERKET_API_KEY|(?:[\w-]*_)?(?:api[_-]?key|authorization|password|secret|token|credential)s?))\s*=\s*([^\s&,;]+)/gi;
+
 function redactString(value: string, knownSecrets: string[]): string {
   let out = value;
   for (const secret of knownSecrets) {
@@ -28,6 +32,7 @@ function redactString(value: string, knownSecrets: string[]): string {
       out = out.split(secret).join('[REDACTED]');
     }
   }
+  out = out.replace(INLINE_SECRET_ASSIGNMENT, '$1=[REDACTED]');
   return out;
 }
 
