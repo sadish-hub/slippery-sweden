@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `3a269a2` (WP-0 already present; `git merge orch/wp-shared-contracts` → already up to date, no new merge commit / no conflicts); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `824953c` (WP-0 + WP-2 integrated via fast-forward of `orch/wp-p1-weather-history`; WP-1 still separate); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -18,7 +18,7 @@
 | Phase 0 — Observability (structured logs / OTel) | — | — | **missing** | Nest bootstrap | Spec/Phase 4; org-ready bar wants early foothold | JSON logs; basic spans on tool calls |
 | Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` (on `orch/integration`) | — | — | `vitest` 50/50; declare-deps OK; env/assessment/weather/geocoding schemas |
 | WP-1 Nest foundation close-out | — | `orch/wp-p0-nest-foundation` | **READY** | WP-0 INTEGRATED | Must not invent product APIs beyond health | Boot + health e2e; config tests; declare-deps clean |
-| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **COMPLETED** @ tip `56fce3e` (feat `149d347`) | WP-0 INTEGRATED | Nest/agent wiring deferred to WP-1 (see `src/weather/index.ts`); station strategy documented | `vitest` 59/59; mocks + `test/fixtures/smhi/`; declare-deps OK |
+| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `824953c` (on `orch/integration`; feat `149d347`) | WP-0 INTEGRATED | Nest/agent wiring deferred to WP-1 (see `src/weather/index.ts`) | `vitest` 59/59; mocks + `test/fixtures/smhi/`; declare-deps OK |
 | Phase 1 — Weather forecast (SNOW1gv1) | — | — | **blocked** | contracts; history preferred first | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key; contracts | Open Q #2; key may be unavailable | Graceful skip if no key |
 | Phase 2 — Persona / structured output / guardrails | — | — | **blocked** | Phase 1 weather signals | AssessmentResponse schema exists (WP-0) | LLM-judge + guardrail evals |
@@ -30,9 +30,10 @@
 
 - **2026-12-02**: `orch/wp-shared-contracts` → `orch/integration`: already up to date at `3a269a2` (no conflicts; no new merge commit). Verified `npm test` **50/50** and declare-deps **OK**. WP-1 + WP-2 marked **READY** (not RUNNING until agents dispatched).
 - **2026-12-02**: WP-2 weather history **COMPLETED** on `orch/wp-p1-weather-history` @ tip `56fce3e` (feat `149d347`). Plain `WeatherHistoryTool` under `src/weather/`; nearest active metobs station (param 1) for v1; Nest provider + Mastra `fetchWeatherHistory` registration left for WP-1. Verified `npm test` **59/59**, declare-deps **OK**. Not pushed.
-- Base WP-1 / WP-2 worktrees from **`orch/integration`**, not from dirty primary `main`.
+- **2026-12-02**: `orch/wp-p1-weather-history` → `orch/integration`: **fast-forward** `c5113e4..824953c` (no conflicts; WP-1 still separate). Verified `npm test` **59/59** and declare-deps **OK**. WP-2 marked **INTEGRATED**. Not pushed; `main` untouched.
+- Base WP-1 worktree from **`orch/integration`**, not from dirty primary `main`.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — README claims complete; on-disk reality is library/services + Vitest + shared contracts. Runnable Nest app, health, Nest config, Nest modules, `@mastra/evals`, and observability are **gaps** (WP-1 READY). Tests on `orch/integration`: **50/50 passing**. Declared deps check: **OK**.
+**PARTIAL** — README claims complete; on-disk reality is library/services + Vitest + shared contracts + SMHI weather history tool. Runnable Nest app, health, Nest config, Nest modules, `@mastra/evals`, and observability are **gaps** (WP-1 READY). Tests on `orch/integration`: **59/59 passing**. Declared deps check: **OK**.
