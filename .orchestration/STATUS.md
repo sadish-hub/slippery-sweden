@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/wp-p2-guardrails` @ `a45b49a` (Phase 2 production guardrails **COMPLETED**; feat `f0f3d95` + sync atop `orch/integration` @ `8255725`); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: _fc170` (Phase 2 production guardrails **COMPLETED**; feat `f0f3d95` + sync atop `orch/integration` @ `8255725`); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
