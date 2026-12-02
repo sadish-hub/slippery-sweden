@@ -2,29 +2,34 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `ff3a398` (Wave 2 **complete**: Nest + contracts + SMHI history/forecast + agent wire incl. `19c887f` `fetchWeatherForecast`; verify **79/79** vitest, declare-deps OK; Nest DI timeouts `002a07d`); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `55048b1` (WP-0 + WP-1 Nest + WP-2 history + WP-3 forecast + WP-4 agent wire; history+forecast tools on Mastra agent); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
-| Task | Status | Notes |
-|------|--------|-------|
-| WP-0 shared contracts | **INTEGRATED** | Assessment / tool I/O / env schema |
-| WP-1 Nest foundation | **INTEGRATED** | Bootstrap, ConfigModule, Agent/Evals modules |
-| WP-2 SMHI weather history | **INTEGRATED** | Metobs history tool + Nest providers |
-| WP-3 SMHI forecast (SNOW1gv1) | **INTEGRATED** | Forecast tool + `fetchWeatherForecast` on agent |
-| Agent weather wiring | **INTEGRATED** | `geocodeLocation` + history + forecast on Mastra agent |
-| Custom geocoding eval harness | **partial** | Nest `EvalsModule`; not `@mastra/evals` |
-| Trafikverket road weather | **next** | Needs API key; graceful skip if absent |
-| `@mastra/evals` + eval CLI | **next** | Package not in `package.json` |
-| Observability (logs / OTel) | **next** | Structured logs; spans on tool calls |
-| Assess REST / persona / RAG / prod | **blocked** | Later phases |
+| Task | Agent | Branch | Status | Dependencies | Blockers | Verification |
+|------|-------|--------|--------|--------------|----------|--------------|
+| Phase 0 — Geocoding tool (Nominatim) | (prior) | main | **done** | — | — | geocoding unit + e2e |
+| Phase 0 — Mastra agent + Gemini tool wiring | (prior)+WP-1+WP-4+WP-3 | `orch/integration` | **partial** | geocoding + weather | `process.env` fallback; no assess REST | `geocodeLocation` + `fetchWeatherHistory` + `fetchWeatherForecast` on agent |
+| Phase 0 — Custom geocoding eval harness | (prior)+WP-1 | `orch/integration` | **partial** | agent + dataset | Not `@mastra/evals` | Nest `EvalsModule` |
+| Phase 0 — Nest bootstrap / Config / modules | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** | WP-0 | — | Boot + health + ConfigModule + modules |
+| Phase 0 — `@mastra/evals` + org-ready eval CLI | — | `orch/wp-mastra-evals` | **READY** | contracts | Package wiring pending | `npm run evals` |
+| Phase 0 — Observability | — | — | **missing** | Nest | Spec/Phase 4 | JSON logs; spans |
+| Shared contracts (WP-0) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` | — | — | schemas OK |
+| WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** | WP-0 | — | On `orch/integration` |
+| WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` | WP-0 | — | Tool + fixtures + Nest |
+| WP-3 SMHI weather forecast (SNOW1gv1) | WP-3 | `orch/wp-p1-weather-forecast` | **INTEGRATED** @ `24f7c19` / `752f025` | WP-0+WP-1+WP-2 | — | Tool + Nest + agent `fetchWeatherForecast` |
+| WP-4 Wire weather history into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | — | `fetchWeatherHistory` on agent |
+| Phase 1 — Trafikverket road weather | — | — | **blocked** | API key | Open Q #2 | Graceful skip if no key |
+| Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
+| Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | `.orchestration/` |
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (Wave 2 complete)**: Contracts, Nest, SMHI history + forecast, and Mastra agent tool wiring are on `orch/integration`. Isolated verify: **79/79** vitest, declare-deps OK. Nest DI specs use raised timeouts for cold/IDE-hooked bootstrap (`002a07d`). Lock dirs gitignored (`.npm-exclusive-lock/`, `.orchestration/.integrator-lock`). **Not pushed**; `main` untouched.
-- **Next candidates**: Trafikverket road weather · `@mastra/evals` · observability.
+- **2026-12-02 (supervisor cleanup)**: Nest `WeatherModule` history wiring (`4464c20`); agent history+forecast wire; forecast Nest providers. Discarded junk (`.npm-exclusive-lock`, `node_modules.old.*`). Isolated verify: declare-deps **OK**, build **OK**, tests **78/79** then WeatherModule DI timeout hardened (passes alone). **Not pushed**; `main` untouched.
+- **WP-0/1/2**: **INTEGRATED**. Forecast WP completed in parallel and **INTEGRATED**.
+- **Next READY**: `@mastra/evals` (`orch/wp-mastra-evals`).
 - Do **not** merge to `main` or push without Sadish approval.
 
-## Verdict
+## Phase 0 verified verdict
 
-**Wave 2 complete** on `orch/integration`. Remaining gaps match next candidates above.
+**PARTIAL** — WP-0/1/2 **INTEGRATED**; forecast Nest+agent wired; history on Mastra agent. Remaining: `@mastra/evals`, observability, Trafikverket.
