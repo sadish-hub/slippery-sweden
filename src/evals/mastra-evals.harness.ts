@@ -16,17 +16,12 @@ import { createKeywordCoverageScorer } from '@mastra/evals/scorers/prebuilt';
  * Custom geocoding `EvalsService` remains the primary Phase 0 Nest harness;
  * this module is the org-ready Mastra parallel path (`npm run evals`).
  *
- * Phase 2 expansion (planned) — LLM-as-judge plug-in:
- * 1. Import prebuilt judges from `@mastra/evals/scorers/prebuilt`
- *    (`createFaithfulnessScorer`, `createAnswerRelevancyScorer`,
- *    `createToxicityScorer`, …) with `{ model: geminiJudge }`.
- * 2. Or `createScorer({ judge: { model, instructions } }).analyze(...).generateScore(...)`
- *    for slipperiness-specific rubrics (humour safety, Swedish sayings).
- * 3. Register scorers in `runEvals({ scorers: [{ scorer, threshold }] })` beside
- *    the deterministic geocode/keyword scorers — no change to `EvalsService`.
- * 4. Unit tests mock the judge model / `scorer.run` (never call live Gemini in CI).
- * 5. Optional: Vitest `expectEvals` / `@mastra/evals/checks` gates once agent
- *    output mapping is solid.
+ * Phase 2 — LLM-as-judge foothold (humour / Swedish sayings):
+ * See `humour-judge.scorers.ts` + `datasets/humour-swedish-saying.json`
+ * and `docs/evaluation-strategy.md` (points at `docs/evals.md`).
+ * Prebuilt judges (`createFaithfulnessScorer`, …) remain available beside
+ * these custom `createScorer({ judge })` rubrics. Unit tests use `mockAnalyze`
+ * (never live Gemini). Optional later: `expectEvals` / `@mastra/evals/checks`.
  */
 
 export interface MastraEvalCase {

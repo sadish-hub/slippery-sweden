@@ -180,10 +180,11 @@ Thin adapter: `src/evals/mastra-evals.harness.ts` — parallel to Nest `EvalsSer
 npm run evals
 ```
 
-**Phase 2 LLM-as-judge plug-in:** add prebuilt judges
-(`createFaithfulnessScorer`, `createAnswerRelevancyScorer`, `createToxicityScorer`)
-or custom `createScorer({ judge })` rubrics into `runEvals` beside these
-deterministic scorers; mock judges in CI. See `docs/evals.md` § Phase 2.
+**Phase 2 humour / Swedish-saying LLM-judge foothold:**
+`src/evals/humour-judge.scorers.ts` + `src/evals/datasets/humour-swedish-saying.json`
+(`createScorer` with mocked `mockAnalyze` in CI). Criteria summary:
+`docs/evaluation-strategy.md` (canonical detail in `docs/evals.md`).
+Prebuilt judges (`createFaithfulnessScorer`, …) remain available beside these.
 
 ## Agent Persona
 
