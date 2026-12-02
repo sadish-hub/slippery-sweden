@@ -3,10 +3,10 @@
  *
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
- * - TODO(WP-forecast): when `WeatherForecastTool` exists, register
- *   `fetchWeatherForecast` beside history (same pattern as geocodeLocation).
- *   Hook: import from `./weather-forecast.tool` once added; add to WeatherModule
- *   providers/exports; inject into AgentService and add tools.fetchWeatherForecast.
+ * - TODO(WP-forecast): when `WeatherForecastTool` exists on integration,
+ *   register `fetchWeatherForecast` beside history (same pattern as geocodeLocation).
+ *   Hook: import from `./weather-forecast.tool`; add to WeatherModule providers/exports;
+ *   inject into AgentService and add tools.fetchWeatherForecast.
  */
 export {
   SMHI_ATTRIBUTION,

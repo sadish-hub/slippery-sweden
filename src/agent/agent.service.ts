@@ -26,9 +26,6 @@ export class AgentService {
     this.weatherHistoryTool =
       weatherHistoryTool ?? new WeatherHistoryTool();
 
-    // TODO(WP-forecast): inject WeatherForecastTool when available and register
-    // tools.fetchWeatherForecast (mirror fetchWeatherHistory below).
-
     this.agent = new Agent({
       id: 'slipperinessAgent',
       name: 'Swedish Winter Slipperiness Predictor',
@@ -63,7 +60,8 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
           description:
             'Convert a location name to latitude/longitude coordinates. Use this first to get coordinates for the location before assessing conditions.',
           parameters: geocodingInputSchema,
-          execute: async (input: unknown) => this.geocodingTool.execute(input as never),
+          execute: async (input: unknown) =>
+            this.geocodingTool.execute(input as never),
         },
         fetchWeatherHistory: {
           description:
@@ -72,7 +70,7 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
           execute: async (input: unknown) =>
             this.weatherHistoryTool.execute(input as never),
         },
-        // TODO(WP-forecast): fetchWeatherForecast — register when WeatherForecastTool ships
+        // TODO(WP-forecast): register fetchWeatherForecast once WeatherForecastTool lands on integration
       },
     });
   }

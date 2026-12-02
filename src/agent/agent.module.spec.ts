@@ -79,8 +79,11 @@ describe('AgentModule DI', () => {
     const agent = agentService.getAgent();
 
     expect(agent.tools).toHaveProperty('fetchWeatherHistory');
-    expect(typeof (agent.tools as { fetchWeatherHistory: { execute: unknown } })
-      .fetchWeatherHistory.execute).toBe('function');
+    expect(
+      typeof (
+        agent.tools as { fetchWeatherHistory: { execute: unknown } }
+      ).fetchWeatherHistory.execute,
+    ).toBe('function');
   });
 
   it('AgentService prefers ConfigService over process.env for GEMINI_MODEL', () => {

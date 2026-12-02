@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AgentService } from '../src/agent/agent.service';
 
-// Mock the fetch for geocoding tool
+// Mock the fetch for geocoding / SMHI tools
 global.fetch = vi.fn();
 
 // Mock the Mastra Agent with proper constructor and tool calling
@@ -64,7 +64,7 @@ vi.mock('@mastra/core/agent', () => ({
         toolResults: [],
       };
     }
-  }
+  },
 }));
 
 describe('AgentService E2E', () => {
@@ -73,8 +73,7 @@ describe('AgentService E2E', () => {
   beforeEach(() => {
     process.env.GEMINI_MODEL = 'gemini-3.8-flash';
     agentService = new AgentService();
-    
-    // Reset fetch mock
+
     (global.fetch as any).mockReset();
   });
 
