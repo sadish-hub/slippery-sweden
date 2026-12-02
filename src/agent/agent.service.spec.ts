@@ -62,6 +62,95 @@ describe('AgentService', () => {
       expect(agent.tools.geocodeLocation).toHaveProperty('execute');
     });
 
+    it('should include fetchWeatherHistory tool', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('fetchWeatherHistory');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('description');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('parameters');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('execute');
+    });
+
+    it('should include fetchWeatherForecast tool', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('fetchWeatherForecast');
+      expect(agent.tools.fetchWeatherForecast).toHaveProperty('description');
+      expect(agent.tools.fetchWeatherForecast).toHaveProperty('parameters');
+      expect(agent.tools.fetchWeatherForecast).toHaveProperty('execute');
+    });
+
+    it('should instruct geocode then history then forecast before assessing', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.instructions).toMatch(/geocodeLocation/i);
+      expect(agent.instructions).toMatch(/fetchWeatherHistory/i);
+      expect(agent.instructions).toMatch(/fetchWeatherForecast/i);
+      const lower = agent.instructions.toLowerCase();
+      const geocodeIdx = lower.indexOf('geocode');
+      const historyIdx = lower.indexOf('fetchweatherhistory');
+      const forecastIdx = lower.indexOf('fetchweatherforecast');
+      expect(geocodeIdx).toBeGreaterThanOrEqual(0);
+      expect(historyIdx).toBeGreaterThan(geocodeIdx);
+      expect(forecastIdx).toBeGreaterThan(historyIdx);
+    });
+
+    it('routes fetchWeatherHistory execute through injected WeatherHistoryTool', async () => {
+      const execute = vi.fn().mockResolvedValue({
+        observations: [{ time: '2026-01-01T00:00:00.000Z', airTemp: -1 }],
+        stationId: '98210',
+        attribution: 'SMHI',
+      });
+      const weatherHistoryTool = { execute } as never;
+      const service = new AgentService(undefined, undefined, weatherHistoryTool);
+      const agent = service.getAgent();
+
+      await (
+        agent.tools as {
+          fetchWeatherHistory: { execute: (input: unknown) => Promise<unknown> };
+        }
+      ).fetchWeatherHistory.execute({
+        lat: 59.33,
+        lon: 18.07,
+        hoursBack: 24,
+      });
+
+      expect(execute).toHaveBeenCalledWith({
+        lat: 59.33,
+        lon: 18.07,
+        hoursBack: 24,
+      });
+    });
+
+    it('routes fetchWeatherForecast execute through injected WeatherForecastTool', async () => {
+      const execute = vi.fn().mockResolvedValue({
+        hours: [{ time: '2026-12-02T12:00:00.000Z', airTemp: -1 }],
+        attribution: 'SMHI',
+      });
+      const weatherForecastTool = { execute } as never;
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        weatherForecastTool,
+      );
+      const agent = service.getAgent();
+
+      await (
+        agent.tools as {
+          fetchWeatherForecast: { execute: (input: unknown) => Promise<unknown> };
+        }
+      ).fetchWeatherForecast.execute({
+        lat: 59.33,
+        lon: 18.07,
+      });
+
+      expect(execute).toHaveBeenCalledWith({
+        lat: 59.33,
+        lon: 18.07,
+      });
+    });
+
     it('should have Swedish persona in instructions', () => {
       const agent = agentService.getAgent();
       
