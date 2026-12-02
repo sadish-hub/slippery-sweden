@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `db4f926` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket; post-merge verify **97/97** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `f06e202` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket; post-merge verify **97/97** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -15,7 +15,7 @@
 | Phase 0 — Nest bootstrap / Config / modules | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | Boot + `GET /health` + ConfigModule; tip verify **97/97** |
 | Phase 0 — Observability | — | — | **missing** | Nest | Spec/Phase 4 | JSON logs; spans |
 | Shared contracts (WP-0) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` | — | — | schemas OK |
-| WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | `src/main.ts` + health; post-merge **97/97** (16 files), build OK, declare-deps OK @ `db4f926` |
+| WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | `src/main.ts` + health; post-merge **97/97** (16 files), build OK, declare-deps OK @ `f06e202` |
 | WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` (feat `149d347`) | WP-0 | — | `src/weather/` history tool + fixtures + Nest; same **97/97** verify |
 | WP-3/WP-4 SMHI forecast + WeatherModule | WP-3/WP-4 | `orch/wp-p1-weather-forecast` | **INTEGRATED** @ `d01b3b7` / `11b82c9` (code `b431d54`) | WP-0+WP-1+WP-2 | — | WeatherModule exports history+forecast; agent tools wired |
 | WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** | fetchWeatherHistory (+ forecast) |
@@ -25,7 +25,7 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (post-merge verify WP-1+WP-2)**: Cleared stale `.npm-exclusive-lock` and competing `rsync`/`cp` of foreign `node_modules` (forbidden). Fresh `rm -rf node_modules` + `npm ci --no-fund --no-audit`. Confirmed WP-1 (`main.ts`, health) + WP-2 (weather history) on tip. In-tree: `npm test` **97/97** (16 files), `npm run build` OK, declare-deps OK (code tip `a00b088` / docs pin `db4f926`). Isolated: **84/84** @ `9406884`, **79/79** @ `55048b1`. **Not pushed**; `main` untouched.
+- **2026-12-02 (post-merge verify WP-1+WP-2)**: Cleared stale `.npm-exclusive-lock` and competing `rsync`/`cp` of foreign `node_modules` (forbidden). Fresh `rm -rf node_modules` + `npm ci --no-fund --no-audit`. Confirmed WP-1 (`main.ts`, health) + WP-2 (weather history) on tip. In-tree: `npm test` **97/97** (16 files), `npm run build` OK, declare-deps OK (code tip `a00b088` / docs pin `f06e202`). Isolated: **84/84** @ `9406884`, **79/79** @ `55048b1`. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-7 INTEGRATED)**: Merged `orch/wp-trafikverket` @ `d88af9b`. RoadWeatherTool in WeatherModule; agent wire deferred. **Not pushed**; `main` untouched.
 - **2026-12-02 (Wave 3 / WP-5)**: Forecast + agent weather tools + `@mastra/evals` on tip. Duplicate `orch/wp-agent-wire-weather` **PARKED**. **Not pushed**; `main` untouched.
 - **Next READY**: observability; optional `fetchRoadWeather` agent wire.
