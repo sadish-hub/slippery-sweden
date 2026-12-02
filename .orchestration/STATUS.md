@@ -20,13 +20,13 @@
 | WP-3/WP-4 SMHI forecast + WeatherModule | WP-3/WP-4 | `orch/wp-p1-weather-forecast` | **INTEGRATED** @ `d01b3b7` (code `b431d54`) | WP-0+WP-1+WP-2 | — | WeatherModule exports history+forecast; agent tools wired |
 | WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | — | fetchWeatherHistory (+ forecast) |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key | Open Q #2 | Graceful skip if no key |
-| WP-8 Structured AssessmentResponse | WP-8 | `orch/wp-structured-assessment` | **READY** (not integrated) | WP-0 schema | — | `parseAssessmentResponse` + `AgentService.assessStructured`; suite **91/91** |
+| WP-8 Structured AssessmentResponse | WP-8 | `orch/wp-structured-assessment` | **READY** @ `61cfc7d` (not integrated) | WP-0 schema | — | `parseAssessmentResponse` + `AgentService.assessStructured`; suite **91/91** |
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (WP-8 structured assessment)**: Branch `orch/wp-structured-assessment` — pure `parseAssessmentResponse` (Zod via existing `assessmentResponseSchema`; requires `riskLevel` + `confidence`) + thin `AgentService.assessStructured` (generate → validate). Schema JSON round-trip + mocked generate tests. Verify: `npm test` **91/91**, declare-deps OK. **Not pushed**; `main` untouched; awaiting supervisor merge to `orch/integration`.
+- **2026-12-02 (WP-8 structured assessment)**: Branch `orch/wp-structured-assessment` @ `61cfc7d` — pure `parseAssessmentResponse` (Zod via existing `assessmentResponseSchema`; requires `riskLevel` + `confidence`) + thin `AgentService.assessStructured` (generate → validate). Schema JSON round-trip + mocked generate tests. Verify: `npm test` **91/91**, declare-deps OK. **Not pushed**; `main` untouched; awaiting supervisor merge to `orch/integration`.
 - **2026-12-02 (DECISIONS merge)**: Resolved UU `.orchestration/DECISIONS.md` keeping both logs — **D-002** (SNOW1gv1) and **D-003** (`@mastra/evals` scaffold). WP-5 harness on tip via `83cb360` / tip `8c5ae92`. Re-verify: vitest `--maxWorkers=1` **82/82** (15 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (conflict-clean verify)**: No merge conflict markers remain; agent specs keep `fetchWeatherHistory` + `fetchWeatherForecast` matching WeatherModule exports. Isolated verify: `npm test` **82/82**, `npm run build` OK, declare-deps OK. Tip pin `7ab9c1e`. **Not pushed**; `main` untouched.
 - **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`. Content already present (WeatherModule history+forecast exports; `@mastra/evals` harness; Nest DI timeouts). Forecast ancestry recorded via `merge -s ours` after conflict-race aborts. Verify: `npm test` **82/82** (15 files), `npm run evals` **9/9**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
