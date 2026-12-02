@@ -1,10 +1,10 @@
 /**
- * Weather tools. Nest DI: `WeatherModule` exports Injectable
- * `WeatherHistoryTool` + `WeatherForecastTool`.
+ * Weather tools. Nest DI: `WeatherModule` exports Injectable weather tools.
  *
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
- * - `fetchWeatherForecast` — wired
+ * - TODO: register `fetchWeatherForecast` beside history (same pattern as
+ *   geocodeLocation / fetchWeatherHistory).
  */
 export {
   SMHI_ATTRIBUTION,
