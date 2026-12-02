@@ -410,6 +410,7 @@ npm run evals
 `npm run evals` runs Vitest over `src/evals/`:
 - **Custom path**: `EvalsService` + agent tool mocks (distance / range scoring)
 - **Mastra path**: `@mastra/evals` keyword-coverage + `createScorer` geocode-range over `test/phase0-geocoding.json`
+- **Phase 2 humour path**: mocked LLM-judge scorers over `src/evals/datasets/humour-swedish-saying.json`
 
 ### Mastra Integration (landed scaffold)
 
@@ -433,36 +434,53 @@ Keyword-coverage (prebuilt `@mastra/evals`) and live `runEvals` wrappers are als
 
 ### Phase 2 — How LLM-as-judge plugs in
 
-Do **not** replace the deterministic geocode/keyword scorers. Add judge scorers beside them:
+Do **not** replace the deterministic geocode/keyword scorers. Add judge scorers beside them.
+
+**Foothold landed** (humour / Swedish sayings) — brief criteria in
+[`docs/evaluation-strategy.md`](./evaluation-strategy.md):
+
+- `src/evals/humour-judge.scorers.ts` — `createHumourAppropriatenessScorer` +
+  `createSwedishSayingAppropriatenessScorer` via Mastra `createScorer`
+- Fixture dataset: `src/evals/datasets/humour-swedish-saying.json`
+- Offline runner: `runMastraHumourJudgeEvals` with injected `mockAnalyze`
+  (default `npm test` / `npm run evals` — **no live Gemini**)
+- Live path: pass `{ model: 'google/gemini-2.0-flash' }` (uses `judge` + `createPrompt`)
+
+Also available beside these custom rubrics:
 
 1. **Prebuilt judges** from `@mastra/evals/scorers/prebuilt`:
    - `createFaithfulnessScorer({ model })`
    - `createAnswerRelevancyScorer({ model })`
    - `createToxicityScorer({ model })`
-2. **Custom rubrics** via `createScorer({ judge: { model, instructions } })` from `@mastra/core/evals` for humour safety / Swedish-saying authenticity (see LLM-as-Judge section above).
-3. Wire into `runEvals({ target, data, scorers: [{ scorer, threshold }, ...] })` or keep the offline `scorer.run` adapter used in Phase 0 CI.
-4. **Unit tests**: mock the judge model / stub `scorer.run` — never require live Gemini in Vitest.
-5. Optional later: `@mastra/evals` Vitest `expectEvals` + `checks` gates once agent output mapping is stable.
-
-Sketch (Phase 2, not yet wired):
+2. Wire into `runEvals({ target, data, scorers: [{ scorer, threshold }, ...] })` or keep the offline `scorer.run` adapter used in Phase 0 CI.
+3. Optional later: `@mastra/evals` Vitest `expectEvals` + `checks` gates once agent output mapping is stable.
 
 ```typescript
-import { runEvals } from '@mastra/core/evals';
+import humourDataset from './datasets/humour-swedish-saying.json';
 import {
-  createFaithfulnessScorer,
-  createAnswerRelevancyScorer,
-} from '@mastra/evals/scorers/prebuilt';
+  createHumourAppropriatenessScorer,
+  runMastraHumourJudgeEvals,
+} from './humour-judge.scorers';
 
-const faithfulness = createFaithfulnessScorer({ model: geminiJudge });
-const relevancy = createAnswerRelevancyScorer({ model: geminiJudge });
+// CI / unit tests — mocked judge
+await runMastraHumourJudgeEvals({
+  dataset: humourDataset,
+  humourAnalyze: async () => ({
+    appropriatenessScore: 1,
+    safetyPass: true,
+    reason: 'ok',
+  }),
+  swedishSayingAnalyze: async () => ({
+    appropriatenessScore: 1,
+    isAuthentic: true,
+    isContextual: true,
+    reason: 'ok',
+  }),
+});
 
-await runEvals({
-  target: slipperinessAgent,
-  data: handLabeledCases,
-  scorers: [
-    { scorer: faithfulness, threshold: 1.0 },
-    { scorer: relevancy, threshold: 0.75 },
-  ],
+// Live Gemini judge (not used by default npm test)
+const live = createHumourAppropriatenessScorer({
+  model: 'google/gemini-2.0-flash',
 });
 ```
 

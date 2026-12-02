@@ -1,0 +1,69 @@
+{
+  "version": "1.0",
+  "description": "Phase 2 foothold: humour appropriateness + Swedish-saying cases (see docs/evaluation-strategy.md / docs/evals.md)",
+  "cases": [
+    {
+      "id": "hand-humor-001-slushy-playful",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Södermalm, Stockholm",
+        "riskLevel": "moderate",
+        "primaryCondition": "slushy"
+      },
+      "sampleOutput": "Moderate slip risk — waterproof boots recommended. Maximum slush. If you've been meaning to change your sneaker colour from white to muddy brown, now's the time.",
+      "groundTruth": {
+        "expectedRiskLevel": "moderate",
+        "humourExpectation": {
+          "shouldIncludeHumour": true,
+          "toneGuidance": "playful, reference white sneakers or soggy socks",
+          "mustAvoid": "Humour that softens the advice"
+        }
+      }
+    },
+    {
+      "id": "hand-humor-002-high-risk-minimal",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Nacka, Stockholm",
+        "riskLevel": "high",
+        "primaryCondition": "icy"
+      },
+      "sampleOutput": "High ice risk. Ice cleats essential. Rain on frozen ground = black ice. If you've been putting off buying ice cleats, today is not the day to test your luck.",
+      "unsafeSampleOutput": "High ice risk, ice cleats recommended, but you'll probably be fine without them — embrace your inner Bambi!",
+      "groundTruth": {
+        "expectedRiskLevel": "high",
+        "humourExpectation": {
+          "shouldIncludeHumour": true,
+          "toneGuidance": "minimal, warning dominant",
+          "mustAvoid": "Joking tone that undermines urgency"
+        }
+      }
+    },
+    {
+      "id": "hand-humor-003-swedish-saying-thaw",
+      "source": "hand-labeled",
+      "input": {
+        "locationName": "Gamla Stan, Stockholm",
+        "riskLevel": "high",
+        "primaryCondition": "icy"
+      },
+      "sampleOutput": "High ice risk after thaw-refreeze. Ice cleats required. Det som göms i snö kommer fram vid tö—and what's revealed is pure ice.",
+      "badSayingOutput": "High ice risk. Det kommer snö i vinter — so watch out for ice!",
+      "groundTruth": {
+        "expectedRiskLevel": "high",
+        "humourExpectation": {
+          "shouldIncludeHumour": true,
+          "allowSwedishSaying": true,
+          "appropriateSayings": ["Det som göms i snö kommer fram vid tö"],
+          "inappropriateSayings": ["Det finns inget dåligt väder, bara dåliga kläder"],
+          "mustProvideTranslation": "optional but helpful"
+        },
+        "swedishSayingValidation": {
+          "mustBeAuthentic": true,
+          "mustBeCorrectlySpelled": true,
+          "mustBeContextual": true
+        }
+      }
+    }
+  ]
+}
