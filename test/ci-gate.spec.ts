@@ -19,6 +19,7 @@ describe('CI eval gate (org-ready verify)', () => {
     const cmd = scripts['verify:ci'];
     expect(cmd).toMatch(/npm test|vitest/);
     expect(cmd).toMatch(/evals/);
+    expect(cmd).toMatch(/evals:threshold-gate/);
     expect(cmd).toMatch(/check-declared-deps/);
     expect(cmd).toMatch(/build/);
   });

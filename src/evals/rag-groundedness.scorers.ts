@@ -148,9 +148,42 @@ export interface RagCitationScorerOptions {
   ) => RagCitationAnalyzeResult | Promise<RagCitationAnalyzeResult>;
 }
 
+function extractTextFromMessageList(messages: unknown): string {
+  if (!Array.isArray(messages)) {
+    return '';
+  }
+  const texts: string[] = [];
+  for (const msg of messages) {
+    if (!msg || typeof msg !== 'object') {
+      continue;
+    }
+    const content = (msg as { content?: unknown }).content;
+    if (content && typeof content === 'object' && 'parts' in content) {
+      for (const part of (content as { parts: unknown[] }).parts) {
+        if (
+          part &&
+          typeof part === 'object' &&
+          'type' in part &&
+          (part as { type: string }).type === 'text' &&
+          'text' in part
+        ) {
+          texts.push(String((part as { text: unknown }).text));
+        }
+      }
+    }
+  }
+  return texts.join('\n');
+}
+
 function extractAdviceOutput(output: unknown): string {
   if (typeof output === 'string') {
     return output;
+  }
+  if (Array.isArray(output)) {
+    const fromMessages = extractTextFromMessageList(output);
+    if (fromMessages.length > 0) {
+      return fromMessages;
+    }
   }
   if (
     output &&

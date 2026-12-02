@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "evals": "vitest run src/evals/",
-    "verify:ci": "npm test && npm run evals && node .cursor/hooks/check-declared-deps.mjs --root . && npm run build",
+    "evals:threshold-gate": "vitest run src/evals/eval-threshold-gate.spec.ts",
+    "verify:ci": "npm test && npm run evals && npm run evals:threshold-gate && node .cursor/hooks/check-declared-deps.mjs --root . && npm run build",
     "lint": "eslint \"{src,test}/**/*.ts\""
   },
   "repository": {

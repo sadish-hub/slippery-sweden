@@ -23,7 +23,8 @@ import { createKeywordCoverageScorer } from '@mastra/evals/scorers/prebuilt';
  * and `docs/evaluation-strategy.md` (points at `docs/evals.md`).
  * Prebuilt judges (`createFaithfulnessScorer`, …) remain available beside
  * these custom `createScorer({ judge })` rubrics. Unit tests use `mockAnalyze`
- * (never live Gemini). Optional later: `expectEvals` / `@mastra/evals/checks`.
+ * (never live Gemini). Phase 4: `eval-threshold-gate.harness.ts` + `expectEvals`
+ * from `@mastra/evals/vitest` (see `eval-threshold-gate.spec.ts`, `npm run evals:threshold-gate`).
  */
 
 export interface MastraEvalCase {
@@ -107,8 +108,21 @@ function asAgentInput(referenceText: string): ScorerRunInputForAgent {
   };
 }
 
-function asAgentOutput(text: string): ScorerRunOutputForAgent {
+export function asAgentOutput(text: string): ScorerRunOutputForAgent {
   return [textMessage('mastra-eval-output', 'assistant', text)];
+}
+
+export function asAgentScoringData(
+  inputText: string,
+  outputText: string,
+): {
+  input: ScorerRunInputForAgent;
+  output: ScorerRunOutputForAgent;
+} {
+  return {
+    input: asAgentInput(inputText),
+    output: asAgentOutput(outputText),
+  };
 }
 
 function extractText(generateResult: unknown): string {
