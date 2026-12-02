@@ -60,6 +60,18 @@ vi.mock('@mastra/core/agent', () => ({
               });
             }
 
+            if (this.tools?.fetchRoadWeather) {
+              const road = await this.tools.fetchRoadWeather.execute({
+                lat: geo.lat,
+                lon: geo.lon,
+                radiusKm: 25,
+              });
+              toolResults.push({
+                toolName: 'fetchRoadWeather',
+                result: road,
+              });
+            }
+
             const object = {
               location: {
                 name: geo.canonicalName ?? locationName,
@@ -69,7 +81,7 @@ vi.mock('@mastra/core/agent', () => ({
               assessment: {
                 riskLevel: 'moderate',
                 primaryCondition: 'slushy',
-                reasoning: `Assessed ${locationName} using geocode + weather history + forecast`,
+                reasoning: `Assessed ${locationName} using geocode + weather history + forecast + road weather`,
                 confidence: 'medium',
               },
               advice: {
@@ -216,6 +228,7 @@ describe('AgentService E2E', () => {
   });
 
   it('should call fetchWeatherHistory after geocoding', async () => {
+    delete process.env.TRAFIKVERKET_API_KEY;
     mockGeocodeThenSmhi();
 
     const result = await agentService.assess('Stockholm');
@@ -227,6 +240,7 @@ describe('AgentService E2E', () => {
       'geocodeLocation',
       'fetchWeatherHistory',
       'fetchWeatherForecast',
+      'fetchRoadWeather',
     ]);
     const history = agent.lastToolResults[1]?.result as {
       observations: unknown[];
@@ -241,6 +255,12 @@ describe('AgentService E2E', () => {
     expect(forecast.hours.length).toBeGreaterThan(0);
     expect(forecast.attribution).toMatch(/SMHI/i);
     expect(result.location.lat).toBeCloseTo(59.3293, 1);
+    const road = agent.lastToolResults[3]?.result as {
+      status: string;
+      reason?: string;
+    };
+    expect(road.status).toBe('skipped');
+    expect(road.reason).toMatch(/missing_api_key|not_configured/);
   });
 
   it('should handle multiple locations in sequence', async () => {
