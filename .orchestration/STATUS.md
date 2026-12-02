@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `6c4e5f1` (WP-0 + WP-1 Nest + WP-2 weather + WP-4 agent wire + WP-3 forecast `9a8945d`/`24f7c19` + forecast agent wire); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `444c2b0` (WP-0 + WP-1 Nest + WP-2 weather + WP-4 agent wire + WP-3 forecast `9a8945d`/`24f7c19` + forecast agent wire); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -29,7 +29,7 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (tip pin)**: `orch/integration` HEAD `6c4e5f1c2ca0b85c50eca63f325e626fd9fb4702` after WP-3 forecast merge + Nest forecast providers. Isolated verify follows. **Not pushed**; `main` untouched.
+- **2026-12-02 (tip pin)**: `orch/integration` HEAD `444c2b04d644b8dd42b84d618eaae9e397ec95ef` after WP-3 forecast merge + Nest forecast providers. Isolated verify follows. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-3 INTEGRATED + forecast wired)**: `orch/wp-p1-weather-forecast` @ `24f7c19` (feat `9a8945d`) → `orch/integration`. Added `WeatherForecastTool` (SNOW1gv1); Nest `WeatherModule` exports it; Mastra agent registers `fetchWeatherForecast`; instructions geocode → history → forecast → assess. Conflicts in `STATUS.md` + `src/weather/index.ts` resolved (kept barrel + module + forecast exports). **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-4 INTEGRATED)**: `orch/wp-agent-wire-weather` @ `49798f2` / `orch/wp-agent-weather-wire` → `orch/integration`. Wired `WeatherHistoryTool` as `fetchWeatherHistory`. Forecast filled by WP-3 follow-up above.
 - **2026-12-02 (WP-4)**: Branch work on `orch/wp-agent-wire-weather` (base `orch/integration` @ `55e7721`). Verify on branch: `npm test` **66/66**, declare-deps **OK**, `npm run build` **OK**.
