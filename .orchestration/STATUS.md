@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: WP-1 `orch/wp-p0-nest-foundation` @ `b35d878` (from `orch/integration` @ `c5113e4`); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: WP-1 `orch/wp-p0-nest-foundation` @ `45e0611` (feat tip `b35d878`; from `orch/integration` @ `c5113e4`); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -17,7 +17,7 @@
 | Phase 0 — `@mastra/evals` + org-ready eval CLI | — | — | **missing** | contracts + Nest (optional) | Package not in `package.json`; docs reference only | `npm run evals` + Mastra scorers gate |
 | Phase 0 — Observability (structured logs / OTel) | — | — | **missing** | Nest bootstrap | Spec/Phase 4; org-ready bar wants early foothold | JSON logs; basic spans on tool calls |
 | Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` (on `orch/integration`) | — | — | `vitest` 50/50; declare-deps OK; env/assessment/weather/geocoding schemas |
-| WP-1 Nest foundation close-out | WP-1 | `orch/wp-p0-nest-foundation` | **COMPLETED** @ `b35d878` (tests `91e3667`) | WP-0 INTEGRATED | Awaiting supervisor merge → `orch/integration` | `vitest` **53/53**; build OK; health e2e 200; declare-deps OK; **not pushed** |
+| WP-1 Nest foundation close-out | WP-1 | `orch/wp-p0-nest-foundation` | **COMPLETED** @ `45e0611` (feat `b35d878`, tests `91e3667`) | WP-0 INTEGRATED | Awaiting supervisor merge → `orch/integration` | `vitest` **53/53**; `npm run build` OK; declare-deps OK; live `GET /health` 200; **not pushed** |
 | WP-2 SMHI weather history tool | — | `orch/wp-p1-weather-history` | **READY** | WP-0 INTEGRATED | SMHI metobs station selection TBD (non-blocking for start) | TDD mocks + fixture eval cases |
 | Phase 1 — Weather forecast (SNOW1gv1) | — | — | **blocked** | contracts; history preferred first | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key; contracts | Open Q #2; key may be unavailable | Graceful skip if no key |
@@ -29,7 +29,7 @@
 ## Integration notes (supervisor)
 
 - **2026-12-02**: `orch/wp-shared-contracts` → `orch/integration`: already up to date at `3a269a2` (no conflicts; no new merge commit). Verified `npm test` **50/50** and declare-deps **OK**. WP-1 + WP-2 marked **READY** (not RUNNING until agents dispatched).
-- **2026-12-02 (WP-1)**: Nest foundation closed on `orch/wp-p0-nest-foundation`. Commits: `91e3667` (health e2e + supertest), `b35d878` (bootstrap / ConfigModule / DI modules). Verified: `npm test` **53/53**, `npm run build` OK, declare-deps **OK**, `GET /health` → 200 `{ status: 'ok', timestamp }`. Ready for supervisor merge into `orch/integration`. **Not pushed.**
+- **2026-12-02 (WP-1)**: Nest foundation closed on `orch/wp-p0-nest-foundation` @ `45e0611`. Commits: `91e3667` (health e2e + supertest), `b35d878` (bootstrap / ConfigModule / DI modules), `35159cb`/`45e0611` (STATUS). Verified: `npm test` **53/53**, `npm run build` OK, declare-deps **OK**, smoke boot `NODE_ENV=test` + `GET /health` → 200 `{ status: 'ok', timestamp }`. Ready for supervisor merge into `orch/integration`. **Not pushed.**
 - Base WP-1 / WP-2 worktrees from **`orch/integration`** / WP-0 tip, not from dirty primary `main`.
 - Do **not** merge to `main` or push without Sadish approval.
 
