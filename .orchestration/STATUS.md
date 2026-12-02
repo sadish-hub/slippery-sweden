@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `db4f926` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket; verify **96/96**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `6582d11` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket; verify **96/96**); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
