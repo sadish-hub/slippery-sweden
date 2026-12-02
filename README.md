@@ -156,19 +156,23 @@ Scoring:
 
 ### Mastra org-ready evals (`@mastra/evals`)
 
-Thin adapter: `src/evals/mastra-evals.harness.ts` runs the built-in
-**keyword-coverage** scorer from `@mastra/evals` via `scorer.run` (no live LLM
-judge / API key). A `runEvals` wrapper is available for live agents. Custom
-`EvalsService` stays the Phase 0 geocoding path.
+Thin adapter: `src/evals/mastra-evals.harness.ts` — parallel to Nest `EvalsService`:
+
+- **Keyword-coverage** via `createKeywordCoverageScorer` from `@mastra/evals`
+- **Phase 0 geocoding fixtures** via Mastra `createScorer` range check over
+  `test/phase0-geocoding.json` (`runMastraPhase0GeocodingEvals`)
+- Offline `scorer.run` paths — no live Gemini / Nominatim in unit tests
+- `runEvals` wrapper available for live agents
 
 ```bash
-# Custom + Mastra eval unit tests
+# Custom EvalsService + Mastra harness (mocked fixtures)
 npm run evals
 ```
 
-**Phase 2 expansion:** LLM-as-judge scorers (faithfulness, toxicity, answer-relevancy),
-Vitest `expectEvals` / gates, larger slipperiness datasets, and Nest wiring beside
-(not replacing) `EvalsService`. See comments in `mastra-evals.harness.ts`.
+**Phase 2 LLM-as-judge plug-in:** add prebuilt judges
+(`createFaithfulnessScorer`, `createAnswerRelevancyScorer`, `createToxicityScorer`)
+or custom `createScorer({ judge })` rubrics into `runEvals` beside these
+deterministic scorers; mock judges in CI. See `docs/evals.md` § Phase 2.
 
 ## Agent Persona
 

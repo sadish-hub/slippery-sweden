@@ -1,23 +1,32 @@
 import { Agent } from '@mastra/core/agent';
-import { runEvals } from '@mastra/core/evals';
+import { createScorer, runEvals } from '@mastra/core/evals';
 import type { ScorerRunInputForAgent, ScorerRunOutputForAgent } from '@mastra/core/evals';
 import { createKeywordCoverageScorer } from '@mastra/evals/scorers/prebuilt';
 
 /**
  * Thin Mastra evals adapter (org-ready path).
  *
- * Phase 0/1: deterministic keyword-coverage scorer from `@mastra/evals`.
- * Offline path calls `scorer.run` with explicit agent message shapes so tests
- * need no API key. (`runEvals` + stubbed `Agent.generate` does not populate
- * scorer input/output messages today — scores collapse to 1 on empty keywords.)
+ * Phase 0/1:
+ * - Deterministic keyword-coverage scorer from `@mastra/evals`
+ * - Parallel geocoding path: `createScorer` range check over `test/phase0-geocoding.json`
+ * Offline paths call `scorer.run` with explicit shapes so tests need no API key.
+ * (`runEvals` + stubbed `Agent.generate` does not populate scorer I/O today —
+ * keyword scores collapse to 1 on empty keywords.)
  *
- * Custom geocoding `EvalsService` remains the primary Phase 0 harness.
+ * Custom geocoding `EvalsService` remains the primary Phase 0 Nest harness;
+ * this module is the org-ready Mastra parallel path (`npm run evals`).
  *
- * Phase 2 expansion (planned):
- * - LLM-as-judge scorers (toxicity, faithfulness, answer-relevancy) with mocked judges
- * - Vitest `expectEvals` / `@mastra/evals/checks` gates once agent output mapping is solid
- * - Prefer `runEvals` for live agents; keep `scorer.run` adapter for CI stubs
- * - Nest wiring beside (not replacing) `EvalsService`
+ * Phase 2 expansion (planned) — LLM-as-judge plug-in:
+ * 1. Import prebuilt judges from `@mastra/evals/scorers/prebuilt`
+ *    (`createFaithfulnessScorer`, `createAnswerRelevancyScorer`,
+ *    `createToxicityScorer`, …) with `{ model: geminiJudge }`.
+ * 2. Or `createScorer({ judge: { model, instructions } }).analyze(...).generateScore(...)`
+ *    for slipperiness-specific rubrics (humour safety, Swedish sayings).
+ * 3. Register scorers in `runEvals({ scorers: [{ scorer, threshold }] })` beside
+ *    the deterministic geocode/keyword scorers — no change to `EvalsService`.
+ * 4. Unit tests mock the judge model / `scorer.run` (never call live Gemini in CI).
+ * 5. Optional: Vitest `expectEvals` / `@mastra/evals/checks` gates once agent
+ *    output mapping is solid.
  */
 
 export interface MastraEvalCase {
@@ -46,6 +55,24 @@ export interface MastraKeywordEvalResult {
 }
 
 const SCORER_ID = 'keyword-coverage-scorer';
+const GEOCODE_SCORER_ID = 'geocode-range-scorer';
+
+export interface Phase0GeocodingCase {
+  id: string;
+  input: { locationName: string };
+  expectedOutput: { latRange: [number, number]; lonRange: [number, number] };
+}
+
+export interface Phase0GeocodingDataset {
+  cases: Phase0GeocodingCase[];
+}
+
+export interface MastraPhase0GeocodingEvalOptions {
+  target: Agent;
+  dataset: Phase0GeocodingDataset;
+  /** Minimum average in-range score (0–1). Defaults to 1 (all cases must pass). */
+  rangeThreshold?: number;
+}
 
 /** Stub agent for offline / unit tests (override `generate`; no API key). */
 export function createStubEvalAgent(): Agent {
@@ -174,5 +201,90 @@ export async function runMastraKeywordEvalsViaRunEvals(
           ? row.threshold
           : threshold,
     })),
+  };
+}
+
+function parseLatLon(text: string): { lat: number; lon: number } | null {
+  const latMatch = text.match(/lat\s*=\s*(-?\d+(?:\.\d+)?)/i);
+  const lonMatch = text.match(/lon\s*=\s*(-?\d+(?:\.\d+)?)/i);
+  if (!latMatch || !lonMatch) {
+    return null;
+  }
+  return { lat: Number(latMatch[1]), lon: Number(lonMatch[1]) };
+}
+
+function createGeocodeRangeScorer(
+  expected: Phase0GeocodingCase['expectedOutput'],
+) {
+  return createScorer({
+    id: GEOCODE_SCORER_ID,
+    description:
+      'Deterministic Phase 0 check: parsed lat/lon fall inside fixture ranges',
+  }).generateScore(({ run }) => {
+    const output = run.output;
+    const text =
+      typeof output === 'string'
+        ? output
+        : output &&
+            typeof output === 'object' &&
+            'text' in output &&
+            typeof (output as { text: unknown }).text === 'string'
+          ? (output as { text: string }).text
+          : String(output ?? '');
+    const coords = parseLatLon(text);
+    if (!coords) {
+      return 0;
+    }
+    const inRange =
+      coords.lat >= expected.latRange[0] &&
+      coords.lat <= expected.latRange[1] &&
+      coords.lon >= expected.lonRange[0] &&
+      coords.lon <= expected.lonRange[1];
+    return inRange ? 1 : 0;
+  });
+}
+
+/**
+ * Parallel Mastra path for Phase 0 geocoding fixtures.
+ * Uses `createScorer` (no LLM judge). Keep `EvalsService` for Nest/agent tool path.
+ */
+export async function runMastraPhase0GeocodingEvals(
+  options: MastraPhase0GeocodingEvalOptions,
+): Promise<MastraKeywordEvalResult> {
+  const threshold = options.rangeThreshold ?? 1;
+  const itemScores: number[] = [];
+
+  for (const testCase of options.dataset.cases) {
+    const generated = await options.target.generate(
+      `Find coordinates for: ${testCase.input.locationName}`,
+    );
+    const outputText = extractText(generated);
+    const scorer = createGeocodeRangeScorer(testCase.expectedOutput);
+    const scored = await scorer.run({
+      input: testCase.input.locationName,
+      output: outputText,
+      groundTruth: testCase.expectedOutput,
+    });
+    itemScores.push(typeof scored.score === 'number' ? scored.score : 0);
+  }
+
+  const averageScore =
+    itemScores.length === 0
+      ? 0
+      : itemScores.reduce((sum, score) => sum + score, 0) / itemScores.length;
+  const passed = averageScore >= threshold;
+
+  return {
+    verdict: passed ? 'passed' : 'failed',
+    scores: { [GEOCODE_SCORER_ID]: averageScore },
+    summary: { totalItems: options.dataset.cases.length },
+    thresholdResults: [
+      {
+        id: GEOCODE_SCORER_ID,
+        passed,
+        averageScore,
+        threshold,
+      },
+    ],
   };
 }
