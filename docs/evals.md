@@ -400,88 +400,86 @@ async function buildHistoricalCase(stationId: string, timestamp: Date): Historic
 
 ## Running Evals
 
-### Local Development
+### Local Development (Phase 0)
 
 ```bash
-# Run full eval suite
+# Custom EvalsService specs + Mastra harness (mocked; no live Gemini)
 npm run evals
-
-# Run specific dataset
-npm run evals:hand-labeled
-
-# Run with verbose output (show reasoning for each case)
-npm run evals -- --verbose
-
-# Run and update baselines (after intentional changes)
-npm run evals:update-baseline
 ```
 
-### Mastra Integration
+`npm run evals` runs Vitest over `src/evals/`:
+- **Custom path**: `EvalsService` + agent tool mocks (distance / range scoring)
+- **Mastra path**: `@mastra/evals` keyword-coverage + `createScorer` geocode-range over `test/phase0-geocoding.json`
 
-Using Mastra's built-in eval framework:
+### Mastra Integration (landed scaffold)
+
+Implementation: `src/evals/mastra-evals.harness.ts` (parallel to Nest `EvalsService`).
 
 ```typescript
-// src/evals/evals.service.ts
+import { createStubEvalAgent, runMastraPhase0GeocodingEvals } from './mastra-evals.harness';
+import phase0Dataset from '../../test/phase0-geocoding.json';
+
+const agent = createStubEvalAgent();
+agent.generate = async (prompt) => ({ text: 'Stockholm: lat=59.3293, lon=18.0686' });
+
+const result = await runMastraPhase0GeocodingEvals({
+  target: agent,
+  dataset: phase0Dataset,
+});
+// result.verdict / result.scores['geocode-range-scorer']
+```
+
+Keyword-coverage (prebuilt `@mastra/evals`) and live `runEvals` wrappers are also exported.
+
+### Phase 2 — How LLM-as-judge plugs in
+
+Do **not** replace the deterministic geocode/keyword scorers. Add judge scorers beside them:
+
+1. **Prebuilt judges** from `@mastra/evals/scorers/prebuilt`:
+   - `createFaithfulnessScorer({ model })`
+   - `createAnswerRelevancyScorer({ model })`
+   - `createToxicityScorer({ model })`
+2. **Custom rubrics** via `createScorer({ judge: { model, instructions } })` from `@mastra/core/evals` for humour safety / Swedish-saying authenticity (see LLM-as-Judge section above).
+3. Wire into `runEvals({ target, data, scorers: [{ scorer, threshold }, ...] })` or keep the offline `scorer.run` adapter used in Phase 0 CI.
+4. **Unit tests**: mock the judge model / stub `scorer.run` — never require live Gemini in Vitest.
+5. Optional later: `@mastra/evals` Vitest `expectEvals` + `checks` gates once agent output mapping is stable.
+
+Sketch (Phase 2, not yet wired):
+
+```typescript
 import { runEvals } from '@mastra/core/evals';
-import { mastra } from '../agent/mastra.config';
-import handLabeledDataset from './datasets/hand-labeled.json';
+import {
+  createFaithfulnessScorer,
+  createAnswerRelevancyScorer,
+} from '@mastra/evals/scorers/prebuilt';
 
-export async function runHandLabeledEvals() {
-  const result = await runEvals({
-    target: mastra.getAgent('slipperinessAgent'),
-    data: handLabeledDataset.cases.map(c => ({
-      input: c.input,
-      groundTruth: c.expectedOutput
-    })),
-    scorers: [
-      { 
-        scorer: mastra.getScorer('riskLevelAccuracy'), 
-        threshold: 0.85 
-      },
-      { 
-        scorer: mastra.getScorer('guardrailCorrectness'), 
-        threshold: 1.0 
-      },
-      {
-        scorer: mastra.getScorer('reasoningClarity'),
-        threshold: 0.75
-      }
-    ],
-    gates: [
-      mastra.getScorer('noHallucinations') // Must score 1.0
-    ]
-  });
+const faithfulness = createFaithfulnessScorer({ model: geminiJudge });
+const relevancy = createAnswerRelevancyScorer({ model: geminiJudge });
 
-  console.log(`Risk level accuracy: ${result.scores['riskLevelAccuracy']}`);
-  console.log(`Verdict: ${result.verdict}`); // passed / scored / failed
-  
-  return result;
-}
+await runEvals({
+  target: slipperinessAgent,
+  data: handLabeledCases,
+  scorers: [
+    { scorer: faithfulness, threshold: 1.0 },
+    { scorer: relevancy, threshold: 0.75 },
+  ],
+});
 ```
 
-### Vitest Integration
-
-For CI:
+### Vitest Integration (future)
 
 ```typescript
-// src/evals/evals.spec.ts
 import { test } from 'vitest';
 import { expectEvals } from '@mastra/evals/vitest';
-import { mastra } from '../agent/mastra.config';
-import handLabeledDataset from './datasets/hand-labeled.json';
+import { checks } from '@mastra/evals/scorers/prebuilt';
 
 test('Hand-labeled scenarios pass safety gates', { timeout: 120_000 }, async () => {
   await expectEvals({
-    target: mastra.getAgent('slipperinessAgent'),
-    data: handLabeledDataset.cases,
-    gates: [
-      checks.calledTool('fetchWeatherHistory'),
-      checks.noToolErrors()
-    ],
-    scorers: [
-      { scorer: mastra.getScorer('riskLevelAccuracy'), threshold: 0.85 }
-    ]
-  }).toPass(0.90); // 90% of cases must pass all gates
+    target: slipperinessAgent,
+    data: handLabeledCases,
+    gates: [checks.calledTool('fetchWeatherHistory'), checks.noToolErrors()],
+    scorers: [{ scorer: riskLevelAccuracy, threshold: 0.85 }],
+  }).toPass(0.90);
 });
 ```
 
