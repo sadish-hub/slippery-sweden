@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `28a1283` (WP-0/1/2 **INTEGRATED** + Nest weather + WP-5 evals + WP-7 Trafikverket + Observability + WP-8/WP-9/WP-11 + Phase-2 SO + agent `fetchRoadWeather` + wp-p2-contracts + Phase 2 production guardrails **INTEGRATED**; tip verify **175/175** + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `TIP` (WP-0/1/2 **INTEGRATED** + Nest weather + WP-5 evals + WP-7 Trafikverket + Observability + WP-8/WP-9/WP-11 + Phase-2 SO + agent `fetchRoadWeather` + wp-p2-contracts + Phase 2 production guardrails **INTEGRATED**; tip verify **194/194** + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -26,7 +26,7 @@
 | WP-9 Assessment REST API foothold | WP-9 | `orch/wp-assessment-api` | **INTEGRATED** @ `454f82d` | Nest + WP-8 + observability | — | `POST /assess`; tip verify **138/138** |
 | WP-11 Phase 3 pgvector foothold | WP-11 | `orch/wp-pgvector-foothold` | **INTEGRATED** @ `a3efc50` (feat `927f81b`; merge `0785002`) | — | — | docker pg17 + `db/init/001_embeddings.sql`; Phase 3 ingest next |
 | Phase 2 — Guardrail + eval fixture contracts | WP-p2-contracts | `orch/wp-p2-contracts` | **INTEGRATED** @ `9e2b12e` (merge `7033fb8`) | WP-8 schemas | — | Zod GuardrailResult + Phase-2 eval fixtures |
-| Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **INTEGRATED** @ feat `f0f3d95` (merge `4cb8f0e` / tip `5257ed3`) | WP-p2-SO + contracts | — | tool/assess envelopes; uncertainty; input-limits; refuse-overconfident-ice; tip verify **175/175** + build + declare-deps |
+| Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **INTEGRATED** @ feat `f0f3d95` / tip `b449d28` (merge `4cb8f0e`) | WP-p2-SO + contracts | — | tool/assess envelopes; uncertainty; input-limits; refuse-overconfident-ice; tip verify **194/194** + build + declare-deps |
 | Phase 2 — Humour / persona evals | WP-p2-HE | `orch/wp-p2-humour-evals` | **READY** / in flight | structured output + evals | — | Persona / humour LLM-judge evals |
 | Phase 3 — Document ingest foothold | WP-p3-ingest | `orch/wp-p3-ingest` | **READY** (dispatch) | WP-11 pgvector | — | stub/scraper interface + 1 winter-safety fixture (1177/NTF/Trafikverket/Seniorval) + tests; **not** full RAG |
 | Phase 2–4 | — | — | **partial** | prior phases | full RAG / OTel later | ingest scaffold next; retrieval + Phase 4 later |
@@ -34,13 +34,13 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (Phase 2 production guardrails INTEGRATED)**: Merged `orch/wp-p2-guardrails` feat `f0f3d95` (source tip `5257ed3`; merge `4cb8f0e`) onto `orch/integration`. Modules: tool/assess error envelopes, uncertainty-from-tools + `flagUncertainty`, `input-limits`, `refuseOverconfidentIceAdvice`. Conflicts: `.orchestration/STATUS.md` only (resolved → **INTEGRATED**). Tip verify: `npm test` **175/175** (30 files), `npm run build` OK, declare-deps OK. pgvector foothold present → Phase 3 ingest **READY**. **Not pushed**; `main` untouched.
+- **2026-12-02 (Phase 2 production guardrails INTEGRATED)**: Merged `orch/wp-p2-guardrails` @ `b449d28` (feat `f0f3d95`) via `4cb8f0e` onto `orch/integration` (later tip folds keep merge). Modules: tool/assess error envelopes, uncertainty-from-tools + `flagUncertainty`, `input-limits`, `refuseOverconfidentIceAdvice`, `assessGuarded`. Road-wx wire already **INTEGRATED**. Isolated tip verify (archive of code tip including contracts): `npm test` **194/194** (32 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-p2-contracts INTEGRATED)**: Merged `orch/wp-p2-contracts` @ `9e2b12e` via `7033fb8`. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-agent-road-wx INTEGRATED)**: Merged @ `08d009c` via `8255725`. **Not pushed**; `main` untouched.
 - **2026-12-02 (post-WP-11/WP-9 tip verify)**: Prior green tip `1413ca7`: **138/138**, evals **11/11**, build OK, declare-deps OK.
-- **Next READY**: Phase 3 document ingest on `orch/wp-p3-ingest` (pgvector present); humour evals on `orch/wp-p2-humour-evals`; full RAG / Phase 4 OTel later.
+- **Next READY**: Phase 3 document ingest / RAG scaffold on `orch/wp-p3-ingest` (pgvector present); humour evals on `orch/wp-p2-humour-evals`; ask Sadish for main merge approval when ready. Full OTel → Phase 4.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather + evals + Trafikverket + agent `fetchRoadWeather` + Observability + structured assessment/output + assessment REST + pgvector foothold + Phase 2 contracts + Phase 2 production guardrails **INTEGRATED** on `orch/integration` (tip verify **175/175**, build OK, declare-deps OK). Next: Phase 3 ingest scaffold; humour evals; Phase 2–4 remainder.
+**PARTIAL** — weather + evals + Trafikverket + agent `fetchRoadWeather` + Observability + structured assessment/output + assessment REST + pgvector foothold + Phase 2 contracts + Phase 2 production guardrails **INTEGRATED** on `orch/integration` (tip verify **194/194**, build OK, declare-deps OK). Next: Phase 3 ingest/RAG scaffold; humour evals; ask Sadish before main merge.
