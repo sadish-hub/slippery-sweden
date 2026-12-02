@@ -6,6 +6,7 @@ Record supervisor / Sadish decisions here as they are made. Do not invent approv
 |----|------|----------|---------|------------|--------|
 | D-001 | 2026-12-02 | Shared Zod contracts location & env rules | Freeze schemas under `src/common/schemas/*` (+ barrel `index.ts`); env via `src/common/config/app.config.ts` with `GOOGLE_API_KEY` required when `NODE_ENV !== 'test'`; geocoding schemas live in common and are re-exported from `geocoding.tool.ts` for backward compatibility; weather history/forecast I/O includes `attribution`; PORT coerced to number | WP-0 | Accepted |
 | D-002 | 2026-12-02 | SMHI forecast = SNOW1gv1 point API | Use `https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/{lon}/lat/{lat}/data.json` (not legacy PMP3gv2). Map `air_temperature`, `precipitation_amount_mean`, `wind_speed`, and Wsymb2 `symbol_code` → snake_case `condition`. Treat numeric `9999` as missing. Keep hours with `time <= now+24h`. No Zod schema gaps — WP-0 `weatherForecast*` contracts reused as-is. Nest/agent wiring deferred to WP-4. | WP-3 | Accepted |
+| D-003 | 2026-12-02 | WeatherModule owned by WP-4 only | WP-3 ships plain `WeatherForecastTool` (+ history) under `src/weather/` with no Nest `@Injectable`/`WeatherModule`. Nest DI + AppModule/Mastra wiring lives on agent-wire branches (`orch/wp-agent-weather-wire`). Do not add `weather.module.ts` on the forecast branch. | WP-3 | Accepted |
 | | | | | | |
 
 ## Template

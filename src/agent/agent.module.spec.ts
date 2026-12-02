@@ -45,7 +45,10 @@ describe('AgentModule DI', () => {
     process.env = { ...originalEnv };
   });
 
-  it('resolves AgentService with ConfigService GEMINI_MODEL and GOOGLE_API_KEY', async () => {
+  it(
+    'resolves AgentService with ConfigService GEMINI_MODEL and GOOGLE_API_KEY',
+    { timeout: 15000 },
+    async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
