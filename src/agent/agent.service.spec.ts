@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { AppLoggerService } from '../common/observability/app-logger.service';
+import { runWithContext } from '../common/observability/run-context';
 import { AgentService } from './agent.service';
 
 // Mock the Mastra Agent with proper constructor
@@ -176,6 +178,177 @@ describe('AgentService', () => {
       
       expect(result).toBeDefined();
       expect(result).toHaveProperty('text');
+    });
+
+    it('logs assess entry/exit with runId and durationMs (no secrets)', async () => {
+      const writes: string[] = [];
+      const logger = new AppLoggerService(
+        { get: () => 'info' } as never,
+        { write: (line) => writes.push(line) },
+      );
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        logger,
+      );
+
+      await service.assess('Göteborg');
+
+      const entries = writes.map((line) => JSON.parse(line));
+      const start = entries.find((e) => e.message === 'assess.start');
+      const end = entries.find((e) => e.message === 'assess.end');
+      expect(start).toBeDefined();
+      expect(end).toBeDefined();
+      expect(start.runId).toBeTruthy();
+      expect(end.runId).toBe(start.runId);
+      expect(typeof end.durationMs).toBe('number');
+      expect(end.durationMs).toBeGreaterThanOrEqual(0);
+      expect(writes.join('\n')).not.toMatch(/AIza|sk-|api[_-]?key\s*[:=]/i);
+    });
+
+    it('reuses an existing request runId instead of minting a new one', async () => {
+      const writes: string[] = [];
+      const logger = new AppLoggerService(
+        { get: () => 'info' } as never,
+        { write: (line) => writes.push(line) },
+      );
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        logger,
+      );
+
+      await runWithContext({ runId: 'http-run-fixed' }, () =>
+        service.assess('Malmö'),
+      );
+
+      const entries = writes.map((line) => JSON.parse(line));
+      expect(entries.every((e) => e.runId === 'http-run-fixed')).toBe(true);
+    });
+  });
+
+  describe('tool execute instrumentation', () => {
+    it('logs geocode and weather tool entry/exit with tool name and durationMs', async () => {
+      const writes: string[] = [];
+      const logger = new AppLoggerService(
+        { get: () => 'info' } as never,
+        { write: (line) => writes.push(line) },
+      );
+      const geocodeExecute = vi.fn().mockResolvedValue({
+        lat: 59.3,
+        lon: 18.0,
+        canonicalName: 'Stockholm',
+      });
+      const historyExecute = vi.fn().mockResolvedValue({
+        observations: [],
+        attribution: 'SMHI',
+      });
+      const forecastExecute = vi.fn().mockResolvedValue({
+        hours: [],
+        attribution: 'SMHI',
+      });
+      const service = new AgentService(
+        undefined,
+        { execute: geocodeExecute } as never,
+        { execute: historyExecute } as never,
+        { execute: forecastExecute } as never,
+        logger,
+      );
+      const agent = service.getAgent() as {
+        tools: {
+          geocodeLocation: { execute: (i: unknown) => Promise<unknown> };
+          fetchWeatherHistory: { execute: (i: unknown) => Promise<unknown> };
+          fetchWeatherForecast: { execute: (i: unknown) => Promise<unknown> };
+        };
+      };
+
+      await agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' });
+      await agent.tools.fetchWeatherHistory.execute({
+        lat: 59.3,
+        lon: 18.0,
+        hoursBack: 24,
+      });
+      await agent.tools.fetchWeatherForecast.execute({ lat: 59.3, lon: 18.0 });
+
+      const entries = writes.map((line) => JSON.parse(line));
+      for (const tool of [
+        'geocodeLocation',
+        'fetchWeatherHistory',
+        'fetchWeatherForecast',
+      ]) {
+        const start = entries.find(
+          (e) => e.message === 'tool.start' && e.tool === tool,
+        );
+        const end = entries.find(
+          (e) => e.message === 'tool.end' && e.tool === tool,
+        );
+        expect(start).toBeDefined();
+        expect(end).toBeDefined();
+        expect(typeof end.durationMs).toBe('number');
+      }
+      expect(geocodeExecute).toHaveBeenCalled();
+      expect(historyExecute).toHaveBeenCalled();
+      expect(forecastExecute).toHaveBeenCalled();
+    });
+
+    it('propagates assess runId onto tool start/end/error logs', async () => {
+      const writes: string[] = [];
+      const logger = new AppLoggerService(
+        { get: () => 'info' } as never,
+        { write: (line) => writes.push(line) },
+      );
+      const geocodeExecute = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('nominatim down'))
+        .mockResolvedValue({
+          lat: 59.3,
+          lon: 18.0,
+          canonicalName: 'Stockholm',
+        });
+      const service = new AgentService(
+        undefined,
+        { execute: geocodeExecute } as never,
+        undefined,
+        undefined,
+        logger,
+      );
+      const agent = service.getAgent() as {
+        generate: () => Promise<{ text: string }>;
+        tools: {
+          geocodeLocation: { execute: (i: unknown) => Promise<unknown> };
+        };
+      };
+      vi.spyOn(agent, 'generate').mockImplementation(async () => {
+        await expect(
+          agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' }),
+        ).rejects.toThrow('nominatim down');
+        await agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' });
+        return { text: 'ok' };
+      });
+
+      await service.assess('Stockholm');
+
+      const entries = writes.map((line) => JSON.parse(line));
+      const assessStart = entries.find((e) => e.message === 'assess.start');
+      const toolStarts = entries.filter((e) => e.message === 'tool.start');
+      const toolEnds = entries.filter((e) => e.message === 'tool.end');
+      const toolError = toolEnds.find((e) => e.error === 'nominatim down');
+      const toolOk = toolEnds.find((e) => !e.error);
+
+      expect(assessStart?.runId).toBeTruthy();
+      expect(toolStarts).toHaveLength(2);
+      expect(toolEnds).toHaveLength(2);
+      for (const entry of [...toolStarts, ...toolEnds]) {
+        expect(entry.runId).toBe(assessStart.runId);
+        expect(entry.tool).toBe('geocodeLocation');
+      }
+      expect(toolError).toBeDefined();
+      expect(typeof toolError.durationMs).toBe('number');
+      expect(toolOk).toBeDefined();
     });
   });
 });
