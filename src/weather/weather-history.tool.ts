@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   weatherHistoryInputSchema,
   weatherHistoryOutputSchema,
@@ -67,7 +66,6 @@ type SmhiDataResponse = {
  * Follow-up: some stations lack wind or precip; a later revision may pick the
  * nearest station *per parameter* and document cross-station merge caveats.
  */
-@Injectable()
 export class WeatherHistoryTool {
   async execute(input: WeatherHistoryInput): Promise<WeatherHistoryOutput> {
     const validated = weatherHistoryInputSchema.parse(input);
