@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `4e42882` (WP-0 + WP-1 Nest `b35d878`/`86d27ba` + WP-2 weather `149d347`/`cf472e9` + WP-3 agent wire `b9992ed`/`c490f45` + WP-4 agent wire `149c40c`/`49798f2` + forecast tool `9a8945d`/`7edd990`); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `PENDING_TIP` (WP-0 + WP-1 Nest `b35d878`/`86d27ba` + WP-2 weather `149d347`/`cf472e9` + WP-3 agent wire `b9992ed`/`c490f45` + WP-4 agent wire `149c40c`/`49798f2` + forecast tool `9a8945d`/`7edd990`); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -30,6 +30,7 @@
 
 ## Integration notes (supervisor)
 
+- **2026-12-02 (STATUS restore)**: Restored `.orchestration/STATUS.md` after empty-file commit `5955651`; WP-3 forecast + WP-4 wiring remain **INTEGRATED**. Tip pin + isolated verify follow. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-3 INTEGRATED)**: `orch/wp-agent-weather-wire` (feat `b9992ed`) → `orch/integration` @ merge `c490f45`. Wired `WeatherHistoryTool` via `WeatherModule` DI; Mastra `fetchWeatherHistory`; geocode→history instructions; DI routing test + `weather.module.spec`. Original pin `81f39df`/`47ff3dc` superseded by rebase onto `4464c20`. Post-merge tip verify on `5955651`: `npm test` **76/76**, declare-deps **OK**, `npm run build` **OK**. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-4 INTEGRATED)**: `orch/wp-agent-wire-weather` @ `49798f2` (feat `149c40c`) → `orch/integration` @ `4e42882`. Parallel history-wiring. **Not pushed**.
 - **2026-12-02 (forecast tool)**: `orch/wp-p1-weather-forecast` landed via `7edd990` (feat `9a8945d`). Agent `fetchWeatherForecast` registration still TODO. (Some agents labeled forecast as WP-3; supervisor WP-3 remains agent-weather-wire.)

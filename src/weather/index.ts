@@ -3,8 +3,7 @@
  *
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
- * - TODO: register `fetchWeatherForecast` beside history (same pattern as
- *   geocodeLocation / fetchWeatherHistory).
+ * - `fetchWeatherForecast` — wired
  */
 export {
   SMHI_ATTRIBUTION,
