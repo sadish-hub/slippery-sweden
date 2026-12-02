@@ -34,5 +34,5 @@ These are already documented in `docs/open-questions.md` / plans; copy forward o
 | Proceed without Nest? | Start Phase 1 weather in parallel with Nest close-out? | Wave-1 plan assumes **yes**, after shared contracts |
 | Integration branch name | Confirm `orch/integration` | Soft |
 | `@mastra/evals` Phase 2 judges | When to wire LLM-as-judge scorers + gates | Soft after WP-5 scaffold |
-| Trafikverket API key | Available for Phase 1 road weather? | Blocks road-weather WP only |
+| Trafikverket API key | Live key for road weather? | Soft — WP **INTEGRATED** with key-absent skip; live key optional |
 | Commit docs | Commit `.orchestration/` on `orch/supervisor-bootstrap`? | Soft — supervisor choice |
