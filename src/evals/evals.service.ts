@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import { AgentService } from '../agent/agent.service';
 import phase0Dataset from '../../test/phase0-geocoding.json';
 
@@ -29,6 +30,7 @@ interface EvalSummary {
   coverage: number;
 }
 
+@Injectable()
 export class EvalsService {
   constructor(private agentService: AgentService) {}
 
