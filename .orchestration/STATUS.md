@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `358f958` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; agent geocode+history+forecast wired; conflict markers cleared; verify **82/82** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `84ffeed` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; agent geocode+history+forecast wired; conflict markers cleared; verify **82/82** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,6 +25,7 @@
 
 ## Integration notes (supervisor)
 
+- **2026-12-02 (forecast wire verify)**: Confirmed WeatherModule provides/exports WeatherForecastTool; AgentService registers fetchWeatherForecast (geocode→history→forecast). `vitest --maxWorkers=1` **82/82**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (stash/conflict cleanup)**: Cleared bad stash / conflict-marker races. `agent.service.ts` keeps geocodeLocation + fetchWeatherHistory + fetchWeatherForecast. vitest --maxWorkers=1 **82/82**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (conflict-clean verify)**: No merge conflict markers remain; agent specs keep `fetchWeatherHistory` + `fetchWeatherForecast` matching WeatherModule exports. Isolated verify: `npm test` **82/82**, `npm run build` OK, declare-deps OK. Tip pin `912c4f0`. **Not pushed**; `main` untouched.
 - **2026-12-02 (DECISIONS merge)**: Resolved UU `.orchestration/DECISIONS.md` keeping both logs — **D-002** (SNOW1gv1) and **D-003** (`@mastra/evals` scaffold). WP-5 harness on tip via `83cb360` / tip `8c5ae92`. Re-verify: vitest `--maxWorkers=1` **82/82** (15 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
