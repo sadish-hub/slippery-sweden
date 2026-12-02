@@ -14,7 +14,10 @@ import {
   weatherForecastInputSchema,
   weatherHistoryInputSchema,
 } from '../weather';
-import type { AssessmentResponse } from '../common/schemas';
+import {
+  assessmentResponseSchema,
+  type AssessmentResponse,
+} from '../common/schemas';
 import { parseAssessmentResponse } from './parse-assessment-response';
 
 @Injectable()
@@ -107,7 +110,11 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     return this.agent;
   }
 
-  async assess(locationName: string) {
+  /**
+   * Generate with Mastra structuredOutput (AssessmentResponse Zod schema),
+   * then post-parse/validate. Preserves ALS runId correlation when present.
+   */
+  async assess(locationName: string): Promise<AssessmentResponse> {
     const existingRunId = getRunId();
     if (existingRunId) {
       return this.runAssess(locationName);
@@ -117,7 +124,7 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     );
   }
 
-  private async runAssess(locationName: string) {
+  private async runAssess(locationName: string): Promise<AssessmentResponse> {
     const started = Date.now();
     this.logger?.info('assess.start', {
       event: 'start',
@@ -125,13 +132,21 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     });
     try {
       const result = await this.agent.generate(
-        `Assess slipperiness for: ${locationName}`,
+        `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
+        {
+          structuredOutput: {
+            schema: assessmentResponseSchema,
+          },
+        },
       );
+      const assessment = parseAssessmentResponse(result);
       this.logger?.info('assess.end', {
         event: 'end',
         durationMs: Date.now() - started,
+        riskLevel: assessment.assessment.riskLevel,
+        confidence: assessment.assessment.confidence,
       });
-      return result;
+      return assessment;
     } catch (error) {
       this.logger?.error('assess.end', {
         event: 'end',
@@ -167,14 +182,8 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     }
   }
 
-  /**
-   * Generate then Zod-validate into AssessmentResponse (riskLevel + confidence required).
-   * Prefers structured `object` from the model; falls back to JSON in `text`.
-   */
+  /** Alias for assess — structured AssessmentResponse with runId correlation. */
   async assessStructured(locationName: string): Promise<AssessmentResponse> {
-    const result = await this.agent.generate(
-      `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
-    );
-    return parseAssessmentResponse(result);
+    return this.assess(locationName);
   }
 }

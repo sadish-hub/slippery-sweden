@@ -162,22 +162,77 @@ describe('AgentService', () => {
   });
 
   describe('assess method', () => {
-    it('should call agent.generate with location name', async () => {
-      const agent = agentService.getAgent();
-      const generateSpy = vi.spyOn(agent, 'generate');
+    const structuredFixture = {
+      location: {
+        name: 'Stockholm',
+        lat: 59.3293,
+        lon: 18.0686,
+      },
+      assessment: {
+        riskLevel: 'moderate' as const,
+        primaryCondition: 'slushy' as const,
+        reasoning: 'Temps near 0°C with light precip; slush and patchy ice.',
+        confidence: 'medium' as const,
+      },
+      advice: {
+        footwear: 'Waterproof boots with good tread',
+      },
+      dataContext: {
+        currentTemp: 0.5,
+        tempRange24h: { min: -1.0, max: 1.2 },
+        precipitation24h: 2.0,
+        observationTime: '2026-12-02T10:00:00Z',
+      },
+    };
+
+    function mockStructuredGenerate(
+      service: AgentService,
+      fixture = structuredFixture,
+    ) {
+      const agent = service.getAgent();
+      return vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: JSON.stringify(fixture),
+        object: fixture,
+        toolCalls: [],
+      } as never);
+    }
+
+    it('should call agent.generate with location name and structuredOutput schema', async () => {
+      const generateSpy = mockStructuredGenerate(agentService);
 
       await agentService.assess('Stockholm');
 
       expect(generateSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Stockholm')
+        expect.stringContaining('Stockholm'),
+        expect.objectContaining({
+          structuredOutput: expect.objectContaining({
+            schema: expect.anything(),
+          }),
+        }),
       );
     });
 
-    it('should return agent response', async () => {
+    it('returns Zod-validated AssessmentResponse from mocked structured generate JSON', async () => {
+      mockStructuredGenerate(agentService);
+
       const result = await agentService.assess('Stockholm');
-      
-      expect(result).toBeDefined();
-      expect(result).toHaveProperty('text');
+
+      expect(result.location.name).toBe('Stockholm');
+      expect(result.assessment.riskLevel).toBe('moderate');
+      expect(result.assessment.confidence).toBe('medium');
+      expect(result.assessment.primaryCondition).toBe('slushy');
+      expect(result.advice.footwear).toContain('Waterproof');
+      expect(result.dataContext.currentTemp).toBe(0.5);
+    });
+
+    it('throws when generate returns invalid structured payload', async () => {
+      const agent = agentService.getAgent();
+      vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: 'not json assessment',
+        toolCalls: [],
+      } as never);
+
+      await expect(agentService.assess('Stockholm')).rejects.toThrow();
     });
 
     it('logs assess entry/exit with runId and durationMs (no secrets)', async () => {
@@ -193,6 +248,10 @@ describe('AgentService', () => {
         undefined,
         logger,
       );
+      mockStructuredGenerate(service, {
+        ...structuredFixture,
+        location: { ...structuredFixture.location, name: 'Göteborg' },
+      });
 
       await service.assess('Göteborg');
 
@@ -221,6 +280,10 @@ describe('AgentService', () => {
         undefined,
         logger,
       );
+      mockStructuredGenerate(service, {
+        ...structuredFixture,
+        location: { ...structuredFixture.location, name: 'Malmö' },
+      });
 
       await runWithContext({ runId: 'http-run-fixed' }, () =>
         service.assess('Malmö'),
@@ -322,12 +385,35 @@ describe('AgentService', () => {
           geocodeLocation: { execute: (i: unknown) => Promise<unknown> };
         };
       };
+      const structuredOk = {
+        location: {
+          name: 'Stockholm',
+          lat: 59.3,
+          lon: 18.0,
+        },
+        assessment: {
+          riskLevel: 'low' as const,
+          primaryCondition: 'dry' as const,
+          reasoning: 'Clear and cold.',
+          confidence: 'high' as const,
+        },
+        advice: { footwear: 'Any winter boots' },
+        dataContext: {
+          currentTemp: -5,
+          tempRange24h: { min: -7, max: -3 },
+          precipitation24h: 0,
+          observationTime: '2026-12-02T10:00:00Z',
+        },
+      };
       vi.spyOn(agent, 'generate').mockImplementation(async () => {
         await expect(
           agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' }),
         ).rejects.toThrow('nominatim down');
         await agent.tools.geocodeLocation.execute({ locationName: 'Stockholm' });
-        return { text: 'ok' };
+        return {
+          text: JSON.stringify(structuredOk),
+          object: structuredOk,
+        };
       });
 
       await service.assess('Stockholm');
@@ -353,58 +439,40 @@ describe('AgentService', () => {
   });
 
   describe('assessStructured method', () => {
-    const structuredFixture = {
-      location: {
-        name: 'Stockholm',
-        lat: 59.3293,
-        lon: 18.0686,
-      },
-      assessment: {
-        riskLevel: 'moderate' as const,
-        primaryCondition: 'slushy' as const,
-        reasoning: 'Temps near 0°C with light precip; slush and patchy ice.',
-        confidence: 'medium' as const,
-      },
-      advice: {
-        footwear: 'Waterproof boots with good tread',
-      },
-      dataContext: {
-        currentTemp: 0.5,
-        tempRange24h: { min: -1.0, max: 1.2 },
-        precipitation24h: 2.0,
-        observationTime: '2026-12-02T10:00:00Z',
-      },
-    };
-
-    it('calls generate then returns validated AssessmentResponse', async () => {
+    it('delegates to assess (structured AssessmentResponse + runId path)', async () => {
+      const fixture = {
+        location: {
+          name: 'Stockholm',
+          lat: 59.3293,
+          lon: 18.0686,
+        },
+        assessment: {
+          riskLevel: 'moderate' as const,
+          primaryCondition: 'slushy' as const,
+          reasoning: 'Temps near 0°C with light precip; slush and patchy ice.',
+          confidence: 'medium' as const,
+        },
+        advice: {
+          footwear: 'Waterproof boots with good tread',
+        },
+        dataContext: {
+          currentTemp: 0.5,
+          tempRange24h: { min: -1.0, max: 1.2 },
+          precipitation24h: 2.0,
+          observationTime: '2026-12-02T10:00:00Z',
+        },
+      };
       const agent = agentService.getAgent();
-      const generateSpy = vi.spyOn(agent, 'generate').mockResolvedValue({
-        text: JSON.stringify(structuredFixture),
-        object: structuredFixture,
+      vi.spyOn(agent, 'generate').mockResolvedValue({
+        text: JSON.stringify(fixture),
+        object: fixture,
         toolCalls: [],
       } as never);
 
       const result = await agentService.assessStructured('Stockholm');
 
-      expect(generateSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Stockholm'),
-      );
       expect(result.assessment.riskLevel).toBe('moderate');
-      expect(result.assessment.confidence).toBe('medium');
-      expect(result.advice.footwear).toContain('Waterproof');
       expect(result.location.name).toBe('Stockholm');
-    });
-
-    it('throws when generate returns invalid structured payload', async () => {
-      const agent = agentService.getAgent();
-      vi.spyOn(agent, 'generate').mockResolvedValue({
-        text: 'not json assessment',
-        toolCalls: [],
-      } as never);
-
-      await expect(
-        agentService.assessStructured('Stockholm'),
-      ).rejects.toThrow();
     });
   });
 });
