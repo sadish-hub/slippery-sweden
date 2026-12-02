@@ -4,7 +4,7 @@ import { WeatherHistoryTool } from './weather-history.tool';
 
 /**
  * Nest weather tool providers (history + forecast).
- * TODO: register `fetchWeatherForecast` on Mastra AgentService.
+ * Mastra AgentService registers fetchWeatherHistory + fetchWeatherForecast.
  */
 @Module({
   providers: [WeatherHistoryTool, WeatherForecastTool],
