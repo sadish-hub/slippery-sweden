@@ -11,12 +11,15 @@
 | WP-0 shared contracts | **INTEGRATED** | Assessment / tool I/O / env schema |
 | WP-1 Nest foundation | **INTEGRATED** | Bootstrap, ConfigModule, Agent/Evals modules |
 | WP-2 SMHI weather history | **INTEGRATED** | Metobs history tool + Nest providers |
+| WP-3 Wire weather history into Nest/Mastra agent | WP-3 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` (feat `b9992ed`) | WP-1 + WP-2 | — | `WeatherModule` + `fetchWeatherHistory`; tip verify **79/79** |
 | WP-3 SMHI forecast (SNOW1gv1) | **INTEGRATED** | Forecast tool + `fetchWeatherForecast` on agent (`752f025` / feat `9a8945d`) |
 | Agent weather wiring | **INTEGRATED** | Preferred `orch/wp-agent-weather-wire` (`b9992ed`/`c490f45`); `geocodeLocation` + history + forecast |
 | `@mastra/evals` org-ready CLI | **missing** | Package not on tip; custom `EvalsService` remains |
 | Observability / assess REST | **missing** | Phase 4 / later |
 
 ## Integration notes (supervisor)
+
+- **2026-12-02 (WP-3 INTEGRATED)**: Supervisor WP-3 = `orch/wp-agent-weather-wire` merge `c490f45` (feat `b9992ed`). **Not pushed**.
 
 - **2026-12-02 (Wave 3 consolidate)**: Forecast files + Nest providers + `fetchWeatherForecast` on Mastra agent via `752f025`. Single history-wiring lineage preferred (`orch/wp-agent-weather-wire`); parallel `orch/wp-agent-wire-weather` @ `b3314b1` already present — not re-merged. Isolated verify: **79/79** vitest (14 files), declare-deps OK, build OK. **Not pushed**; `main` untouched.
 - Do **not** merge to `main` or push without Sadish approval.
