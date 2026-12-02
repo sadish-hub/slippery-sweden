@@ -18,7 +18,7 @@
 | Phase 0 — Observability (structured logs / OTel) | — | — | **missing** | Nest bootstrap | Spec/Phase 4; org-ready bar wants early foothold | JSON logs; basic spans on tool calls |
 | Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` (on `orch/integration`) | — | — | `vitest` 50/50; declare-deps OK; env/assessment/weather/geocoding schemas |
 | WP-1 Nest foundation close-out | — | `orch/wp-p0-nest-foundation` | **READY** | WP-0 INTEGRATED | Must not invent product APIs beyond health | Boot + health e2e; config tests; declare-deps clean |
-| WP-2 SMHI weather history tool | — | `orch/wp-p1-weather-history` | **READY** | WP-0 INTEGRATED | SMHI metobs station selection TBD (non-blocking for start) | TDD mocks + fixture eval cases |
+| WP-2 SMHI weather history tool | WP-2 | `orch/wp-p1-weather-history` | **COMPLETED** | WP-0 INTEGRATED | None for history tool; Nest/agent wiring deferred to WP-1 | `vitest` 59/59; mocks + `test/fixtures/smhi/`; declare-deps OK |
 | Phase 1 — Weather forecast (SNOW1gv1) | — | — | **blocked** | contracts; history preferred first | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key; contracts | Open Q #2; key may be unavailable | Graceful skip if no key |
 | Phase 2 — Persona / structured output / guardrails | — | — | **blocked** | Phase 1 weather signals | AssessmentResponse schema exists (WP-0) | LLM-judge + guardrail evals |
