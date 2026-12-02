@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.orchestration
+coverage
+.env
+.env.*
+*.md
+!README.md
+.cursor
+agent-transcripts
+**/*.spec.ts
+test
+vitest.config.ts

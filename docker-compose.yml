@@ -1,8 +1,37 @@
-# Local PostgreSQL + pgvector for Phase 3 RAG foothold.
-# Start: docker compose up -d
+# Local stack: Nest app + PostgreSQL/pgvector (Phase 3–4 deploy-readiness smoke).
+# Start: docker compose up -d --build
+# Smoke: curl http://localhost:3000/health
 # Stop:  docker compose down
 
 services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Placeholder for compose smoke only — set a real key for assess/RAG.
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-docker-compose-smoke-placeholder}
+      DATABASE_URL: postgresql://app_user:dev_password@postgres:5432/slippery_sweden
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 25s
+      retries: 5
+
   postgres:
     image: pgvector/pgvector:pg17
     environment:
