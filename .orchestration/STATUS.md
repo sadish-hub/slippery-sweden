@@ -38,7 +38,8 @@
 - **2026-12-02 (WP-p2-contracts INTEGRATED)**: Merged `orch/wp-p2-contracts` @ `9e2b12e` via `7033fb8`. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-agent-road-wx INTEGRATED)**: Merged @ `08d009c` via `8255725`. **Not pushed**; `main` untouched.
 - **2026-12-02 (post-WP-11/WP-9 tip verify)**: Prior green tip `1413ca7`: **138/138**, evals **11/11**, build OK, declare-deps OK.
-- **Next READY**: Phase 3 document ingest / RAG scaffold on `orch/wp-p3-ingest` (pgvector present); humour evals on `orch/wp-p2-humour-evals`; ask Sadish for main merge approval when ready. Full OTel → Phase 4.
+- **2026-12-02 (supervisor pause — weekly usage limit)**: Async implementation/recovery agents hit Cursor weekly usage limit (resets in ~6 days). Supervisor stopped dispatching new agents. Independent archive verify of contracts tip `7033fb8`: **161/161** + evals **11/11** + build/deps OK (while mid-merge markers elsewhere). Live tip later moved through STATUS pins to ~`c5901be` (road-wx + contracts + guardrails ancestors). Subsequent isolated tip re-verifies under load exited **137** (SIGKILL) — inconclusive, not treated as assertion failure. Worktree `node_modules` races observed (ENOENT / missing vitest preload). **Orchestration paused** pending credits/plan reset or Sadish direction; do not start Phase 3 ingest / humour-eval agents until tip re-verify is green under lighter load.
+- **Next READY** (when unpaused): Re-verify live `orch/integration` tip (`npx vitest run --pool=threads --maxWorkers=1` in fresh archive); then Phase 3 document ingest (`orch/wp-p3-ingest`) and/or humour evals (`orch/wp-p2-humour-evals`). Full OTel → Phase 4. Ask Sadish before main merge/push.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
