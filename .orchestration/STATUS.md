@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `07dfb25` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; DI timeout flake fix `002a07d` from `orch/wp-agent-weather-wire` @ `68badad`; verify **82/82**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `bba949d` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; agent `geocodeLocation` + `fetchWeatherHistory` + `fetchWeatherForecast` wired; conflict markers cleared; verify **82/82** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,6 +25,8 @@
 
 ## Integration notes (supervisor)
 
+- **2026-12-02 (DECISIONS merge)**: Resolved UU `.orchestration/DECISIONS.md` keeping both logs — **D-002** (SNOW1gv1) and **D-003** (`@mastra/evals` scaffold). WP-5 harness on tip via `83cb360` / tip `8c5ae92`. Re-verify: vitest `--maxWorkers=1` **82/82** (15 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (stash/conflict cleanup)**: Cleared bad stash / conflict-marker races on `orch/integration`. `src/agent/agent.service.ts` keeps wired `geocodeLocation` + `fetchWeatherHistory` + `fetchWeatherForecast`. `vitest --maxWorkers=1` **82/82**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (DI timeout flake fix)**: Cherry-picked `orch/wp-agent-weather-wire` @ `68badad` → `002a07d` on `orch/integration` (shared AgentModule `beforeAll`, `vitest` test/hookTimeout 20s, WeatherModule + e2e timeouts; kept both history+forecast assertions). Isolated verify: `npm test -- --maxWorkers=1` **82/82** (15 files), `npm run build` OK, declare-deps OK. Earlier tip `eba93be` (**79/79**) remains ancestor. **Not pushed**; `main` untouched.
 - **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors. Agent registers `fetchWeatherHistory` + `fetchWeatherForecast`. `npm run evals` **9/9**. **Not pushed**; `main` untouched.
 - **Next READY**: Trafikverket road weather (API key) or observability.
