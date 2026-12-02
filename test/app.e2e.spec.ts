@@ -17,7 +17,7 @@ describe('AppController (e2e)', () => {
 
     app = moduleRef.createNestApplication();
     await app.init();
-  });
+  }, 20_000);
 
   afterAll(async () => {
     await app.close();

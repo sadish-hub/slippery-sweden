@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `b5b7b6a` (Wave 3: forecast INTEGRATED + both weather tools on agent; preferred history lineage `orch/wp-agent-weather-wire` feat `b9992ed` / merge `c490f45`; parallel `orch/wp-agent-wire-weather` @ `b3314b1` already present — not re-merged; forecast merge+wire `752f025`); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `504132e` (Wave 3: forecast INTEGRATED + both weather tools on agent; preferred history lineage `orch/wp-agent-weather-wire` feat `b9992ed` / merge `c490f45`; parallel `orch/wp-agent-wire-weather` @ `b3314b1` already present — not re-merged; forecast merge+wire `752f025`); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -29,6 +29,7 @@
 
 ## Integration notes (supervisor)
 
+- **2026-12-02 (cleanup verify)**: Nest DI leftovers cleaned (`node_modules.old.*`, `.npm-exclusive-lock`, obsolete Nest DI stash). `WeatherModule` + both Mastra weather tools on tip. `vitest --maxWorkers=1` **79/79**, declare-deps **OK** @ `504132e`. **Not pushed**; `main` untouched.
 - **2026-12-02 (Wave 3 consolidate)**: Forecast + agent wire via `752f025` (`24f7c19` + `fetchWeatherForecast`). Prefer single history-wiring lineage (`orch/wp-agent-weather-wire`); do not re-merge parallel `orch/wp-agent-wire-weather`. Isolated verify after STATUS sync. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-4)**: Preferred `orch/wp-agent-weather-wire` @ `c02bb4e` (feat `b9992ed`) → merge `c490f45`. Parallel path already on integration @ `b3314b1`.
 - **2026-12-02 (WP-3 forecast)**: Feat `9a8945d` / tip `24f7c19`; D-002 SNOW1gv1. Branch verify was **70/70**.

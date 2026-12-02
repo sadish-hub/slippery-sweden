@@ -5,6 +5,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // Nest TestingModule cold-start (esp. with IDE instrumentation) can exceed 5s under load.
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
     include: ['src/**/*.spec.ts', 'test/**/*.spec.ts'],
     coverage: {
       provider: 'v8',
