@@ -1,0 +1,28 @@
+{
+  "updated": 1732060800000,
+  "parameter": {
+    "key": "1",
+    "name": "Lufttemperatur",
+    "summary": "momentanvärde, 1 gång/tim",
+    "unit": "celsius"
+  },
+  "station": {
+    "key": "98230",
+    "name": "Stockholm-Observatoriekullen A",
+    "owner": "SMHI"
+  },
+  "period": {
+    "key": "latest-day",
+    "from": 1731974400000,
+    "to": 1732060800000,
+    "summary": "Data från senaste dygnet"
+  },
+  "value": [
+    { "date": 1731974400000, "value": "1.2", "quality": "G" },
+    { "date": 1731978000000, "value": "0.8", "quality": "G" },
+    { "date": 1731981600000, "value": "0.1", "quality": "G" },
+    { "date": 1731985200000, "value": "-0.4", "quality": "G" },
+    { "date": 1731988800000, "value": "-1.1", "quality": "G" },
+    { "date": 1731992400000, "value": "-1.5", "quality": "G" }
+  ]
+}

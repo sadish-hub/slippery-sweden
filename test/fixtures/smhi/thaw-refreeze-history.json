@@ -1,0 +1,16 @@
+{
+  "description": "Hand-labeled thaw–refreeze pattern for evals: daytime melt above 0°C with light precip, then overnight refreeze below 0°C.",
+  "label": "thaw_refreeze",
+  "riskHint": "high",
+  "attribution": "SMHI open data (CC BY 4.0 SE)",
+  "stationId": "98230",
+  "observations": [
+    { "time": "2026-11-19T10:00:00.000Z", "airTemp": 2.4, "precipitation": 0.0, "windSpeed": 2.0 },
+    { "time": "2026-11-19T12:00:00.000Z", "airTemp": 3.1, "precipitation": 0.2, "windSpeed": 2.5 },
+    { "time": "2026-11-19T14:00:00.000Z", "airTemp": 2.8, "precipitation": 0.8, "windSpeed": 3.1 },
+    { "time": "2026-11-19T16:00:00.000Z", "airTemp": 1.0, "precipitation": 0.1, "windSpeed": 2.2 },
+    { "time": "2026-11-19T18:00:00.000Z", "airTemp": -0.5, "precipitation": 0.0, "windSpeed": 1.8 },
+    { "time": "2026-11-19T20:00:00.000Z", "airTemp": -2.1, "precipitation": 0.0, "windSpeed": 1.5 },
+    { "time": "2026-11-19T22:00:00.000Z", "airTemp": -3.0, "precipitation": 0.0, "windSpeed": 1.2 }
+  ]
+}
