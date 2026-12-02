@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "evals": "vitest run src/evals/",
+    "verify:ci": "npm test && npm run evals && node .cursor/hooks/check-declared-deps.mjs --root . && npm run build",
     "lint": "eslint \"{src,test}/**/*.ts\""
   },
   "repository": {
