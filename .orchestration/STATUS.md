@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `c7c1a0c` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket + Observability + WP-8 structured assessment **INTEGRATED**; post-merge verify **122/122** + evals **11/11** + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `PENDING` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket + Observability + WP-8 structured assessment **INTEGRATED**; observability tip-fold verify **122/122** + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -13,7 +13,7 @@
 | Phase 0 — Custom geocoding eval harness | (prior)+WP-1 | `orch/integration` | **partial** | agent + dataset | Not org-ready CLI alone | Nest EvalsModule |
 | Phase 0 — `@mastra/evals` + org-ready eval CLI | WP-5 | `orch/wp-mastra-evals` | **INTEGRATED** @ `8c5ae92` / `b80fc1d` | contracts | — | harness under `src/evals/`; `@mastra/evals` in package.json; `npm run evals` |
 | Phase 0 — Nest bootstrap / Config / modules | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | Boot + `GET /health` + ConfigModule + modules |
-| Phase 0 — Observability (WP-6) | WP-obs | `orch/wp-observability` | **INTEGRATED** @ feat `25b000a` / `a8b3a8c` (merge `ed1456f`; tip fold `1efd66d`) | Nest | Full OTel → Phase 4 | JSON logger + ALS `runId`; HTTP/assess/tool logs; redaction; OTel stub; docs; isolated **113/113** |
+| Phase 0 — Observability (WP-6) | WP-obs | `orch/wp-observability` | **INTEGRATED** @ feat `25b000a` / `a8b3a8c` (merge `ed1456f`; tip fold `e8b79ce`←`1efd66d`) | Nest | Full OTel → Phase 4 | JSON logger + ALS `runId`; HTTP/assess/tool logs; redaction; OTel stub; docs; post-fold **122/122** + build + declare-deps |
 | Shared contracts (WP-0) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` | — | — | schemas OK |
 | WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | `src/main.ts` + health |
 | WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` (feat `149d347`) | WP-0 | — | `src/weather/` history tool + fixtures + Nest |
@@ -26,7 +26,7 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (Observability tip fold)**: Merged `orch/wp-observability` @ `1efd66d` into `orch/integration` (STATUS-only; feat `25b000a` already via `ed1456f`). Kept **INTEGRATED**. Verify pending this tip. **Not pushed**; `main` untouched.
+- **2026-12-02 (Observability tip fold)**: Merged `orch/wp-observability` @ `1efd66d` via `e8b79ce` into `orch/integration` (STATUS-only; feat `25b000a` already via `ed1456f`). Kept **INTEGRATED**. Verify: `npm test` **122/122** (20 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-8 INTEGRATED)**: Merged `orch/wp-structured-assessment` @ `8f2d9c6` (feat `61cfc7d`). Pure `parseAssessmentResponse` (Zod via `assessmentResponseSchema`; requires `riskLevel` + `confidence`) + thin `AgentService.assessStructured` (generate → validate). Tip verify before merge: `npm test` **91/91**, `npm run evals` **9/9**, `npm run build` OK. Post-merge on integration: `npm test` **122/122** (20 files), `npm run evals` **11/11**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (Observability / WP-6 INTEGRATED)**: Merged `orch/wp-observability` feat `25b000a` (equiv. `a8b3a8c` / `e64a558` code) via `ed1456f`. Structured JSON `AppLoggerService`, ALS `runId` (`RunContextInterceptor` + assess reuse), tool start/end/error logs (geocode + weather), secret redaction, OTel `NoopTracer` stub, `docs/observability.md`. Isolated archive verify: `npm ci` + `npm test` **113/113** (19 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-7 INTEGRATED)**: Merged `orch/wp-trafikverket` @ `d88af9b` via `db4f926`. WeatherModule exports history + forecast + road weather; agent wire deferred. **Not pushed**; `main` untouched.
