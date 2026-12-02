@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `8cbc919` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; DI timeout flake fix `002a07d` from `68badad`; verify **82/82**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `cfa537e` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; DI timeout flake fix `002a07d` from `68badad`; verify **84/84**); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -23,7 +23,9 @@
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
-## Integration notes (supervisor)
+## Integration notes
+
+- **2026-12-02 (conflict-clean verify)**: No `<<<<<<<` markers; WeatherModule + agent keep fetchWeatherHistory + fetchWeatherForecast. Verify **84/84**. **Not pushed**; main untouched. (supervisor)
 
 - **2026-12-02 (DI timeout flake fix)**: Cherry-picked `orch/wp-agent-weather-wire` @ `68badad` → `002a07d` (shared AgentModule `beforeAll`, vitest test/hookTimeout 20s, WeatherModule + e2e timeouts; kept history+forecast). Isolated verify: `npm test -- --maxWorkers=1` **82/82** (15 files), build OK, declare-deps OK. Earlier tip `eba93be` (**79/79**) remains ancestor. Cleared STATUS conflict markers. **Not pushed**; `main` untouched.
 - **2026-12-02 (forecast + WP-5)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors. Agent has `fetchWeatherHistory` + `fetchWeatherForecast`. evals **9/9**. **Not pushed**; `main` untouched.
@@ -32,4 +34,4 @@
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + `@mastra/evals` + Nest DI timeout hardening on `orch/integration` (verify **82/82**). Remaining: observability, Trafikverket.
+**PARTIAL** — weather path + `@mastra/evals` + Nest DI timeout hardening on `orch/integration` (verify **84/84**). Remaining: observability, Trafikverket.
