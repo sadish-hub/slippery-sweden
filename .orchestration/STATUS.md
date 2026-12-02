@@ -2,7 +2,8 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-d9` (WP-5 `@mastra/evals` INTEGRATED via feat apply `83cb360` from `orch/wp-mastra-evals` @8c5ae92 / feat `2b7347e`; Wave 3 weather tools retained); primary `main` @ `a90e1e3` left alone  
+f26b66` (WP-0/1/2 **INTEGRATED** + WP-3 forecast tip `d01b3b7`/`b431d54` + WP-4 wire + WP-5 `@mastra/evals` tip `8c5ae92`; verify **82/82**, evals **9/9**); primary `main` @ `a90e1e3` left alone  
+
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
