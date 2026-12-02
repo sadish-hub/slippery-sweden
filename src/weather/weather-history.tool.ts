@@ -54,12 +54,17 @@ type SmhiDataResponse = {
 };
 
 /**
- * Station selection strategy:
+ * Station selection strategy (v1):
  * 1. Load the active-station catalogue for air temperature (parameter 1).
  * 2. Pick the nearest active station by haversine distance → `stationId`.
  * 3. Request parameters 1 / 7 / 4 from that same station for a consistent series.
- *    Missing optional series (e.g. wind 404) are skipped; empty air-temp fails.
- * 4. Filter to `hoursBack` relative to `Date.now()` (inclusive lower bound).
+ *    Missing optional series (e.g. wind 404 on that station) are skipped;
+ *    a failed/empty required air-temp series fails the call.
+ * 4. Filter merged timestamps to `hoursBack` relative to `Date.now()`
+ *    (inclusive lower bound).
+ *
+ * Follow-up: some stations lack wind or precip; a later revision may pick the
+ * nearest station *per parameter* and document cross-station merge caveats.
  */
 export class WeatherHistoryTool {
   async execute(input: WeatherHistoryInput): Promise<WeatherHistoryOutput> {
@@ -129,11 +134,11 @@ export class WeatherHistoryTool {
       );
     }
 
-    let best = active[0];
+    let best = active[0]!;
     let bestDistance = this.haversineKm(lat, lon, best.latitude, best.longitude);
 
     for (let i = 1; i < active.length; i++) {
-      const candidate = active[i];
+      const candidate = active[i]!;
       const distance = this.haversineKm(
         lat,
         lon,
