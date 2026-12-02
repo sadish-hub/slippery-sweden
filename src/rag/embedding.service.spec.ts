@@ -1,5 +1,6 @@
 import { TaskType } from '@google/generative-ai';
 import { describe, expect, it, vi } from 'vitest';
+import type { Span, Tracer } from '../common/observability/tracing.stub';
 import {
   EMBEDDING_DIMENSIONS,
   GEMINI_EMBEDDING_MODEL,
@@ -60,5 +61,36 @@ describe('GeminiEmbeddingService', () => {
       embedDocumentChunk: vi.fn().mockResolvedValue([]),
     };
     expect(mock.embedDocumentChunk).toBeDefined();
+  });
+
+  it('emits tool.embedding span for embedQuery when tracer is provided', async () => {
+    const embedContent = vi.fn().mockResolvedValue({
+      embedding: { values: Array.from({ length: EMBEDDING_DIMENSIONS }, () => 0.3) },
+    });
+    const client = {
+      getGenerativeModel: vi.fn().mockReturnValue({ embedContent }),
+    } as never;
+
+    const spans: Array<{ name: string; attrs: Record<string, unknown> }> = [];
+    const tracer: Tracer = {
+      startSpan(name, attributes) {
+        const record = { name, attrs: { ...(attributes ?? {}) } };
+        spans.push(record);
+        const span: Span = {
+          setAttributes(attrs) {
+            Object.assign(record.attrs, attrs);
+          },
+          end() {},
+        };
+        return span;
+      },
+    };
+
+    const service = new GeminiEmbeddingService('test-key', undefined, client, tracer);
+    await service.embedQuery('halka');
+
+    expect(spans[0]?.name).toBe('tool.embedding');
+    expect(spans[0]?.attrs.tool).toBe('retrieveKnowledgeBase');
+    expect(spans[0]?.attrs.label).toBe('gemini.embedQuery');
   });
 });

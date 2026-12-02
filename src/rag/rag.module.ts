@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
+import { TRACER } from '../common/observability';
+import type { Tracer } from '../common/observability/tracing.stub';
 import { GeminiEmbeddingService } from './embedding.service';
 import { KnowledgeBaseRetrievalTool } from './rag-retrieval.tool';
 import { PgVectorStore } from './pg-vector-store';
@@ -23,15 +25,18 @@ export const RAG_PG_POOL = 'RAG_PG_POOL';
     },
     {
       provide: GeminiEmbeddingService,
-      useFactory: (config: ConfigService): GeminiEmbeddingService | null => {
+      useFactory: (
+        config: ConfigService,
+        tracer?: Tracer,
+      ): GeminiEmbeddingService | null => {
         const apiKey =
           config.get<string>('GOOGLE_API_KEY') ?? process.env.GOOGLE_API_KEY;
         if (!apiKey) {
           return null;
         }
-        return new GeminiEmbeddingService(apiKey);
+        return new GeminiEmbeddingService(apiKey, undefined, undefined, tracer);
       },
-      inject: [ConfigService],
+      inject: [ConfigService, { token: TRACER, optional: true }],
     },
     {
       provide: PgVectorStore,

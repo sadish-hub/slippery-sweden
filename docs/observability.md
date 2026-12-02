@@ -46,7 +46,17 @@ Agent tools that call external HTTP APIs use `tracedFetch` (`src/common/observab
 |-----------|------------|
 | `tool.http` | `tool`, optional `label`, `http.method`, `http.url.host`, `http.status_code`, `durationMs`, `error` on failure |
 
-Covered tools: `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, `fetchRoadWeather`. In `NODE_ENV=test` spans are noop (same as other tracing).
+Covered tools: `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, `fetchRoadWeather`, `ragIngest` (document-scraper HTTP). In `NODE_ENV=test` spans are noop (same as other tracing).
+
+### Tool embeddings (`tool.embedding`)
+
+RAG paths that call Gemini embeddings use `tracedEmbed` (`src/common/observability/traced-embed.ts`):
+
+| Span name | Attributes |
+|-----------|------------|
+| `tool.embedding` | `tool`, optional `label`, `embedding.model`, `durationMs`, `error` on failure |
+
+Covered: `retrieveKnowledgeBase` (`gemini.embedQuery`), ingest pipeline (`gemini.embedDocument`).
 
 Optional env (see `.env.example`): `OTEL_SERVICE_NAME` (default `slippery-sweden`).
 

@@ -1,3 +1,5 @@
+import { tracedFetch } from '../common/observability';
+import type { Tracer } from '../common/observability/tracing.stub';
 import {
   type KnowledgeSourceId,
   ragSourceCatalog,
@@ -38,11 +40,21 @@ export class FixtureDocumentScraper implements DocumentScraper {
  * Gracefully surfaces HTTP failures for supervisor wiring later.
  */
 export class HttpDocumentScraper implements DocumentScraper {
+  constructor(private readonly tracer?: Tracer) {}
+
   async fetchDocument(sourceId: KnowledgeSourceId): Promise<ScrapedDocument> {
     const meta = ragSourceCatalog[sourceId];
-    const response = await fetch(meta.url, {
-      headers: { Accept: 'text/html,application/xhtml+xml' },
-    });
+    const response = await tracedFetch(
+      meta.url,
+      {
+        headers: { Accept: 'text/html,application/xhtml+xml' },
+      },
+      {
+        tracer: this.tracer,
+        tool: 'ragIngest',
+        label: `document-scraper.${sourceId}`,
+      },
+    );
     if (!response.ok) {
       throw new Error(
         `HttpDocumentScraper: ${sourceId} HTTP ${response.status} for ${meta.url}`,
