@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AgentModule } from './agent/agent.module';
 import { AppController } from './app.controller';
+import { AssessmentModule } from './assessment/assessment.module';
 import { loadConfig } from './common/config/app.config';
 import { ObservabilityModule } from './common/observability';
 import { EvalsModule } from './evals/evals.module';
@@ -19,6 +20,7 @@ import { WeatherModule } from './weather';
     WeatherModule,
     AgentModule,
     EvalsModule,
+    AssessmentModule,
   ],
   controllers: [AppController],
 })
