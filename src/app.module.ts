@@ -5,7 +5,7 @@ import { AppController } from './app.controller';
 import { loadConfig } from './common/config/app.config';
 import { EvalsModule } from './evals/evals.module';
 import { GeocodingModule } from './geocoding/geocoding.module';
-import { WeatherModule } from './weather/weather.module';
+import { WeatherModule } from './weather';
 
 @Module({
   imports: [

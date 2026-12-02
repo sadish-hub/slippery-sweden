@@ -62,6 +62,28 @@ describe('AgentService', () => {
       expect(agent.tools.geocodeLocation).toHaveProperty('execute');
     });
 
+    it('should include fetchWeatherHistory tool', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('fetchWeatherHistory');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('description');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('parameters');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('execute');
+    });
+
+    it('should instruct geocode then weather history before assessing', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.instructions).toMatch(/geocodeLocation/i);
+      expect(agent.instructions).toMatch(/fetchWeatherHistory/i);
+      const geocodeIdx = agent.instructions.toLowerCase().indexOf('geocode');
+      const historyIdx = agent.instructions
+        .toLowerCase()
+        .indexOf('fetchweatherhistory');
+      expect(geocodeIdx).toBeGreaterThanOrEqual(0);
+      expect(historyIdx).toBeGreaterThan(geocodeIdx);
+    });
+
     it('should have Swedish persona in instructions', () => {
       const agent = agentService.getAgent();
       
