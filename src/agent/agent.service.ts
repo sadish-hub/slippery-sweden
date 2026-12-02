@@ -15,7 +15,20 @@ import {
   weatherHistoryInputSchema,
 } from '../weather';
 import type { AssessmentResponse } from '../common/schemas';
+import {
+  flagUncertainty,
+  isAssessErrorEnvelope,
+  toAssessErrorEnvelope,
+  toToolErrorEnvelope,
+  uncertaintyFlagsFromToolResults,
+  type AssessErrorCause,
+  type AssessErrorEnvelope,
+} from './guardrails';
 import { parseAssessmentResponse } from './parse-assessment-response';
+
+export type AssessGuardedResult =
+  | { ok: true; result: Awaited<ReturnType<Agent['generate']>> }
+  | AssessErrorEnvelope;
 
 @Injectable()
 export class AgentService {
@@ -69,6 +82,12 @@ Always:
 5. Provide clear risk level (LOW/MODERATE/HIGH)
 6. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
 
+Production guardrails (mandatory):
+- Never invent weather data. If a tool returns an error / unavailable envelope, say so clearly, set confidence to low, and do not fabricate temperatures, precipitation, observations, or forecasts.
+- Flag low confidence whenever geocoding or weather data is missing or incomplete.
+- Do not weaken safety messaging under uncertainty — prefer more cautious footwear advice, never soften a high-risk verdict because data is incomplete.
+- Humour must never obscure, soften, or contradict the risk verdict and footwear advice.
+
 Remember: Safety first, but keep it friendly. A little humor helps people remember the advice!`,
       model: `google/${modelName}`,
       tools: {
@@ -117,6 +136,25 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     );
   }
 
+  /**
+   * Assess with a non-throwing structured error envelope on tool/data failures.
+   * Leaves `assess()` throw behavior unchanged for merge friendliness.
+   */
+  async assessGuarded(locationName: string): Promise<AssessGuardedResult> {
+    try {
+      const result = await this.assess(locationName);
+      return { ok: true, result };
+    } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : 'unknown assess failure';
+      return toAssessErrorEnvelope({
+        locationName,
+        cause: classifyAssessFailure(detail),
+        detail,
+      });
+    }
+  }
+
   private async runAssess(locationName: string) {
     const started = Date.now();
     this.logger?.info('assess.start', {
@@ -145,7 +183,7 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
   private async instrumentedExecute<T>(
     tool: string,
     fn: () => Promise<T>,
-  ): Promise<T> {
+  ): Promise<T | ReturnType<typeof toToolErrorEnvelope>> {
     const started = Date.now();
     this.logger?.info('tool.start', { event: 'start', tool });
     try {
@@ -163,7 +201,9 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
         durationMs: Date.now() - started,
         error: error instanceof Error ? error.message : 'unknown',
       });
-      throw error;
+      // Prefer structured envelopes so the agent can degrade with uncertainty
+      // instead of inventing weather readings after a hard tool throw.
+      return toToolErrorEnvelope(tool, error);
     }
   }
 
@@ -175,6 +215,32 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     const result = await this.agent.generate(
       `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
     );
-    return parseAssessmentResponse(result);
+    const parsed = parseAssessmentResponse(result);
+    return flagUncertainty(parsed, uncertaintyFlagsFromToolResults(result));
   }
 }
+
+function classifyAssessFailure(detail: string): AssessErrorCause {
+  const lower = detail.toLowerCase();
+  if (
+    lower.includes('location not found') ||
+    lower.includes('nominatim') ||
+    lower.includes('geocode')
+  ) {
+    return 'geocode';
+  }
+  if (
+    lower.includes('weather') ||
+    lower.includes('smhi') ||
+    lower.includes('metobs') ||
+    lower.includes('snow1') ||
+    lower.includes('forecast')
+  ) {
+    return 'weather';
+  }
+  return 'unknown';
+}
+
+// Re-export type guard for callers that only import AgentService.
+export { isAssessErrorEnvelope };
+
