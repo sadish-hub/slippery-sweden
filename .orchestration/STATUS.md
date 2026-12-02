@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `b5a5c8b` (Wave 3: forecast INTEGRATED + both weather tools on agent; preferred history lineage `orch/wp-agent-weather-wire` feat `b9992ed` / merge `c490f45`; parallel `orch/wp-agent-wire-weather` @ `b3314b1` already present — not re-merged; forecast merge+wire `752f025`); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `b5b7b6a` (Wave 3: forecast INTEGRATED + both weather tools on agent; preferred history lineage `orch/wp-agent-weather-wire` feat `b9992ed` / merge `c490f45`; parallel `orch/wp-agent-wire-weather` @ `b3314b1` already present — not re-merged; forecast merge+wire `752f025`); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -37,3 +37,5 @@
 ## Phase 0 verified verdict
 
 **PARTIAL** — Nest foundation, weather history + forecast tools, and both Mastra weather tools (`fetchWeatherHistory`, `fetchWeatherForecast`) are on `orch/integration`. Remaining: `@mastra/evals`, observability, assess REST API. **Not pushed**; `main` untouched.
+
+- **Next READY**: `orch/wp-mastra-evals` (@mastra/evals).
