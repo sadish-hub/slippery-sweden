@@ -139,6 +139,8 @@ Coverage:    91.66% statements
 
 ## Evaluation Harness
 
+### Custom geocoding evals (`EvalsService`)
+
 The eval harness validates geocoding accuracy against known Swedish locations:
 
 1. **Stockholm** - Capital city
@@ -151,6 +153,22 @@ Scoring:
 - Perfect score (1.0) if within 1km of expected center
 - Linear decay to 0.5 at 10km
 - Tests pass if score ≥ 0.9 and coordinates within expected range
+
+### Mastra org-ready evals (`@mastra/evals`)
+
+Thin adapter: `src/evals/mastra-evals.harness.ts` runs the built-in
+**keyword-coverage** scorer from `@mastra/evals` via `scorer.run` (no live LLM
+judge / API key). A `runEvals` wrapper is available for live agents. Custom
+`EvalsService` stays the Phase 0 geocoding path.
+
+```bash
+# Custom + Mastra eval unit tests
+npm run evals
+```
+
+**Phase 2 expansion:** LLM-as-judge scorers (faithfulness, toxicity, answer-relevancy),
+Vitest `expectEvals` / gates, larger slipperiness datasets, and Nest wiring beside
+(not replacing) `EvalsService`. See comments in `mastra-evals.harness.ts`.
 
 ## Agent Persona
 
