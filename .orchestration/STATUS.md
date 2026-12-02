@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `6f4b04e` (Phase 4 RAG groundedness + eval threshold gate); tip verify **265/265** (52 files) + evals **31/31** + `verify:ci` + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `6f5985e` (Phase 4 RAG spans + opt-in Docker pgvector e2e); tip verify **269/269** passed + **1** skipped docker e2e (54 files) + evals **31/31** + `verify:ci` + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -20,6 +20,8 @@
 | Phase 4 — Tool HTTP TRACER spans | WP-p4-spans | `orch/wp-p4-tool-spans` | **INTEGRATED** @ `ee18015` (merge `d446410`) | WP-p4-otel | — | `tracedFetch` + geocode/SMHI/Trafikverket tools; `traced-fetch.spec.ts` |
 | Phase 4 — RAG groundedness + citation evals | WP-p4-rag-gnd | `orch/wp-p4-rag-groundedness` | **INTEGRATED** @ `5f35e4b` (ff from `fd501d5`) | WP-p3-retrieval | Live Gemini optional (mock path) | `rag-groundedness.scorers` + hand-labeled fixture; deterministic offline |
 | Phase 4 — Eval score threshold gate | WP-p4-thresh | `orch/wp-p4-eval-thresholds` | **INTEGRATED** @ `6f4b04e` (ff from `5f35e4b`) | `@mastra/evals`/vitest | — | `eval-threshold-gate` + `expectEvals`; `evals:threshold-gate` in `verify:ci` |
+| Phase 4 — RAG embedding + ingest HTTP spans | WP-p4-rag-spans | `orch/wp-p4-rag-spans` | **INTEGRATED** @ `41eafc0` (ff from `cdde48f`) | WP-p4-tool-spans | — | `tracedEmbed` + `HttpDocumentScraper` tracedFetch; RagModule → TRACER |
+| Phase 4 — Docker pgvector e2e (opt-in) | WP-p4-docker | `orch/wp-p4-docker-rag-e2e` | **INTEGRATED** @ `6f5985e` (ff from `41eafc0`) | WP-11 pgvector | Docker optional in CI | `test/docker-rag-e2e.spec.ts`; `DOCKER_RAG_E2E=1` + `npm run test:docker-rag-e2e`; default `npm test` skips |
 | Shared contracts (WP-0) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` | — | — | schemas OK |
 | WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | `src/main.ts` + health |
 | WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` (feat `149d347`) | WP-0 | — | `src/weather/` history tool + fixtures + Nest |
@@ -38,7 +40,7 @@
 | Phase 3 — Embeddings + pgvector persist | WP-p3-embeddings | `orch/wp-p3-embeddings` | **INTEGRATED** @ `d572fe7` (merge `a6dbe86`) | WP-p3-ingest + WP-11 | — | `GeminiEmbeddingService` + `PgVectorStore` + pipeline; `pg` declared; verify **217/217** + build + declare-deps |
 | Phase 3 — RAG retrieval + evals | WP-p3-retrieval | `orch/wp-p3-retrieval` | **INTEGRATED** @ `7b3bfbd` (merge `793b68a`) | WP-p3-embeddings | — | `retrieveKnowledgeBase` + RAG eval scorers; verify **229/229** + build + declare-deps |
 | Phase 3 — Wire `retrieveKnowledgeBase` on agent | WP-p3-rag-wire | `orch/wp-p3-rag-wire` | **INTEGRATED** @ `58b8e5e` | WP-p3-retrieval | Live DB/key optional (skipped path) | RagModule + AgentService tool; verify **238/238** + build + declare-deps |
-| Phase 2–4 | — | — | **partial** | prior phases | live Docker e2e / push | RAG groundedness + offline threshold gate landed |
+| Phase 2–4 | — | — | **partial** | prior phases | push / live Gemini judges | RAG spans + opt-in Docker pgvector e2e landed |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
@@ -60,9 +62,11 @@
 - **2026-12-02 (Phase 4 tool HTTP spans INTEGRATED)**: Merged `orch/wp-p4-tool-spans` @ `ee18015` via `d446410`. Tip verify **254/254** (49 files), evals **21/21**, `verify:ci` OK, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (Phase 4 RAG groundedness INTEGRATED)**: Merged `orch/wp-p4-rag-groundedness` @ `5f35e4b` (fast-forward from `fd501d5`). Deterministic groundedness + citation scorers; hand-labeled fixture. **Not pushed**; `main` untouched.
 - **2026-12-02 (Phase 4 eval threshold gate INTEGRATED)**: Merged `orch/wp-p4-eval-thresholds` @ `6f4b04e` (fast-forward). `expectEvals` + `runOfflineEvalThresholdGate`; `npm run evals:threshold-gate` in `verify:ci`. Tip verify **265/265** (52 files), evals **31/31**, `verify:ci` OK, build OK, declare-deps OK. **Not pushed**; `main` untouched.
-- **Next READY (ranked)**: (1) live Docker e2e (pgvector) if cheap; (2) span `retrieveKnowledgeBase` / ingest HTTP; (3) live Gemini judge runs (secrets); (4) push/main merge (Sadish). RAG groundedness + offline threshold gate **done** this dispatch.
+- **2026-12-02 (Phase 4 RAG spans INTEGRATED)**: Merged `orch/wp-p4-rag-spans` @ `41eafc0` (ff from `cdde48f`). `tracedEmbed` on Gemini query/document embeds; `HttpDocumentScraper` uses `tracedFetch`; `RagModule` injects `TRACER`. Tip verify **269/269** (53 files), evals **31/31**, `verify:ci` OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (Phase 4 Docker RAG e2e INTEGRATED)**: Merged `orch/wp-p4-docker-rag-e2e` @ `6f5985e` (ff). Opt-in `DOCKER_RAG_E2E=1` postgres compose insert/search (no Gemini live calls); default `npm test` **1 skipped**. Local run green (~18s). **Not pushed**; `main` untouched.
+- **Next READY (ranked)**: (1) live Gemini judge runs + CI secrets; (2) wire `HttpDocumentScraper` in ingest module if supervisor wants live scrape; (3) push/main merge (Sadish). RAG spans + opt-in Docker pgvector e2e **done** this dispatch.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — … + Phase 3 RAG wire + Phase 4 **CI, OTel, deploy, tool spans, RAG groundedness/citation evals, offline expectEvals threshold gate INTEGRATED** on `orch/integration` (tip verify **265/265**, evals **31/31**, `verify:ci`, build OK, declare-deps OK). Next: live Docker e2e / push; ask Sadish before main merge/push/cloud deploy.
+**PARTIAL** — … + Phase 4 **CI, OTel, deploy, weather+RAG HTTP spans, groundedness/citation evals, offline threshold gate, RAG embed spans, opt-in Docker pgvector e2e INTEGRATED** on `orch/integration` (tip verify **269/269** + 1 skipped docker, evals **31/31**, `verify:ci`, build OK, declare-deps OK). Next: live judges / push; ask Sadish before main merge/push/cloud deploy.
