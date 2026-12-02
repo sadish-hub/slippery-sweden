@@ -32,6 +32,7 @@ This is Phase 0 implementation - establishing the foundation with one working ge
 
 - Node.js 20+ and npm
 - Google API key for Gemini (optional for Phase 0 - tests use mocks)
+- Docker (optional until RAG) for local PostgreSQL + pgvector
 
 ### Installation
 
@@ -45,6 +46,15 @@ cp .env.example .env
 # Edit .env and add your GOOGLE_API_KEY (optional for Phase 0)
 ```
 
+### Local PostgreSQL + pgvector
+
+Phase 3 foothold (schema stub only — no ingest yet). See [docs/pgvector.md](docs/pgvector.md).
+
+```bash
+docker compose up -d
+# DATABASE_URL is documented in .env.example
+```
+
 ### Environment Variables
 
 Create a `.env` file based on `.env.example`:
@@ -55,6 +65,7 @@ PORT=3000
 GEMINI_MODEL=gemini-3.8-flash
 GOOGLE_API_KEY=your_google_api_key_here  # Optional for Phase 0
 LOG_LEVEL=info
+DATABASE_URL=postgresql://app_user:dev_password@localhost:5432/slippery_sweden  # docker compose
 ```
 
 ## Development
@@ -196,7 +207,7 @@ The agent has a Swedish persona with:
 - LLM-as-judge evaluations
 
 ### Phase 3: RAG Knowledge Base
-- PostgreSQL + pgvector setup
+- PostgreSQL + pgvector setup (**foothold**: `docker compose up -d` + `db/init` schema stub)
 - Document ingestion pipeline (1177, NTF, Trafikverket, Seniorval)
 - Semantic chunking and embeddings
 - Retrieval tool integration
