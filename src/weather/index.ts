@@ -1,14 +1,7 @@
 /**
- * Weather tools (plain classes). Nest DI wiring belongs to WP-1:
- *
- *   @Injectable()
- *   export class WeatherHistoryToolProvider extends WeatherHistoryTool {}
- *
- *   // In WeatherModule / AppModule providers + exports:
- *   { provide: WeatherHistoryTool, useClass: WeatherHistoryTool }
- *
- * Then register `fetchWeatherHistory` on the Mastra agent the same way as
- * `geocodeLocation` (see AgentService), using weatherHistoryInputSchema.
+ * Weather tools (plain classes). Nest DI / AppModule wiring is deferred:
+ * register `fetchWeatherHistory` / `fetchWeatherForecast` on the Mastra agent
+ * the same way as `geocodeLocation` (see AgentService).
  */
 export {
   SMHI_ATTRIBUTION,
@@ -20,3 +13,14 @@ export {
   type WeatherHistoryOutput,
   type WeatherObservation,
 } from './weather-history.tool';
+
+export {
+  SMHI_FORECAST_ATTRIBUTION,
+  SMHI_WSYMB2_CONDITIONS,
+  WeatherForecastTool,
+  weatherForecastInputSchema,
+  weatherForecastOutputSchema,
+  type WeatherForecastHour,
+  type WeatherForecastInput,
+  type WeatherForecastOutput,
+} from './weather-forecast.tool';
