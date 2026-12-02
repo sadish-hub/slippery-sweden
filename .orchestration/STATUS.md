@@ -38,4 +38,4 @@
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — Nest bootstrap/health/config/modules (WP-1) and SMHI weather history tool (WP-2) are **INTEGRATED** on `orch/integration` @ `b9ba81a`. Remaining gaps: `@mastra/evals` org-ready CLI, observability, Nest/Mastra wiring for weather history. Combined verification (isolated  + ): **62/62** tests, declare-deps **OK**, build **OK**.
+**PARTIAL** — Nest bootstrap/health/config/modules (WP-1) and SMHI weather history tool (WP-2) are **INTEGRATED** on `orch/integration` @ `b9ba81a`. Remaining gaps: `@mastra/evals` org-ready CLI, observability, Nest/Mastra wiring for weather history. Combined verification (isolated archive + npm ci): **62/62** tests, declare-deps **OK**, build **OK**.
