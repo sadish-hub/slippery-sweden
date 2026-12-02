@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `TIP` (WP-0/1/2 **INTEGRATED** + Nest `WeatherModule` wire `4464c20` + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket + Observability + WP-8 structured assessment + Phase-2 structured output + WP-9 assessment REST + WP-11 pgvector foothold + agent `fetchRoadWeather` + Phase 2 guardrails **INTEGRATED** @ feat `f0f3d95` / merge `4cb8f0e`); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `9fbb763` (WP-0/1/2 **INTEGRATED** + Nest `WeatherModule` wire `4464c20` + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket + Observability + WP-8 structured assessment + Phase-2 structured output + WP-9 assessment REST + WP-11 pgvector foothold + agent `fetchRoadWeather` + Phase 2 guardrails **INTEGRATED** @ feat `f0f3d95` / merge `4cb8f0e`); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
