@@ -49,34 +49,38 @@ export const roadWeatherInputSchema = z.object({
 export const roadWeatherStationSchema = z.object({
   stationId: z.string().min(1),
   name: z.string().min(1).optional(),
-  lat: latitudeSchema.optional(),
-  lon: longitudeSchema.optional(),
+  lat: z.number().optional(),
+  lon: z.number().optional(),
   distanceKm: z.number().nonnegative().optional(),
   observedAt: z.string().min(1).optional(),
-  surfaceTemp: z.number().optional(),
-  /** Optional; Trafikverket measure points often omit friction. */
-  friction: z.number().min(0).max(1).optional(),
-  surfaceCondition: z.string().min(1).optional(),
+  roadTemp: z.number().optional(),
   airTemp: z.number().optional(),
+  friction: z.number().optional(),
+  surfaceCondition: z.string().min(1).optional(),
 });
 
-const roadWeatherBaseSchema = z.object({
-  stations: z.array(roadWeatherStationSchema).default([]),
-  reason: z.string().min(1).optional(),
-  attribution: z.string().min(1).optional(),
+export const roadWeatherOkSchema = z.object({
+  status: z.literal('ok'),
+  stations: z.array(roadWeatherStationSchema).min(1),
+  attribution: z.string().min(1),
+});
+
+export const roadWeatherSkippedSchema = z.object({
+  status: z.literal('skipped'),
+  reason: z.literal('missing_api_key'),
+  message: z.string().min(1),
+});
+
+export const roadWeatherUnavailableSchema = z.object({
+  status: z.literal('unavailable'),
+  reason: z.enum(['no_stations', 'api_error']),
+  message: z.string().min(1),
 });
 
 export const roadWeatherOutputSchema = z.discriminatedUnion('status', [
-  roadWeatherBaseSchema.extend({
-    status: z.literal('ok'),
-    attribution: z.string().min(1),
-  }),
-  roadWeatherBaseSchema.extend({
-    status: z.literal('skipped'),
-  }),
-  roadWeatherBaseSchema.extend({
-    status: z.literal('unavailable'),
-  }),
+  roadWeatherOkSchema,
+  roadWeatherSkippedSchema,
+  roadWeatherUnavailableSchema,
 ]);
 
 export type WeatherHistoryInput = z.infer<typeof weatherHistoryInputSchema>;

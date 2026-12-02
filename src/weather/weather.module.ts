@@ -4,9 +4,9 @@ import { WeatherForecastTool } from './weather-forecast.tool';
 import { WeatherHistoryTool } from './weather-history.tool';
 
 /**
- * Nest weather tool providers (history + forecast + optional road weather).
- * Mastra AgentService currently registers fetchWeatherHistory + fetchWeatherForecast.
- * Integration: also register `fetchRoadWeather` via RoadWeatherTool (graceful skip without key).
+ * Nest weather tool providers (history + forecast + road weather).
+ * Mastra AgentService registers fetchWeatherHistory + fetchWeatherForecast.
+ * RoadWeatherTool is exported for DI but not registered on the Mastra agent yet.
  */
 @Module({
   providers: [WeatherHistoryTool, WeatherForecastTool, RoadWeatherTool],

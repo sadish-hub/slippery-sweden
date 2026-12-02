@@ -7,8 +7,11 @@ export {
 
 export {
   roadWeatherInputSchema,
+  roadWeatherOkSchema,
   roadWeatherOutputSchema,
+  roadWeatherSkippedSchema,
   roadWeatherStationSchema,
+  roadWeatherUnavailableSchema,
   weatherForecastHourSchema,
   weatherForecastInputSchema,
   weatherForecastOutputSchema,

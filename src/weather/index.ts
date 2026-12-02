@@ -4,9 +4,7 @@
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
  * - `fetchWeatherForecast` — wired
- * - `fetchRoadWeather` — NOT wired yet (Phase 1 optional). On integration,
- *   inject `RoadWeatherTool`, register tool with `roadWeatherInputSchema`,
- *   and call `execute`. Missing TRAFIKVERKET_API_KEY returns status skipped.
+ * - `fetchRoadWeather` — NOT wired yet (export RoadWeatherTool; wire later)
  * - TODO(WP-forecast): tighten forecast→assessment prompt/eval coverage
  */
 export {
