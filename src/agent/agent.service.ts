@@ -9,8 +9,10 @@ import {
 } from '../common/observability/run-context';
 import { GeocodingTool, geocodingInputSchema } from '../geocoding/geocoding.tool';
 import {
+  RoadWeatherTool,
   WeatherForecastTool,
   WeatherHistoryTool,
+  roadWeatherInputSchema,
   weatherForecastInputSchema,
   weatherHistoryInputSchema,
 } from '../weather';
@@ -41,12 +43,14 @@ export class AgentService {
   private geocodingTool: GeocodingTool;
   private weatherHistoryTool: WeatherHistoryTool;
   private weatherForecastTool: WeatherForecastTool;
+  private roadWeatherTool: RoadWeatherTool;
 
   constructor(
     @Optional() private readonly configService?: ConfigService,
     @Optional() geocodingTool?: GeocodingTool,
     @Optional() weatherHistoryTool?: WeatherHistoryTool,
     @Optional() weatherForecastTool?: WeatherForecastTool,
+    @Optional() roadWeatherTool?: RoadWeatherTool,
     @Optional() private readonly logger?: AppLoggerService,
   ) {
     const modelName =
@@ -58,6 +62,7 @@ export class AgentService {
       weatherHistoryTool ?? new WeatherHistoryTool();
     this.weatherForecastTool =
       weatherForecastTool ?? new WeatherForecastTool();
+    this.roadWeatherTool = roadWeatherTool ?? new RoadWeatherTool();
 
     this.agent = new Agent({
       id: 'slipperinessAgent',
@@ -83,9 +88,10 @@ Always:
 1. Use the geocodeLocation tool first to get coordinates
 2. Call fetchWeatherHistory with those coordinates (typically hoursBack 24–48)
 3. Call fetchWeatherForecast with those coordinates for the next ~24h outlook
-4. Assess slipperiness using history + forecast together; cite specific data points
-5. Provide clear risk level (LOW/MODERATE/HIGH)
-6. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
+4. Optionally call fetchRoadWeather with { lat, lon, radiusKm } for nearby Trafikverket road-surface readings after geocode. If status is skipped or unavailable (e.g. missing API key / no stations), continue using SMHI history + forecast only — do not fail the assessment
+5. Assess slipperiness using history + forecast (and road weather when status is ok); cite specific data points
+6. Provide clear risk level (LOW/MODERATE/HIGH)
+7. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
 
 Production guardrails (mandatory):
 - Never invent weather data. If a tool returns an error / unavailable envelope, say so clearly, set confidence to low, and do not fabricate temperatures, precipitation, observations, or forecasts.
@@ -122,6 +128,15 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
           execute: async (input: unknown) =>
             this.instrumentedExecute('fetchWeatherForecast', () =>
               this.weatherForecastTool.execute(input as never),
+            ),
+        },
+        fetchRoadWeather: {
+          description:
+            'Optionally fetch nearby Trafikverket road weather (road/air temp, friction, surface) for coordinates. Call after geocodeLocation with { lat, lon, radiusKm }. If status is skipped or unavailable, continue with SMHI data only.',
+          parameters: roadWeatherInputSchema,
+          execute: async (input: unknown) =>
+            this.instrumentedExecute('fetchRoadWeather', () =>
+              this.roadWeatherTool.execute(input as never),
             ),
         },
       },
