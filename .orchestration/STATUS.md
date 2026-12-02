@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `8947bdb` (Wave 3 weather consolidate: Nest + contracts + SMHI history/forecast + agent wire with `fetchWeatherHistory` + `fetchWeatherForecast`; preferred lineage `orch/wp-agent-weather-wire` / `c490f45`; parallel `b3314b1` not re-merged; forecast merge+wire `752f025`; isolated verify **79/79**; Nest DI timeouts `002a07d`); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `3e8b38e` (Wave 3 weather consolidate: Nest + contracts + SMHI history/forecast + agent wire with `fetchWeatherHistory` + `fetchWeatherForecast`; preferred lineage `orch/wp-agent-weather-wire` / `c490f45`; parallel `b3314b1` not re-merged; forecast merge+wire `752f025`; isolated verify **79/79**; Nest DI timeouts `002a07d`); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
