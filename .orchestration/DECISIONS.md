@@ -5,6 +5,7 @@ Record supervisor / Sadish decisions here as they are made. Do not invent approv
 | ID | Date | Decision | Context | Decided by | Status |
 |----|------|----------|---------|------------|--------|
 | D-001 | 2026-12-02 | Shared Zod contracts location & env rules | Freeze schemas under `src/common/schemas/*` (+ barrel `index.ts`); env via `src/common/config/app.config.ts` with `GOOGLE_API_KEY` required when `NODE_ENV !== 'test'`; geocoding schemas live in common and are re-exported from `geocoding.tool.ts` for backward compatibility; weather history/forecast I/O includes `attribution`; PORT coerced to number | WP-0 | Accepted |
+| D-002 | 2026-12-02 | `@mastra/evals` scaffold beside custom evals | Add `@mastra/evals@^1.10.12` (peer `@mastra/core` 1.x — compatible with installed `^1.86.0`). Offline harness uses `createKeywordCoverageScorer().run` with explicit agent message shapes (no live LLM). Note: `runEvals` + stubbed `Agent.generate` does not populate scorer I/O → empty keywords score as 1; keep `runMastraKeywordEvalsViaRunEvals` for live agents. Keep `EvalsService` for geocoding. Phase 2: LLM judges, gates, `expectEvals`. | WP-5 | Accepted |
 | | | | | | |
 
 ## Template
@@ -23,7 +24,7 @@ These are already documented in `docs/open-questions.md` / plans; copy forward o
 - Vector store: PostgreSQL + pgvector local Docker (**decided** 2026-11-22)
 - Guardrails: minimal (3 rules) — Phase 2
 - Structured output: Zod AssessmentResponse — Phase 1/2
-- `@mastra/evals`: org-ready requirement; not yet implemented
+- `@mastra/evals`: org-ready scaffolding landed (WP-5 / D-002); custom geocoding evals retained
 
 ## Pending orchestration calls
 
@@ -31,6 +32,6 @@ These are already documented in `docs/open-questions.md` / plans; copy forward o
 |-------|----------|-----------|
 | Proceed without Nest? | Start Phase 1 weather in parallel with Nest close-out? | Wave-1 plan assumes **yes**, after shared contracts |
 | Integration branch name | Confirm `orch/integration` | Soft |
-| `@mastra/evals` timing | Wave 2 vs after Phase 1 weather tools | Soft for wave 1 |
+| `@mastra/evals` Phase 2 judges | When to wire LLM-as-judge scorers + gates | Soft after WP-5 scaffold |
 | Trafikverket API key | Available for Phase 1 road weather? | Blocks road-weather WP only |
 | Commit docs | Commit `.orchestration/` on `orch/supervisor-bootstrap`? | Soft — supervisor choice |
