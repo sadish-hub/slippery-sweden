@@ -6,12 +6,18 @@ export {
 } from './geocoding.schemas';
 
 export {
+  roadWeatherInputSchema,
+  roadWeatherOutputSchema,
+  roadWeatherStationSchema,
   weatherForecastHourSchema,
   weatherForecastInputSchema,
   weatherForecastOutputSchema,
   weatherHistoryInputSchema,
   weatherHistoryOutputSchema,
   weatherObservationSchema,
+  type RoadWeatherInput,
+  type RoadWeatherOutput,
+  type RoadWeatherStation,
   type WeatherForecastHour,
   type WeatherForecastInput,
   type WeatherForecastOutput,

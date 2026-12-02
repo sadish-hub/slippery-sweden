@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `93af5a4` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; forecast tip `d01b3b7`/`b431d54` ancestor; WP-5 tip `8c5ae92` ancestor; verify **84/84** + evals **9/9**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `8cbc919` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; DI timeout flake fix `002a07d` from `68badad`; verify **82/82**); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -18,20 +18,18 @@
 | WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` | WP-0 | — | On `orch/integration` |
 | WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` | WP-0 | — | Tool + fixtures + Nest |
 | WP-3/WP-4 SMHI forecast + WeatherModule | WP-3/WP-4 | `orch/wp-p1-weather-forecast` | **INTEGRATED** @ `d01b3b7` (code `b431d54`) | WP-0+WP-1+WP-2 | — | WeatherModule exports history+forecast; agent tools wired |
-| WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** — do not re-merge | fetchWeatherHistory (+ forecast) |
+| WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` (+ timeout fix `002a07d` / `68badad`) | WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** | fetchWeatherHistory (+ forecast); shared beforeAll + 20s Nest DI timeouts |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key | Open Q #2 | Graceful skip if no key |
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (WP-5 bookkeeping)**: Confirmed `@mastra/evals` in package.json+lock committed; WP-5 **INTEGRATED** @ `8c5ae92` (ancestor); `npm run evals` exists (`vitest run src/evals/`). Tip pin `479d59f`. **Not pushed**; `main` untouched.
-- **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent `fetchWeatherHistory` + `fetchWeatherForecast`. Isolated verify: `npm test` **84/84**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
-- **2026-12-02 (DECISIONS)**: **D-002** SNOW1gv1; **D-003** `@mastra/evals` scaffold. WP-5 tip `8c5ae92` ancestor.
-- **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`.
-- **Next READY**: Trafikverket road weather (API key) or observability.
+- **2026-12-02 (DI timeout flake fix)**: Cherry-picked `orch/wp-agent-weather-wire` @ `68badad` → `002a07d` (shared AgentModule `beforeAll`, vitest test/hookTimeout 20s, WeatherModule + e2e timeouts; kept history+forecast). Isolated verify: `npm test -- --maxWorkers=1` **82/82** (15 files), build OK, declare-deps OK. Earlier tip `eba93be` (**79/79**) remains ancestor. Cleared STATUS conflict markers. **Not pushed**; `main` untouched.
+- **2026-12-02 (forecast + WP-5)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors. Agent has `fetchWeatherHistory` + `fetchWeatherForecast`. evals **9/9**. **Not pushed**; `main` untouched.
+- **Next READY**: Trafikverket (API key) or observability.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + `@mastra/evals` tips are ancestors of `orch/integration` (verify **84/84**). Remaining: observability, Trafikverket.
+**PARTIAL** — weather path + `@mastra/evals` + Nest DI timeout hardening on `orch/integration` (verify **82/82**). Remaining: observability, Trafikverket.

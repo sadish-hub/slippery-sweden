@@ -1,0 +1,74 @@
+{
+  "RESPONSE": {
+    "RESULT": [
+      {
+        "WeatherMeasurePoint": [
+          {
+            "Id": "SE_E4_Solna",
+            "Name": "E4 Solna",
+            "Geometry": {
+              "WGS84": "POINT (18.0065 59.3586)"
+            },
+            "Observation": {
+              "Sample": "2026-12-02T10:15:00",
+              "Air": {
+                "Temperature": {
+                  "Value": -1.4
+                }
+              },
+              "Surface": {
+                "Temperature": {
+                  "Value": -2.8
+                },
+                "Ice": true,
+                "Snow": false,
+                "Water": false
+              }
+            }
+          },
+          {
+            "Id": "SE_E18_Danderyd",
+            "Name": "E18 Danderyd",
+            "Geometry": {
+              "WGS84": "POINT (18.0572 59.3980)"
+            },
+            "Observation": {
+              "Sample": "2026-12-02T10:10:00",
+              "Air": {
+                "Temperature": {
+                  "Value": -0.9
+                }
+              },
+              "Surface": {
+                "Temperature": {
+                  "Value": -1.2
+                },
+                "Ice": false,
+                "Snow": true,
+                "Water": false
+              }
+            }
+          },
+          {
+            "Id": "SE_FarAway",
+            "Name": "Far Away Station",
+            "Geometry": {
+              "WGS84": "POINT (12.0000 57.7000)"
+            },
+            "Observation": {
+              "Sample": "2026-12-02T10:00:00",
+              "Surface": {
+                "Temperature": {
+                  "Value": 1.0
+                },
+                "Ice": false,
+                "Snow": false,
+                "Water": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
