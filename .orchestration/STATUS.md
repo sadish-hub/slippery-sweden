@@ -16,7 +16,7 @@
 | Phase 0 — Nest modules (`AgentModule`, `EvalsModule`) | — | — | **missing** | Nest bootstrap | Services are plain classes | Injectable + module exports |
 | Phase 0 — `@mastra/evals` + org-ready eval CLI | — | — | **missing** | contracts + Nest (optional) | Package not in `package.json`; docs reference only | `npm run evals` + Mastra scorers gate |
 | Phase 0 — Observability (structured logs / OTel) | — | — | **missing** | Nest bootstrap | Spec/Phase 4; org-ready bar wants early foothold | JSON logs; basic spans on tool calls |
-| Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **COMPLETED** @ `36d4bf8` | — | — | `vitest` 50/50; env/assessment/weather/geocoding schemas + specs |
+| Shared contracts (AssessmentResponse, tool I/O, env schema) | WP-0 | `orch/wp-shared-contracts` | **COMPLETED** @ `36d4bf8` (+ docs `95fb42b`) | — | — | `vitest` 50/50; env/assessment/weather/geocoding schemas + specs |
 | WP Nest foundation close-out | — | `orch/wp-p0-nest-foundation` | **planned (wave 1)** | shared contracts (env schema) | Must not invent product APIs beyond health | Boot + health e2e; config tests; declare-deps clean |
 | WP SMHI weather history tool | — | `orch/wp-p1-weather-history` | **planned (wave 1)** | shared contracts (tool I/O) | SMHI metobs station selection TBD | TDD mocks + fixture eval cases |
 | Phase 1 — Weather forecast (SNOW1gv1) | — | — | **blocked** | contracts; history preferred first | No Phase 1 plan doc yet (preview only) | Tool tests + mocked fixtures |
