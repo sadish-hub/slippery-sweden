@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/wp-observability` @ `872794f` (feat `25b000a` COMPLETED atop `orch/integration` @ `4de9df8` + WP-7); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/wp-observability` @ `bc0b693` (feat `25b000a` COMPLETED atop `orch/integration` @ `4de9df8` + WP-7); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
