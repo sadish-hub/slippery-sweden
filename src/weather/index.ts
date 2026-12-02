@@ -1,12 +1,10 @@
 /**
- * Weather tools. Nest DI: `WeatherModule` exports Injectable `WeatherHistoryTool`.
+ * Weather tools. Nest DI: `WeatherModule` exports Injectable
+ * `WeatherHistoryTool` + `WeatherForecastTool`.
  *
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
- * - TODO(WP-forecast): when `WeatherForecastTool` exists on integration,
- *   register `fetchWeatherForecast` beside history (same pattern as geocodeLocation).
- *   Hook: import from `./weather-forecast.tool`; add to WeatherModule providers/exports;
- *   inject into AgentService and add tools.fetchWeatherForecast.
+ * - `fetchWeatherForecast` — wired
  */
 export {
   SMHI_ATTRIBUTION,
@@ -18,4 +16,16 @@ export {
   type WeatherHistoryOutput,
   type WeatherObservation,
 } from './weather-history.tool';
+
+export {
+  SMHI_FORECAST_ATTRIBUTION,
+  SMHI_WSYMB2_CONDITIONS,
+  WeatherForecastTool,
+  weatherForecastInputSchema,
+  weatherForecastOutputSchema,
+  type WeatherForecastHour,
+  type WeatherForecastInput,
+  type WeatherForecastOutput,
+} from './weather-forecast.tool';
+
 export { WeatherModule } from './weather.module';

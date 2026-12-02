@@ -3,7 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { Agent } from '@mastra/core/agent';
 import { GeocodingTool, geocodingInputSchema } from '../geocoding/geocoding.tool';
 import {
+  WeatherForecastTool,
   WeatherHistoryTool,
+  weatherForecastInputSchema,
   weatherHistoryInputSchema,
 } from '../weather';
 
@@ -12,11 +14,13 @@ export class AgentService {
   private agent: Agent;
   private geocodingTool: GeocodingTool;
   private weatherHistoryTool: WeatherHistoryTool;
+  private weatherForecastTool: WeatherForecastTool;
 
   constructor(
     @Optional() private readonly configService?: ConfigService,
     @Optional() geocodingTool?: GeocodingTool,
     @Optional() weatherHistoryTool?: WeatherHistoryTool,
+    @Optional() weatherForecastTool?: WeatherForecastTool,
   ) {
     const modelName =
       this.configService?.get<string>('GEMINI_MODEL') ||
@@ -25,6 +29,8 @@ export class AgentService {
     this.geocodingTool = geocodingTool ?? new GeocodingTool();
     this.weatherHistoryTool =
       weatherHistoryTool ?? new WeatherHistoryTool();
+    this.weatherForecastTool =
+      weatherForecastTool ?? new WeatherForecastTool();
 
     this.agent = new Agent({
       id: 'slipperinessAgent',
@@ -48,10 +54,11 @@ Key reasoning patterns:
 
 Always:
 1. Use the geocodeLocation tool first to get coordinates
-2. Call fetchWeatherHistory with those coordinates (typically hoursBack 24–48) before assessing slipperiness
-3. Cite specific data points in your reasoning
-4. Provide clear risk level (LOW/MODERATE/HIGH)
-5. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
+2. Call fetchWeatherHistory with those coordinates (typically hoursBack 24–48)
+3. Call fetchWeatherForecast with those coordinates for the next ~24h outlook
+4. Assess slipperiness using history + forecast together; cite specific data points
+5. Provide clear risk level (LOW/MODERATE/HIGH)
+6. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
 
 Remember: Safety first, but keep it friendly. A little humor helps people remember the advice!`,
       model: `google/${modelName}`,
@@ -70,7 +77,13 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
           execute: async (input: unknown) =>
             this.weatherHistoryTool.execute(input as never),
         },
-        // TODO(WP-forecast): register fetchWeatherForecast once WeatherForecastTool lands on integration
+        fetchWeatherForecast: {
+          description:
+            'Fetch SMHI SNOW1gv1 point forecast (next ~24h air temp, precip, wind, condition) for coordinates. Call after geocodeLocation / fetchWeatherHistory and before assessing slipperiness.',
+          parameters: weatherForecastInputSchema,
+          execute: async (input: unknown) =>
+            this.weatherForecastTool.execute(input as never),
+        },
       },
     });
   }

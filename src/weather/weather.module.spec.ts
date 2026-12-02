@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { Test } from '@nestjs/testing';
+import { WeatherForecastTool } from './weather-forecast.tool';
 import { WeatherHistoryTool } from './weather-history.tool';
 import { WeatherModule } from './weather.module';
 
 describe('WeatherModule', () => {
-  it('provides and exports WeatherHistoryTool', async () => {
+  it('provides and exports WeatherHistoryTool and WeatherForecastTool', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [WeatherModule],
     }).compile();
 
-    const tool = moduleRef.get(WeatherHistoryTool);
-    expect(tool).toBeInstanceOf(WeatherHistoryTool);
-    expect(typeof tool.execute).toBe('function');
+    const history = moduleRef.get(WeatherHistoryTool);
+    const forecast = moduleRef.get(WeatherForecastTool);
+    expect(history).toBeInstanceOf(WeatherHistoryTool);
+    expect(forecast).toBeInstanceOf(WeatherForecastTool);
+    expect(typeof history.execute).toBe('function');
+    expect(typeof forecast.execute).toBe('function');
   });
 });

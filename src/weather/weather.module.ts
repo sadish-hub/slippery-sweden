@@ -1,12 +1,9 @@
 import { Module } from '@nestjs/common';
+import { WeatherForecastTool } from './weather-forecast.tool';
 import { WeatherHistoryTool } from './weather-history.tool';
 
-/**
- * Nest weather tool providers.
- * TODO(WP-forecast): after forecast merges, also provide/export WeatherForecastTool.
- */
 @Module({
-  providers: [WeatherHistoryTool],
-  exports: [WeatherHistoryTool],
+  providers: [WeatherHistoryTool, WeatherForecastTool],
+  exports: [WeatherHistoryTool, WeatherForecastTool],
 })
 export class WeatherModule {}

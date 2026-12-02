@@ -45,8 +45,19 @@ vi.mock('@mastra/core/agent', () => ({
               });
             }
 
+            if (this.tools?.fetchWeatherForecast) {
+              const forecast = await this.tools.fetchWeatherForecast.execute({
+                lat: geo.lat,
+                lon: geo.lon,
+              });
+              toolResults.push({
+                toolName: 'fetchWeatherForecast',
+                result: forecast,
+              });
+            }
+
             return {
-              text: `Assessed ${locationName} using geocode + weather history`,
+              text: `Assessed ${locationName} using geocode + weather history + forecast`,
               toolResults,
             };
           } catch (error) {
@@ -117,11 +128,40 @@ describe('AgentService E2E', () => {
     }),
   };
 
+  const smhiForecastPoint = {
+    ok: true,
+    json: async () => ({
+      timeSeries: [
+        {
+          time: new Date(now + 1 * 60 * 60 * 1000).toISOString(),
+          data: {
+            air_temperature: -1.2,
+            wind_speed: 2.4,
+            precipitation_amount_mean: 0,
+            symbol_code: 1,
+          },
+        },
+        {
+          time: new Date(now + 2 * 60 * 60 * 1000).toISOString(),
+          data: {
+            air_temperature: -0.8,
+            wind_speed: 3.1,
+            precipitation_amount_mean: 0.2,
+            symbol_code: 2,
+          },
+        },
+      ],
+    }),
+  };
+
   function mockGeocodeThenSmhi() {
     (global.fetch as any).mockImplementation(async (url: string) => {
       const href = String(url);
       if (href.includes('nominatim.openstreetmap.org')) {
         return nominatimStockholm;
+      }
+      if (href.includes('opendata-download-metfcst.smhi.se')) {
+        return smhiForecastPoint;
       }
       if (href.includes('/parameter/1.json')) {
         return smhiStationCatalogue;
@@ -152,6 +192,7 @@ describe('AgentService E2E', () => {
     expect(result.toolResults?.map((t: { toolName: string }) => t.toolName)).toEqual([
       'geocodeLocation',
       'fetchWeatherHistory',
+      'fetchWeatherForecast',
     ]);
     const history = result.toolResults?.[1]?.result as {
       observations: unknown[];
@@ -159,6 +200,12 @@ describe('AgentService E2E', () => {
     };
     expect(history.observations.length).toBeGreaterThan(0);
     expect(history.attribution).toMatch(/SMHI/i);
+    const forecast = result.toolResults?.[2]?.result as {
+      hours: unknown[];
+      attribution: string;
+    };
+    expect(forecast.hours.length).toBeGreaterThan(0);
+    expect(forecast.attribution).toMatch(/SMHI/i);
   });
 
   it('should handle multiple locations in sequence', async () => {
@@ -189,6 +236,9 @@ describe('AgentService E2E', () => {
             },
           ],
         };
+      }
+      if (href.includes('opendata-download-metfcst.smhi.se')) {
+        return smhiForecastPoint;
       }
       if (href.includes('/parameter/1.json')) {
         return smhiStationCatalogue;
