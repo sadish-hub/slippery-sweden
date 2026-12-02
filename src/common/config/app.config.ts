@@ -8,6 +8,28 @@ const baseEnvSchema = z.object({
   TRAFIKVERKET_API_KEY: z.string().min(1).optional(),
   DATABASE_URL: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  OTEL_ENABLED: z
+    .union([z.boolean(), z.string()])
+    .optional()
+    .transform((value) => {
+      if (value === undefined) return false;
+      if (typeof value === 'boolean') return value;
+      const normalized = value.trim().toLowerCase();
+      if (normalized === 'true' || normalized === '1' || normalized === 'yes') {
+        return true;
+      }
+      if (
+        normalized === 'false' ||
+        normalized === '0' ||
+        normalized === 'no' ||
+        normalized === ''
+      ) {
+        return false;
+      }
+      return false;
+    }),
+  OTEL_SERVICE_NAME: z.string().min(1).default('slippery-sweden'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().optional(),
 });
 
 export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
