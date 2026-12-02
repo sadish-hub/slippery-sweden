@@ -4,6 +4,7 @@
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
  * - `fetchWeatherForecast` — wired
+ * - TODO(WP-forecast): tighten forecast→assessment prompt/eval coverage
  */
 export {
   SMHI_ATTRIBUTION,
