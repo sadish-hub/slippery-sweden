@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { TRACER, tracedFetch } from '../common/observability';
+import type { Tracer } from '../common/observability/tracing.stub';
 import {
   weatherForecastInputSchema,
   weatherForecastOutputSchema,
@@ -81,6 +83,8 @@ type SmhiForecastResponse = {
  */
 @Injectable()
 export class WeatherForecastTool {
+  constructor(@Optional() @Inject(TRACER) private readonly tracer?: Tracer) {}
+
   async execute(input: WeatherForecastInput): Promise<WeatherForecastOutput> {
     const validated = weatherForecastInputSchema.parse(input);
     const url = `${METFCST_BASE}/geotype/point/lon/${validated.lon}/lat/${validated.lat}/data.json`;
@@ -156,7 +160,11 @@ export class WeatherForecastTool {
   private async fetchJson<T>(url: string, label: string): Promise<T> {
     let response: Response;
     try {
-      response = await fetch(url);
+      response = await tracedFetch(url, undefined, {
+        tracer: this.tracer,
+        tool: 'fetchWeatherForecast',
+        label,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(

@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { TRACER, tracedFetch } from '../common/observability';
+import type { Tracer } from '../common/observability/tracing.stub';
 import {
   weatherHistoryInputSchema,
   weatherHistoryOutputSchema,
@@ -69,6 +71,8 @@ type SmhiDataResponse = {
  */
 @Injectable()
 export class WeatherHistoryTool {
+  constructor(@Optional() @Inject(TRACER) private readonly tracer?: Tracer) {}
+
   async execute(input: WeatherHistoryInput): Promise<WeatherHistoryOutput> {
     const validated = weatherHistoryInputSchema.parse(input);
     const period = validated.hoursBack <= 24 ? 'latest-day' : 'latest-months';
@@ -224,7 +228,11 @@ export class WeatherHistoryTool {
   private async fetchJson<T>(url: string, label: string): Promise<T> {
     let response: Response;
     try {
-      response = await fetch(url);
+      response = await tracedFetch(url, undefined, {
+        tracer: this.tracer,
+        tool: 'fetchWeatherHistory',
+        label,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(`SMHI metobs network error while fetching ${label}: ${message}`);

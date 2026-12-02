@@ -10,6 +10,7 @@ export {
 export { RunContextInterceptor } from './run-context.interceptor';
 export { maybeInitOpenTelemetry, shutdownOpenTelemetry } from './otel.bootstrap';
 export { createTracer, type TracerResolveOptions } from './tracing.factory';
+export { tracedFetch, type TracedFetchOptions } from './traced-fetch';
 export {
   NoopTracer,
   defaultTracer,
