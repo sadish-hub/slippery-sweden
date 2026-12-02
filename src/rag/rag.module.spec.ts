@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { loadConfig } from '../common/config/app.config';
+import { ObservabilityModule } from '../common/observability';
 import { GeminiEmbeddingService } from './embedding.service';
+import { IngestionService } from './ingestion.service';
 import { KnowledgeBaseRetrievalTool } from './rag-retrieval.tool';
 import { PgVectorStore } from './pg-vector-store';
 import { RagModule, RAG_PG_POOL } from './rag.module';
@@ -28,12 +30,15 @@ describe('RagModule DI', () => {
     };
     delete process.env.DATABASE_URL;
 
+    delete process.env.LIVE_INGEST_HTTP;
+
     moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
           isGlobal: true,
           load: [() => loadConfig()],
         }),
+        ObservabilityModule,
         RagModule,
       ],
     }).compile();
@@ -42,6 +47,15 @@ describe('RagModule DI', () => {
   afterAll(async () => {
     await moduleRef?.close();
     process.env = { ...originalEnv };
+  });
+
+  it('wires IngestionService with offline fixture scraper by default', async () => {
+    const ingest = moduleRef!.get(IngestionService);
+    const chunks = await ingest.ingestSource('1177');
+    expect(chunks.length).toBeGreaterThan(0);
+    expect(
+      chunks.some((c) => c.content.toLowerCase().includes('halkskydd')),
+    ).toBe(true);
   });
 
   it('returns skipped retrieval when DATABASE_URL is unset', async () => {

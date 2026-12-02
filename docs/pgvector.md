@@ -49,8 +49,17 @@ docker compose config
 npm test -- test/pgvector-foothold.spec.ts
 ```
 
-## Out of scope (later Phase 3)
+## Document ingest (RagModule)
 
-- Document scrape / chunk / embed ingest
-- `@mastra/pg` / Nest wiring
-- `retrieveKnowledgeBase` tool and RAG evals
+`IngestionService` and `EmbeddingPipelineService` are wired in `RagModule`. Default CI/dev uses **fixture HTML** (`test/fixtures/rag/`) — no live HTTP.
+
+Opt-in live scrape (falls back to fixtures on network errors when a fixture exists):
+
+```bash
+LIVE_INGEST_HTTP=1 npm run start:dev
+```
+
+## Out of scope
+
+- Full multi-source fixture catalog (only 1177 checked in for offline path)
+- Automated ingest cron / Mastra tool surface

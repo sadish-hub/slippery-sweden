@@ -35,6 +35,12 @@ export {
   type DocumentScraper,
 } from './document-scraper';
 export {
+  createDocumentScraper,
+  DOCUMENT_SCRAPER,
+  isLiveIngestHttpEnabled,
+  loadDefaultIngestFixtures,
+} from './document-scraper.factory';
+export {
   documentChunkSchema,
   knowledgeSourceIdSchema,
   ragSourceCatalog,
