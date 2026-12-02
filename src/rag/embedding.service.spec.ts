@@ -38,6 +38,23 @@ describe('GeminiEmbeddingService', () => {
     await expect(service.embedDocumentChunk('short')).rejects.toThrow(/768/);
   });
 
+  it('calls gemini-embedding-2 with RETRIEVAL_QUERY for queries', async () => {
+    const embedContent = vi.fn().mockResolvedValue({
+      embedding: { values: Array.from({ length: EMBEDDING_DIMENSIONS }, () => 0.3) },
+    });
+    const client = {
+      getGenerativeModel: vi.fn().mockReturnValue({ embedContent }),
+    } as never;
+
+    const service = new GeminiEmbeddingService('test-key', undefined, client);
+    await service.embedQuery('ice cleat selection');
+
+    expect(embedContent).toHaveBeenCalledWith({
+      content: { role: 'user', parts: [{ text: 'ice cleat selection' }] },
+      taskType: TaskType.RETRIEVAL_QUERY,
+    });
+  });
+
   it('exposes ChunkEmbedder interface for pipeline injection', () => {
     const mock: ChunkEmbedder = {
       embedDocumentChunk: vi.fn().mockResolvedValue([]),

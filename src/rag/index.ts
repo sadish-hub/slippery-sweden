@@ -1,5 +1,5 @@
 /**
- * Phase 3 RAG — ingest, Gemini embeddings, pgvector persist (retrieval later).
+ * Phase 3 RAG — ingest, embeddings, pgvector persist, retrieveKnowledgeBase.
  */
 export {
   EMBEDDING_DIMENSIONS,
@@ -12,7 +12,23 @@ export {
 } from './embedding.service';
 export { EmbeddingPipelineService } from './embedding-pipeline.service';
 export { PgVectorStore } from './pg-vector-store';
-export type { EmbeddingRecord, VectorStoreWriter } from './vector-store.port';
+export { InMemoryVectorStore } from './in-memory-vector-store';
+export {
+  KnowledgeBaseRetrievalTool,
+  retrieveKnowledgeBaseInputSchema,
+  retrieveKnowledgeBaseOutputSchema,
+  retrievedKnowledgeChunkSchema,
+  type RetrieveKnowledgeBaseInput,
+  type RetrieveKnowledgeBaseOutput,
+  type RetrievedKnowledgeChunk,
+} from './rag-retrieval.tool';
+export { RagRetrievalService } from './rag-retrieval.service';
+export type {
+  EmbeddingRecord,
+  SimilaritySearchHit,
+  VectorStoreReader,
+  VectorStoreWriter,
+} from './vector-store.port';
 export {
   FixtureDocumentScraper,
   HttpDocumentScraper,

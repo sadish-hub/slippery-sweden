@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "description": "Phase 3 RAG foothold: retrieval recall fixtures (docs/evals.md sketches)",
+  "cases": [
+    {
+      "id": "rag-001-ice-cleat-selection",
+      "source": "hand-labeled",
+      "query": "What should I look for when buying ice cleats?",
+      "relevantChunks": [
+        {
+          "sourceId": "ntf",
+          "url": "https://ntf.se/konsumentupplysning/gaende/halkskydd/",
+          "text": "Leta efter CE-märkta halkskydd"
+        }
+      ],
+      "minRetrievalRecall": 1
+    },
+    {
+      "id": "rag-002-fall-prevention-indoor",
+      "source": "hand-labeled",
+      "query": "How to prevent falls indoors during winter?",
+      "relevantChunks": [
+        {
+          "sourceId": "1177",
+          "url": "https://www.1177.se/olyckor--skador/skador-pa-overkropp-och-hofter/fallskador/",
+          "text": "Ta bort sådant som du lätt kan snubbla på"
+        }
+      ],
+      "minRetrievalRecall": 1
+    },
+    {
+      "id": "rag-003-road-salt-temperature",
+      "source": "hand-labeled",
+      "query": "At what temperature does road salt stop working?",
+      "relevantChunks": [
+        {
+          "sourceId": "trafikverket",
+          "url": "https://www.trafikverket.se/resa-och-trafik/underhall/sa-skotervi-vagar/vintervaghallning/",
+          "text": "6-10 minusgrader"
+        }
+      ],
+      "minRetrievalRecall": 1
+    }
+  ]
+}
