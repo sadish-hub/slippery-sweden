@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/wp-p2-guardrails` @ `58b6d09` (Phase 2 production guardrails **COMPLETED**; feat `f0f3d95` + sync atop `orch/integration` @ `8255725`); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/wp-p2-guardrails` @ `ea2cabd` (Phase 2 production guardrails **COMPLETED**; feat `f0f3d95` + sync atop `orch/integration` @ `8255725`); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,13 +25,13 @@
 | Phase 2 — Structured output (Mastra) | WP-p2-SO | `orch/wp-p2-structured-output` | **INTEGRATED** @ `0efb0ed` (merge `436bd0c`) | WP-8 parse + agent | — | `assess` → Mastra `structuredOutput` + `parseAssessmentResponse`; `assessStructured` aliases `assess`; conflicts **none**; post-merge **122/122** + build + declare-deps |
 | WP-9 Assessment REST API foothold | WP-9 | `orch/wp-assessment-api` | **INTEGRATED** @ `454f82d` | Nest + WP-8 + observability | — | `POST /assess` Zod body; `AssessmentModule`; mocked-AgentService e2e; tip verify **138/138** |
 | WP-11 Phase 3 pgvector foothold | WP-11 | `orch/wp-pgvector-foothold` | **INTEGRATED** @ `a3efc50` (feat `927f81b`; merge `0785002`) | — | Phase 3 ingest not started | `docker-compose.yml` (pg17) + `db/init` embeddings stub + `.env.example` `DATABASE_URL` + docs + foothold spec; tip verify **138/138**; **no ingest yet** |
-| Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **COMPLETED** @ `58b6d09` (feat `f0f3d95`) — **ready for supervisor integrate**; **not merged** | WP-p2-SO / AssessmentResponse | — | tool/assess error envelopes; uncertainty flags; input-limits; refuse-overconfident-ice; tip verify **175/175** (30 files; post road-wx sync); build + declare-deps |
+| Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **COMPLETED** @ `ea2cabd` (feat `f0f3d95`) — **ready for supervisor integrate**; **not merged** | WP-p2-SO / AssessmentResponse | — | tool/assess error envelopes; uncertainty flags; input-limits; refuse-overconfident-ice; tip verify **175/175** (30 files; post road-wx sync); build + declare-deps |
 | Phase 2–4 | — | — | **blocked** / foothold only | prior phases | Phase 3 ingest deferred | per plan (guardrails COMPLETED awaiting integrate) |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (Phase 2 production guardrails COMPLETED)**: `orch/wp-p2-guardrails` ready for supervisor integrate. Feat `f0f3d95` + sync from integration (incl. road-wx `8255725`). Modules: tool/assess error envelopes, uncertainty-from-tools + `flagUncertainty`, `input-limits`, `refuseOverconfidentIceAdvice` on parsed `AssessmentResponse`, layered after Mastra `structuredOutput` + `parseAssessmentResponse`. Premature integrates onto `orch/integration` were reset (guardrails **not** on integration). Tip `58b6d09`. Post road-wx sync tip verify: `npm test` **175/175**, build OK, declare-deps OK. **Do not merge yet** — awaiting supervisor. **Not pushed**; `main` untouched.
+- **2026-12-02 (Phase 2 production guardrails COMPLETED)**: `orch/wp-p2-guardrails` ready for supervisor integrate. Feat `f0f3d95` + sync from integration (incl. road-wx `8255725`). Modules: tool/assess error envelopes, uncertainty-from-tools + `flagUncertainty`, `input-limits`, `refuseOverconfidentIceAdvice` on parsed `AssessmentResponse`, layered after Mastra `structuredOutput` + `parseAssessmentResponse`. Premature integrates onto `orch/integration` were reset (guardrails **not** on integration). Tip `ea2cabd`. Post road-wx sync tip verify: `npm test` **175/175**, build OK, declare-deps OK. **Do not merge yet** — awaiting supervisor. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-agent-road-wx INTEGRATED)**: Merged `orch/wp-agent-road-wx` @ `08d009c` into `orch/integration` via `8255725`. Wired `RoadWeatherTool` → Mastra `fetchRoadWeather`. **Did not merge** `orch/wp-p2-guardrails`. **Not pushed**; `main` untouched.
 - **2026-12-02 (post-WP-11/WP-9 tip verify)**: Independent verify on `orch/integration` @ `1413ca7`: `npm test` **138/138**, evals **11/11**, build OK, declare-deps OK. **Did not merge** `orch/wp-p2-guardrails`. **Not pushed**; `main` untouched.
 - **2026-12-02 (Phase-2 structured output INTEGRATED)**: Merged `orch/wp-p2-structured-output` @ `0efb0ed` via `436bd0c`. **Not pushed**; `main` untouched.
