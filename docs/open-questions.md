@@ -825,6 +825,7 @@ Which additional sources (if any) should be ingested into the knowledge base?
 | 3 | LLM Model (Agent & Judge) | **Gemini 3.8 Flash** (current GA; verify before Phase 0) | P0 | Phase 0 |
 | 4 | Geocoding API | **Nominatim (free, cached)** | P1 | Phase 0 |
 | 5 | SMHI Forecast API | **SNOW1gv1 (current)** | P0 | Phase 1 |
+| 5b | SMHI metobs station selection (history) | **v1: nearest active station by air-temp catalogue (param 1); same station for precip/wind; optional series may be sparse** — see `WeatherHistoryTool` comment; revisit per-parameter nearest if coverage gaps hurt evals | P1 | Phase 1 |
 | 6 | Guardrail Scope | **Minimal (3 rules)** | P0 | Phase 2 |
 | 7 | Structured Output | **Yes (Zod schema)** | P1 | Phase 1 |
 | 8 | Testing Strategy | **Mocks for units, live for integration, mocks for evals** | P1 | Phase 0 |
