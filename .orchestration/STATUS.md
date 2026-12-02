@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `5b2d935` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; forecast tip `d01b3b7`/`b431d54` ancestor; WP-5 tip `8c5ae92` ancestor; verify **84/84** + evals **9/9**); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `51a552a` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals`; forecast tip `d01b3b7`/`b431d54` ancestor; WP-5 tip `8c5ae92` ancestor; verify **84/84** + evals **9/9**); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,7 +25,7 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (WP-5 bookkeeping)**: Confirmed `@mastra/evals` in package.json+lock committed; WP-5 **INTEGRATED** @ `8c5ae92` (ancestor); `npm run evals` exists (`vitest run src/evals/`). Tip pin `5b2d935`. **Not pushed**; `main` untouched.
+- **2026-12-02 (WP-5 bookkeeping)**: Confirmed `@mastra/evals` in package.json+lock committed; WP-5 **INTEGRATED** @ `8c5ae92` (ancestor); `npm run evals` exists (`vitest run src/evals/`). Tip pin `51a552a`. **Not pushed**; `main` untouched.
 - **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent weather tools. Isolated verify **84/84**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (DECISIONS)**: **D-002** SNOW1gv1; **D-003** `@mastra/evals` scaffold. WP-5 tip `8c5ae92` ancestor.
 - **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `8c5ae92` are ancestors of `orch/integration`.
