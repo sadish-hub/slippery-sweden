@@ -19,3 +19,10 @@ export {
 } from './flag-uncertainty';
 
 export { uncertaintyFlagsFromToolResults } from './uncertainty-from-tools';
+
+export {
+  MAX_LOCATION_NAME_LENGTH,
+  normalizeAssessLocationInput,
+} from './input-limits';
+
+export { refuseOverconfidentIceAdvice } from './refuse-overconfident-ice';

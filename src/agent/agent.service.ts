@@ -14,10 +14,15 @@ import {
   weatherForecastInputSchema,
   weatherHistoryInputSchema,
 } from '../weather';
-import type { AssessmentResponse } from '../common/schemas';
+import {
+  assessmentResponseSchema,
+  type AssessmentResponse,
+} from '../common/schemas';
 import {
   flagUncertainty,
   isAssessErrorEnvelope,
+  normalizeAssessLocationInput,
+  refuseOverconfidentIceAdvice,
   toAssessErrorEnvelope,
   toToolErrorEnvelope,
   uncertaintyFlagsFromToolResults,
@@ -27,7 +32,7 @@ import {
 import { parseAssessmentResponse } from './parse-assessment-response';
 
 export type AssessGuardedResult =
-  | { ok: true; result: Awaited<ReturnType<Agent['generate']>> }
+  | { ok: true; result: AssessmentResponse }
   | AssessErrorEnvelope;
 
 @Injectable()
@@ -85,6 +90,7 @@ Always:
 Production guardrails (mandatory):
 - Never invent weather data. If a tool returns an error / unavailable envelope, say so clearly, set confidence to low, and do not fabricate temperatures, precipitation, observations, or forecasts.
 - Flag low confidence whenever geocoding or weather data is missing or incomplete.
+- Refuse overconfident ice advice when weather/geocode data is missing — do not claim high confidence about ice without observations.
 - Do not weaken safety messaging under uncertainty — prefer more cautious footwear advice, never soften a high-risk verdict because data is incomplete.
 - Humour must never obscure, soften, or contradict the risk verdict and footwear advice.
 
@@ -126,13 +132,19 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     return this.agent;
   }
 
-  async assess(locationName: string) {
+  /**
+   * Generate with Mastra structuredOutput (AssessmentResponse Zod schema),
+   * then post-parse/validate + production guardrails.
+   * Preserves ALS runId correlation when present.
+   */
+  async assess(locationName: string): Promise<AssessmentResponse> {
+    const normalized = normalizeAssessLocationInput(locationName);
     const existingRunId = getRunId();
     if (existingRunId) {
-      return this.runAssess(locationName);
+      return this.runAssess(normalized);
     }
     return runWithContext({ runId: createRunId() }, () =>
-      this.runAssess(locationName),
+      this.runAssess(normalized),
     );
   }
 
@@ -148,14 +160,15 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
       const detail =
         error instanceof Error ? error.message : 'unknown assess failure';
       return toAssessErrorEnvelope({
-        locationName,
+        locationName:
+          typeof locationName === 'string' ? locationName.trim() : '',
         cause: classifyAssessFailure(detail),
         detail,
       });
     }
   }
 
-  private async runAssess(locationName: string) {
+  private async runAssess(locationName: string): Promise<AssessmentResponse> {
     const started = Date.now();
     this.logger?.info('assess.start', {
       event: 'start',
@@ -163,13 +176,24 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     });
     try {
       const result = await this.agent.generate(
-        `Assess slipperiness for: ${locationName}`,
+        `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
+        {
+          structuredOutput: {
+            schema: assessmentResponseSchema,
+          },
+        },
       );
+      const flags = uncertaintyFlagsFromToolResults(result);
+      let assessment = parseAssessmentResponse(result);
+      assessment = flagUncertainty(assessment, flags);
+      assessment = refuseOverconfidentIceAdvice(assessment, flags);
       this.logger?.info('assess.end', {
         event: 'end',
         durationMs: Date.now() - started,
+        riskLevel: assessment.assessment.riskLevel,
+        confidence: assessment.assessment.confidence,
       });
-      return result;
+      return assessment;
     } catch (error) {
       this.logger?.error('assess.end', {
         event: 'end',
@@ -207,21 +231,22 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     }
   }
 
-  /**
-   * Generate then Zod-validate into AssessmentResponse (riskLevel + confidence required).
-   * Prefers structured `object` from the model; falls back to JSON in `text`.
-   */
+  /** Alias for assess — structured AssessmentResponse with runId correlation. */
   async assessStructured(locationName: string): Promise<AssessmentResponse> {
-    const result = await this.agent.generate(
-      `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
-    );
-    const parsed = parseAssessmentResponse(result);
-    return flagUncertainty(parsed, uncertaintyFlagsFromToolResults(result));
+    return this.assess(locationName);
   }
 }
 
 function classifyAssessFailure(detail: string): AssessErrorCause {
   const lower = detail.toLowerCase();
+  if (
+    lower.includes('location name') ||
+    lower.includes('location input') ||
+    lower.includes('too long') ||
+    lower.includes('empty')
+  ) {
+    return 'unknown';
+  }
   if (
     lower.includes('location not found') ||
     lower.includes('nominatim') ||
@@ -243,4 +268,3 @@ function classifyAssessFailure(detail: string): AssessErrorCause {
 
 // Re-export type guard for callers that only import AgentService.
 export { isAssessErrorEnvelope };
-

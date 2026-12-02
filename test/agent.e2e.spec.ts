@@ -21,13 +21,17 @@ vi.mock('@mastra/core/agent', () => ({
       this.tools = config.tools;
     }
 
+    lastToolResults: Array<{ toolName: string; result: unknown }> = [];
+    lastError: string | undefined;
+
     async generate(prompt: string) {
-      // Simulate tool calling: geocode then weather history
+      // Simulate tool calling: geocode then weather history + structured object
       if (this.tools?.geocodeLocation) {
-        const locationMatch = prompt.match(/(?:for|coordinates for):\s*(.+)/i);
+        const locationMatch = prompt.match(/(?:for|coordinates for):\s*(.+?)(?:\.|$)/i);
         if (locationMatch) {
           const locationName = locationMatch[1].trim();
           const toolResults: Array<{ toolName: string; result: unknown }> = [];
+          this.lastError = undefined;
 
           try {
             const geo = await this.tools.geocodeLocation.execute({ locationName });
@@ -56,20 +60,45 @@ vi.mock('@mastra/core/agent', () => ({
               });
             }
 
+            const object = {
+              location: {
+                name: geo.canonicalName ?? locationName,
+                lat: geo.lat,
+                lon: geo.lon,
+              },
+              assessment: {
+                riskLevel: 'moderate',
+                primaryCondition: 'slushy',
+                reasoning: `Assessed ${locationName} using geocode + weather history + forecast`,
+                confidence: 'medium',
+              },
+              advice: {
+                footwear: 'Waterproof boots with good tread',
+              },
+              dataContext: {
+                currentTemp: 0,
+                tempRange24h: { min: -1, max: 1 },
+                precipitation24h: 1,
+                observationTime: new Date().toISOString(),
+              },
+            };
+
+            this.lastToolResults = toolResults;
             return {
-              text: `Assessed ${locationName} using geocode + weather history + forecast`,
+              text: JSON.stringify(object),
+              object,
               toolResults,
             };
           } catch (error) {
-            return {
-              text: `Could not assess ${locationName}`,
-              error: error instanceof Error ? error.message : String(error),
-              toolResults,
-            };
+            this.lastToolResults = toolResults;
+            this.lastError =
+              error instanceof Error ? error.message : String(error);
+            throw error;
           }
         }
       }
 
+      this.lastToolResults = [];
       return {
         text: 'Mocked response',
         toolResults: [],
@@ -177,35 +206,41 @@ describe('AgentService E2E', () => {
     mockGeocodeThenSmhi();
 
     const result = await agentService.assess('Stockholm');
+    const agent = agentService.getAgent() as {
+      lastToolResults: Array<{ toolName: string }>;
+    };
 
-    expect(result).toBeDefined();
-    expect(result.toolResults).toBeDefined();
-    expect(result.toolResults?.length).toBeGreaterThan(0);
-    expect(result.toolResults?.[0].toolName).toBe('geocodeLocation');
+    expect(result.assessment.riskLevel).toBeDefined();
+    expect(agent.lastToolResults.length).toBeGreaterThan(0);
+    expect(agent.lastToolResults[0].toolName).toBe('geocodeLocation');
   });
 
   it('should call fetchWeatherHistory after geocoding', async () => {
     mockGeocodeThenSmhi();
 
     const result = await agentService.assess('Stockholm');
+    const agent = agentService.getAgent() as {
+      lastToolResults: Array<{ toolName: string; result: unknown }>;
+    };
 
-    expect(result.toolResults?.map((t: { toolName: string }) => t.toolName)).toEqual([
+    expect(agent.lastToolResults.map((t) => t.toolName)).toEqual([
       'geocodeLocation',
       'fetchWeatherHistory',
       'fetchWeatherForecast',
     ]);
-    const history = result.toolResults?.[1]?.result as {
+    const history = agent.lastToolResults[1]?.result as {
       observations: unknown[];
       attribution: string;
     };
     expect(history.observations.length).toBeGreaterThan(0);
     expect(history.attribution).toMatch(/SMHI/i);
-    const forecast = result.toolResults?.[2]?.result as {
+    const forecast = agent.lastToolResults[2]?.result as {
       hours: unknown[];
       attribution: string;
     };
     expect(forecast.hours.length).toBeGreaterThan(0);
     expect(forecast.attribution).toMatch(/SMHI/i);
+    expect(result.location.lat).toBeCloseTo(59.3293, 1);
   });
 
   it('should handle multiple locations in sequence', async () => {
@@ -252,21 +287,18 @@ describe('AgentService E2E', () => {
     const result1 = await agentService.assess('Stockholm');
     const result2 = await agentService.assess('Göteborg');
 
-    expect(result1.toolResults?.[0].result.lat).toBeCloseTo(59.3293, 1);
-    expect(result2.toolResults?.[0].result.lat).toBeCloseTo(57.7089, 1);
+    expect(result1.location.lat).toBeCloseTo(59.3293, 1);
+    expect(result2.location.lat).toBeCloseTo(57.7089, 1);
   });
 
-  it('should handle geocoding errors gracefully', async () => {
+  it('should surface geocoding errors from assess', async () => {
     (global.fetch as any).mockResolvedValue({
       ok: false,
       status: 500,
       statusText: 'Internal Server Error',
     });
 
-    const result = await agentService.assess('InvalidLocation');
-
-    expect(result).toBeDefined();
-    expect(result.error || result.text).toBeDefined();
+    await expect(agentService.assess('InvalidLocation')).rejects.toThrow();
   });
 
   it('should respect rate limiting in geocoding tool', async () => {
@@ -282,15 +314,13 @@ describe('AgentService E2E', () => {
     expect(elapsed).toBeGreaterThanOrEqual(1000);
   });
 
-  it('should extract coordinates from tool results', async () => {
+  it('should put geocoded coordinates on AssessmentResponse.location', async () => {
     mockGeocodeThenSmhi();
 
     const result = await agentService.assess('Stockholm');
 
-    const coords = result.toolResults?.[0]?.result;
-    expect(coords).toBeDefined();
-    expect(coords.lat).toBeCloseTo(59.3293, 1);
-    expect(coords.lon).toBeCloseTo(18.0686, 1);
-    expect(coords.canonicalName).toContain('Stockholm');
+    expect(result.location.lat).toBeCloseTo(59.3293, 1);
+    expect(result.location.lon).toBeCloseTo(18.0686, 1);
+    expect(result.location.name).toContain('Stockholm');
   });
 });
