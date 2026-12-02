@@ -45,24 +45,29 @@ describe('AgentModule DI', () => {
     process.env = { ...originalEnv };
   });
 
-  it('resolves AgentService with ConfigService GEMINI_MODEL and GOOGLE_API_KEY', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        ConfigModule.forRoot({
-          isGlobal: true,
-          load: [() => loadConfig()],
-        }),
-        AgentModule,
-      ],
-    }).compile();
+  // Nest compile + ConfigModule can exceed Vitest's 5s default once @mastra/evals is installed.
+  it(
+    'resolves AgentService with ConfigService GEMINI_MODEL and GOOGLE_API_KEY',
+    async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          ConfigModule.forRoot({
+            isGlobal: true,
+            load: [() => loadConfig()],
+          }),
+          AgentModule,
+        ],
+      }).compile();
 
-    const config = moduleRef.get(ConfigService);
-    const agentService = moduleRef.get(AgentService);
+      const config = moduleRef.get(ConfigService);
+      const agentService = moduleRef.get(AgentService);
 
-    expect(config.get<string>('GOOGLE_API_KEY')).toBe('test-key');
-    expect(config.get<string>('GEMINI_MODEL')).toBe('gemini-from-env');
-    expect(agentService.getAgent().model).toContain('gemini-from-env');
-  });
+      expect(config.get<string>('GOOGLE_API_KEY')).toBe('test-key');
+      expect(config.get<string>('GEMINI_MODEL')).toBe('gemini-from-env');
+      expect(agentService.getAgent().model).toContain('gemini-from-env');
+    },
+    15_000,
+  );
 
   it('AgentService prefers ConfigService over process.env for GEMINI_MODEL', () => {
     const configService = {
