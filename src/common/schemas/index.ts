@@ -69,6 +69,15 @@ export {
 } from './rag-eval-case.schemas';
 
 export {
+  ragExpectedAdviceSchema,
+  ragGroundednessEvalCaseSchema,
+  ragGroundednessEvalDatasetSchema,
+  type RagExpectedAdvice,
+  type RagGroundednessEvalCase,
+  type RagGroundednessEvalDataset,
+} from './rag-groundedness-case.schemas';
+
+export {
   retrieveKnowledgeBaseInputSchema,
   retrieveKnowledgeBaseOutputSchema,
   retrievedKnowledgeChunkSchema,

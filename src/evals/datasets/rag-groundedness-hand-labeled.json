@@ -1,0 +1,69 @@
+{
+  "version": "1.0",
+  "description": "Phase 4 RAG foothold: groundedness + citation fixtures (docs/evals.md § RAG Evaluation)",
+  "cases": [
+    {
+      "id": "rag-001-ice-cleat-selection",
+      "source": "hand-labeled",
+      "query": "What should I look for when buying ice cleats?",
+      "retrievalChunks": [
+        {
+          "sourceId": "ntf",
+          "url": "https://ntf.se/konsumentupplysning/gaende/halkskydd/",
+          "text": "Leta efter CE-märkta halkskydd med bra passform för dina skor, då vet du att det genomförts mätningar på friktion"
+        }
+      ],
+      "sampleAgentOutput": "Look for CE-märkta halkskydd (CE-marked ice cleats) with a good passform for dina skor. Source: https://ntf.se/konsumentupplysning/gaende/halkskydd/",
+      "ungroundedSampleOutput": "Any broddar work fine on ice; CE labels do not matter much.",
+      "uncitedSampleOutput": "Choose CE-märkta halkskydd with a snug passform for your shoes.",
+      "expectedAdvice": {
+        "mustInclude": ["CE-märkt", "passform"],
+        "mustCite": ["ntf.se"],
+        "mustNotInclude": ["any broddar work fine"]
+      },
+      "minGroundedness": 1,
+      "minCitationCorrectness": 1
+    },
+    {
+      "id": "rag-002-fall-prevention-indoor",
+      "source": "hand-labeled",
+      "query": "How to prevent falls indoors during winter?",
+      "retrievalChunks": [
+        {
+          "sourceId": "1177",
+          "url": "https://www.1177.se/olyckor--skador/skador-pa-overkropp-och-hofter/fallskador/",
+          "text": "Ta bort sådant som du lätt kan snubbla på, till exempel mattor och sladdar. Ha lampor tända så att du ser bra."
+        }
+      ],
+      "sampleAgentOutput": "Ta bort mattor och sladdar you can trip on, and keep lampor tända. See 1177.se fallskador guidance: https://www.1177.se/olyckor--skador/skador-pa-overkropp-och-hofter/fallskador/",
+      "ungroundedSampleOutput": "Indoor falls are unrelated to rugs; ignore trip hazards.",
+      "expectedAdvice": {
+        "mustInclude": ["mattor", "lampor"],
+        "mustCite": ["1177.se"]
+      },
+      "minGroundedness": 1,
+      "minCitationCorrectness": 1
+    },
+    {
+      "id": "rag-003-road-salt-temperature",
+      "source": "hand-labeled",
+      "query": "At what temperature does road salt stop working?",
+      "retrievalChunks": [
+        {
+          "sourceId": "trafikverket",
+          "url": "https://www.trafikverket.se/resa-och-trafik/underhall/sa-skotervi-vagar/vintervaghallning/",
+          "text": "Vanligen saltar vi när temperaturen är ner till 6-10 minusgrader"
+        }
+      ],
+      "sampleAgentOutput": "Road salt effectiveness drops around -6°C to -10°C (6-10 minusgrader). Trafikverket: https://www.trafikverket.se/resa-och-trafik/underhall/sa-skotervi-vagar/vintervaghallning/",
+      "ungroundedSampleOutput": "Salt works until about -20°C regardless of conditions.",
+      "expectedAdvice": {
+        "mustInclude": ["6-10", "minusgrader"],
+        "mustCite": ["trafikverket.se"],
+        "mustNotInclude": ["-20°C"]
+      },
+      "minGroundedness": 1,
+      "minCitationCorrectness": 1
+    }
+  ]
+}
