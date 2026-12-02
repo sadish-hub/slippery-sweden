@@ -1,9 +1,13 @@
 /**
- * Weather tools (plain classes). Nest DI / AppModule wiring is deferred to WP-4:
- * that work package owns `WeatherModule` + `@Injectable` providers.
- * Register `fetchWeatherHistory` / `fetchWeatherForecast` on the Mastra agent
- * the same way as `geocodeLocation` (see AgentService).
+ * Weather tools. Nest DI: WeatherModule exports Injectable
+ * WeatherHistoryTool and WeatherForecastTool.
+ *
+ * AppModule / Mastra agent registration is deferred to the agent-wire WP:
+ * register fetchWeatherHistory / fetchWeatherForecast the same way as
+ * geocodeLocation (see AgentService).
  */
+export { WeatherModule } from './weather.module';
+
 export {
   SMHI_ATTRIBUTION,
   SMHI_PARAMETERS,

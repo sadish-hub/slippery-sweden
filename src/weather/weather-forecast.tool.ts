@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import {
   weatherForecastInputSchema,
   weatherForecastOutputSchema,
@@ -78,6 +79,7 @@ type SmhiForecastResponse = {
  * SMHI meteorological forecast (SNOW1gv1) for a lon/lat point.
  * Returns the next 24 hours of hourly points (inclusive of "now").
  */
+@Injectable()
 export class WeatherForecastTool {
   async execute(input: WeatherForecastInput): Promise<WeatherForecastOutput> {
     const validated = weatherForecastInputSchema.parse(input);
