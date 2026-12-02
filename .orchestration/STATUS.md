@@ -18,12 +18,14 @@
 | WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` | WP-0 | — | On `orch/integration` |
 | WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` | WP-0 | — | Tool + fixtures + Nest |
 | WP-3/WP-4 SMHI forecast + WeatherModule | WP-3/WP-4 | `orch/wp-p1-weather-forecast` | **INTEGRATED** @ `d01b3b7` (code `b431d54`) | WP-0+WP-1+WP-2 | — | WeatherModule exports history+forecast; agent tools wired |
-| WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | — | fetchWeatherHistory (+ forecast) |
+| WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** — do not re-merge | fetchWeatherHistory (+ forecast) |
 | Phase 1 — Trafikverket road weather | — | — | **blocked** | API key | Open Q #2 | Graceful skip if no key |
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
-## Integration notes (supervisor)
+## Integration notes
+
+- **2026-12-02 (Wave 3 stabilize)**: Preferred `orch/wp-agent-weather-wire` merge `c490f45` (feat `b9992ed`). Discarded `.npm-exclusive-lock` / `node_modules.old.*`. Duplicate `orch/wp-agent-wire-weather` **PARKED**. Verify **79/79** (later tips may add WP-5 tests). **Not pushed**; `main` untouched. (supervisor)
 
 - **2026-12-02 (forecast wire verify)**: Confirmed WeatherModule provides/exports WeatherForecastTool; AgentService registers fetchWeatherForecast (geocode→history→forecast). `vitest --maxWorkers=1` **82/82**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (stash/conflict cleanup)**: Cleared bad stash / conflict-marker races. `agent.service.ts` keeps geocodeLocation + fetchWeatherHistory + fetchWeatherForecast. vitest --maxWorkers=1 **82/82**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
