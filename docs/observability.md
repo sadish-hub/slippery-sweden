@@ -20,7 +20,7 @@ Lightweight structured logging until full OpenTelemetry lands in Phase 4.
 
 1. **HTTP** — `RunContextInterceptor` (global) binds AsyncLocalStorage for each request, sets response header `x-run-id`, and reuses an incoming `x-run-id` when present.
 2. **`AgentService.assess`** — reuses the request `runId` if already set; otherwise mints one so CLI / direct calls still correlate.
-3. **Tools** — `geocodeLocation`, `fetchWeatherHistory`, and `fetchWeatherForecast` log `tool.start` / `tool.end` (with `durationMs` / error message) inside the same context. Payloads are not dumped; secrets never appear in fields.
+3. **Tools** — `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, and `fetchRoadWeather` log `tool.start` / `tool.end` (with `durationMs` / error message) inside the same context. Payloads are not dumped; secrets never appear in fields.
 
 ## Redaction
 

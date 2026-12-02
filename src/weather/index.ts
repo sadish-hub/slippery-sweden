@@ -4,7 +4,7 @@
  * Mastra agent registration (AgentService):
  * - `fetchWeatherHistory` — wired
  * - `fetchWeatherForecast` — wired
- * - `fetchRoadWeather` — NOT wired yet (export RoadWeatherTool; wire later)
+ * - `fetchRoadWeather` — wired
  * - TODO(WP-forecast): tighten forecast→assessment prompt/eval coverage
  */
 export {

@@ -57,9 +57,6 @@ type TrafikverketJsonResponse = {
  *
  * When `TRAFIKVERKET_API_KEY` is unset, returns `{ status: 'skipped' }` so the
  * agent can continue with SMHI meteorological data only.
- *
- * TODO(later): register `fetchRoadWeather` on the Mastra agent once key + prompt
- * guidance are ready (do not wire in this WP).
  */
 @Injectable()
 export class RoadWeatherTool {
