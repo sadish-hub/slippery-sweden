@@ -39,6 +39,15 @@ describe('assessmentResponseSchema', () => {
     expect(parsed.dataContext.tempRange24h).toEqual({ min: -3.5, max: 2.1 });
   });
 
+  it('round-trips AssessmentResponse through JSON serialize/parse', () => {
+    const wire = JSON.parse(JSON.stringify(validResponse));
+    const parsed = assessmentResponseSchema.parse(wire);
+
+    expect(parsed).toEqual(validResponse);
+    expect(parsed.assessment.riskLevel).toBeDefined();
+    expect(parsed.assessment.confidence).toBeDefined();
+  });
+
   it('accepts optional advice fields omitted', () => {
     const { additional: _a, alternatives: _b, ...advice } = validResponse.advice;
     const parsed = assessmentResponseSchema.parse({

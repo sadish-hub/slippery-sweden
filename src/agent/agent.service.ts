@@ -14,6 +14,8 @@ import {
   weatherForecastInputSchema,
   weatherHistoryInputSchema,
 } from '../weather';
+import type { AssessmentResponse } from '../common/schemas';
+import { parseAssessmentResponse } from './parse-assessment-response';
 
 @Injectable()
 export class AgentService {
@@ -163,5 +165,16 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
       });
       throw error;
     }
+  }
+
+  /**
+   * Generate then Zod-validate into AssessmentResponse (riskLevel + confidence required).
+   * Prefers structured `object` from the model; falls back to JSON in `text`.
+   */
+  async assessStructured(locationName: string): Promise<AssessmentResponse> {
+    const result = await this.agent.generate(
+      `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
+    );
+    return parseAssessmentResponse(result);
   }
 }
