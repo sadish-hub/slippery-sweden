@@ -44,8 +44,7 @@ describe('WeatherHistoryTool', () => {
   function mockHappyPathFetch() {
     global.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      // Station catalogues (per parameter — tool picks nearest per series).
-      if (/\/parameter\/[147]\.json$/.test(url)) {
+      if (url.endsWith('/parameter/1.json')) {
         return jsonResponse(stations);
       }
       if (url.includes('/parameter/1/station/') && url.includes('/data.json')) {
@@ -137,7 +136,7 @@ describe('WeatherHistoryTool', () => {
         hoursBack: 2,
       });
 
-      // Fixture ends at FIXTURE_LAST_OBS_MS; 2h window keeps samples at T-2h, T-1h, T.
+      // Inclusive Date.now()-relative window: samples at T-2h, T-1h, and T.
       expect(result.observations).toHaveLength(3);
       expect(result.observations.map((o) => o.airTemp)).toEqual([-0.4, -1.1, -1.5]);
     });
@@ -157,7 +156,7 @@ describe('WeatherHistoryTool', () => {
     it('throws when observation series is empty after filtering', async () => {
       global.fetch = vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
-        if (/\/parameter\/[147]\.json$/.test(url)) {
+        if (url.endsWith('/parameter/1.json')) {
           return jsonResponse(stations);
         }
         if (url.includes('/data.json')) {
@@ -174,11 +173,8 @@ describe('WeatherHistoryTool', () => {
     it('tolerates missing optional parameter series (e.g. wind 404)', async () => {
       global.fetch = vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
-        if (url.endsWith('/parameter/1.json') || url.endsWith('/parameter/7.json')) {
+        if (url.endsWith('/parameter/1.json')) {
           return jsonResponse(stations);
-        }
-        if (url.endsWith('/parameter/4.json')) {
-          return jsonResponse({}, false, 404);
         }
         if (url.includes('/parameter/1/station/')) {
           return jsonResponse(airTemp);
@@ -186,6 +182,7 @@ describe('WeatherHistoryTool', () => {
         if (url.includes('/parameter/7/station/')) {
           return jsonResponse(precip);
         }
+        // Wind (parameter 4) unavailable at this station.
         return jsonResponse({}, false, 404);
       }) as unknown as typeof fetch;
 
