@@ -120,6 +120,20 @@
 | WP-7 | RAG/pgvector | Phase 3 |
 | WP-8 | Assessment REST + CI + OTel | Phase 4 |
 
+### Phase 2 sequence (Full Agent Reasoning & Persona)
+
+WP-8 structured `AssessmentResponse` already **INTEGRATED**. Remaining Phase 2 order:
+
+1. **`fetchRoadWeather` agent wire** — in progress elsewhere; do not implement here  
+2. **Phase 2 contracts WP** (`orch/wp-p2-contracts`) — freeze `GuardrailResult` + Phase-2 eval fixture schemas/fixtures (**this package**; no detectors)  
+3. **Safety guardrails** — implement the three deterministic detectors against the frozen contracts  
+4. **Persona / humour prompt** — agent tone wiring (no schema invent)  
+5. **LLM-as-judge + 30+ cases** — expand fixtures + Mastra judge scorers  
+
+Shared contract freeze: D-005 (`src/common/schemas/guardrail.schemas.ts`, `phase2-eval-case.schemas.ts`, `src/evals/datasets/phase2-hand-labeled.json`).
+
+**Do not reuse** dirty `.orchestration/worktrees/wp-p2-guardrails` (conflicted / mixed files).
+
 ---
 
 ## 5. First wave (≤3) — ready to dispatch after approval
