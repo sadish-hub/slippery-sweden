@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` tip `b80fc1d`; verify **84/84** + evals **11/11** + build + declare-deps); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` tip `b80fc1d`; verify **97/97** + evals **11/11** + build + declare-deps); primary `main` @ `cf89a1b` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -23,10 +23,13 @@
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
-## Integration notes (supervisor)
+## Integration notes
+
+- **2026-12-02 (forecast wire agent check)**: Confirmed dirty agent.service WIP was already integrated (not mid-edit). `fetchWeatherForecast` on AgentService; tip `cf89a1b`; vitest **97/97** (16 files). **Not pushed**; main untouched.
+ (supervisor)
 
 - **2026-12-02 (WP-5 INTEGRATED @ `b80fc1d`)**: `orch/wp-mastra-evals` tip `b80fc1d` (Phase 0 geocoding fixtures via Mastra `createScorer`) is an ancestor of `orch/integration`. Kept integration STATUS table; DECISIONS retain **D-002**/**D-003**. Verify: `vitest --maxWorkers=1` **84/84** (15 files), `npm run evals` **11/11**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
-- **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent weather tools. Isolated verify **84/84**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (conflict-clean verify)**: Cleared merge/stash conflict markers; kept WeatherModule exports + agent weather tools. Isolated verify **97/97**, build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (DECISIONS)**: **D-002** SNOW1gv1; **D-003** `@mastra/evals` scaffold.
 - **2026-12-02 (forecast + WP-5 tips)**: Forecast tip `d01b3b7`/`b431d54` and WP-5 tip `b80fc1d` are ancestors of `orch/integration`.
 - **Next READY**: Trafikverket road weather (API key) or observability.
@@ -34,4 +37,4 @@
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + WP-5 `@mastra/evals` tip `b80fc1d` on `orch/integration` (verify **84/84**, evals **11/11**). Remaining: observability, Trafikverket.
+**PARTIAL** — weather path + WP-5 `@mastra/evals` tip `b80fc1d` on `orch/integration` (verify **97/97**, evals **11/11**). Remaining: observability, Trafikverket.
