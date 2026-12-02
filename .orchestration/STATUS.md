@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `2ada001` (… + Phase 2 humour evals + **WP-p3-ingest INTEGRATED** @ `88929a4` via merge `2ada001`); tip verify **212/212** + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `a6dbe86` (… + **WP-p3-embeddings INTEGRATED** @ `d572fe7` via merge `a6dbe86`); tip verify **217/217** (39 files) + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -29,8 +29,9 @@
 | Phase 2 — Production guardrails | WP-p2-GR | `orch/wp-p2-guardrails` | **INTEGRATED** @ feat `f0f3d95` / tip `b449d28` (merge `4cb8f0e`) | WP-p2-SO + contracts | — | tool/assess envelopes; uncertainty; input-limits; refuse-overconfident-ice; tip verify **194/194** + build + declare-deps |
 | Phase 2 — Humour / persona evals | WP-p2-HE | `orch/wp-p2-humour-evals` | **INTEGRATED** @ `093c9af` (merge `bed0441`) | WP-5 `@mastra/evals` + Phase-2 contracts | — | `humour-judge.scorers` + `humour-swedish-saying.json`; mocked judge; verify **200/200** + build + declare-deps |
 | Phase 3 — Document ingest foothold | WP-p3-ingest | `orch/wp-p3-ingest` | **INTEGRATED** @ `88929a4` (merge `2ada001`) | WP-11 pgvector | — | scraper iface + HTML clean/chunk + 1177 fixture + Zod catalog; verify **212/212** + build + declare-deps; **not** embeddings/retrieval |
-| Phase 3 — Embeddings + pgvector persist | WP-p3-embeddings | `orch/wp-p3-embeddings` | **COMPLETED** (merge pending) | WP-p3-ingest + WP-11 | — | `GeminiEmbeddingService` + `PgVectorStore` + pipeline; `pg` declared; verify **217/217** + build + declare-deps; **no** retrieval |
-| Phase 2–4 | — | — | **partial** | prior phases | retrieval / OTel later | embeddings WP in flight; Phase 4 later |
+| Phase 3 — Embeddings + pgvector persist | WP-p3-embeddings | `orch/wp-p3-embeddings` | **INTEGRATED** @ `d572fe7` (merge `a6dbe86`) | WP-p3-ingest + WP-11 | — | `GeminiEmbeddingService` + `PgVectorStore` + pipeline; `pg` declared; verify **217/217** + build + declare-deps |
+| Phase 3 — RAG retrieval + evals | WP-p3-retrieval | `orch/wp-p3-retrieval` | **IN PROGRESS** | WP-p3-embeddings | — | `retrieveKnowledgeBase` + RAG eval foothold; merge pending |
+| Phase 2–4 | — | — | **partial** | prior phases | agent wire RAG / OTel later | retrieval WP in flight; Phase 4 later |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
@@ -42,9 +43,10 @@
 - **2026-12-02 (post-WP-11/WP-9 tip verify)**: Prior green tip `1413ca7`: **138/138**, evals **11/11**, build OK, declare-deps OK.
 - **2026-12-02 (supervisor pause — weekly usage limit)**: Async implementation/recovery agents hit Cursor weekly usage limit (resets in ~6 days). Supervisor stopped dispatching new agents. Independent archive verify of contracts tip `7033fb8`: **161/161** + evals **11/11** + build/deps OK (while mid-merge markers elsewhere). Live tip later moved through STATUS pins to ~`c5901be` (road-wx + contracts + guardrails ancestors). Subsequent isolated tip re-verifies under load exited **137** (SIGKILL) — inconclusive, not treated as assertion failure. Worktree `node_modules` races observed (ENOENT / missing vitest preload). **Orchestration paused** pending credits/plan reset or Sadish direction; do not start Phase 3 ingest / humour-eval agents until tip re-verify is green under lighter load.
 - **2026-12-02 (WP-p2-HE INTEGRATED)**: Merged humour evals @ `093c9af` via `bed0441` on `orch/integration` (**200/200**). **Not pushed**; `main` untouched.
-- **2026-12-02 (WP-p3-ingest INTEGRATED)**: Merged `orch/wp-p3-ingest` @ `88929a4` via `2ada001` onto `orch/integration`. Tip verify **212/212** (36 files), build OK, declare-deps OK. Next: **WP-p3-embeddings**; then retrieval. **Not pushed**; `main` untouched.
+- **2026-12-02 (WP-p3-ingest INTEGRATED)**: Merged `orch/wp-p3-ingest` @ `88929a4` via `2ada001` onto `orch/integration`. Tip verify **212/212** (36 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (WP-p3-embeddings INTEGRATED)**: Merged `orch/wp-p3-embeddings` @ `d572fe7` via `a6dbe86` onto `orch/integration`. Tip verify **217/217** (39 files), build OK, declare-deps OK. Next: **WP-p3-retrieval**. **Not pushed**; `main` untouched.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — … + humour evals + Phase 3 **ingest INTEGRATED** on `orch/integration` (tip verify **212/212**, build OK, declare-deps OK). Next: embeddings persist → retrieval; ask Sadish before main merge.
+**PARTIAL** — … + Phase 3 **ingest + embeddings INTEGRATED** on `orch/integration` (tip verify **217/217**, build OK, declare-deps OK). Next: retrieval + RAG evals; ask Sadish before main merge.
