@@ -11,6 +11,7 @@
     "start": "node dist/main.js",
     "start:dev": "ts-node src/main.ts",
     "test": "vitest run",
+    "test:docker-rag-e2e": "DOCKER_RAG_E2E=1 vitest run test/docker-rag-e2e.spec.ts",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "evals": "vitest run src/evals/",
