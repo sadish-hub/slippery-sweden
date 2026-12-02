@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/wp-p2-guardrails` @ `e61ec1c` (Phase 2 production guardrails **COMPLETED**; feat `f0f3d95` + merge sync `b449d28`/`e61ec1c` atop `orch/integration`); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/wp-p2-guardrails` @ `dac93c3` (Phase 2 production guardrails **COMPLETED**; feat `f0f3d95` + merge sync `b449d28`/`e61ec1c` atop `orch/integration`); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -24,7 +24,7 @@
 | Phase 2 — Structured output (Mastra) | WP-p2-SO | `orch/wp-p2-structured-output` | **INTEGRATED** @ `0efb0ed` (merge `436bd0c`) | WP-8 parse + agent | — | `assess` → Mastra `structuredOutput` + `parseAssessmentResponse`; `assessStructured` aliases `assess`; conflicts **none**; post-merge **122/122** + build + declare-deps |
 | WP-9 Assessment REST API foothold | WP-9 | `orch/wp-assessment-api` | **INTEGRATED** @ `454f82d` (verify pending) | Nest + WP-8 + observability | — | `POST /assess` Zod body; `AssessmentModule`; mocked-AgentService e2e |
 | WP-11 Phase 3 pgvector foothold | WP-11 | `orch/wp-pgvector-foothold` | **INTEGRATED** @ `a3efc50` (feat `927f81b`) | — | — | `docker-compose.yml` (pg17) + `db/init` embeddings stub + `.env.example` `DATABASE_URL` + docs; smoke `docker compose config` + foothold spec; **no ingest** |
-| Phase 2 — Production guardrails | WP-p2-guardrails | `orch/wp-p2-guardrails` | **COMPLETED** @ `e61ec1c` (feat `f0f3d95`) | WP-8 schema + structured assess | — | `src/agent/guardrails/` (uncertainty, refuse overconfident ice without data, input limits, tool/assess error envelopes); vitest **169/169**; build OK; declare-deps OK; **not merged / not pushed** |
+| Phase 2 — Production guardrails | WP-p2-guardrails | `orch/wp-p2-guardrails` | **COMPLETED** @ `dac93c3` (feat `f0f3d95`) | WP-8 schema + structured assess | — | `src/agent/guardrails/` (uncertainty, refuse overconfident ice without data, input limits, tool/assess error envelopes); vitest **169/169**; build OK; declare-deps OK; **not merged / not pushed** |
 | Phase 2–4 | — | — | **blocked** | prior phases | — | per plan (WP-11 unblocks local vector DB foothold only; guardrails COMPLETED awaiting integrate) |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
