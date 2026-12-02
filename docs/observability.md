@@ -38,6 +38,16 @@ Structured JSON logging (Phase 0) plus optional OpenTelemetry trace export (Phas
 
 `TRACER` still exposes the same span API (`startSpan`, `setAttributes`, `end`). Span-like fields (`tool`, `durationMs`, `event`) also ride on JSON logs.
 
+### Tool outbound HTTP (`tool.http`)
+
+Agent tools that call external HTTP APIs use `tracedFetch` (`src/common/observability/traced-fetch.ts`) with the module-provided `TRACER`:
+
+| Span name | Attributes |
+|-----------|------------|
+| `tool.http` | `tool`, optional `label`, `http.method`, `http.url.host`, `http.status_code`, `durationMs`, `error` on failure |
+
+Covered tools: `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, `fetchRoadWeather`. In `NODE_ENV=test` spans are noop (same as other tracing).
+
 Optional env (see `.env.example`): `OTEL_SERVICE_NAME` (default `slippery-sweden`).
 
 ## Module wiring
