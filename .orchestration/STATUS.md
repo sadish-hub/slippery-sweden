@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ merge tip (… + **WP-p3-rag-wire INTEGRATED** @ `58b8e5e`); tip verify **238/238** (44 files) + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `1575236` (Phase 3 RAG **INTEGRATED** @ `58b8e5e` + Phase 4 CI + OTel foothold); tip verify **248/248** (47 files) + evals **21/21** + `verify:ci` + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -13,7 +13,9 @@
 | Phase 0 — Custom geocoding eval harness | (prior)+WP-1 | `orch/integration` | **partial** | agent + dataset | Not org-ready CLI alone | Nest EvalsModule |
 | Phase 0 — `@mastra/evals` + org-ready eval CLI | WP-5 | `orch/wp-mastra-evals` | **INTEGRATED** @ `8c5ae92` / `b80fc1d` | contracts | — | harness under `src/evals/`; `@mastra/evals` in package.json; `npm run evals` |
 | Phase 0 — Nest bootstrap / Config / modules | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | Boot + `GET /health` + ConfigModule + modules |
-| Phase 0 — Observability (WP-6) | WP-obs | `orch/wp-observability` | **INTEGRATED** @ feat `25b000a` / `a8b3a8c` (merge `ed1456f`; tip fold `e8b79ce`←`1efd66d`) | Nest | Full OTel → Phase 4 | JSON logger + ALS `runId`; HTTP/assess/tool logs; redaction; OTel stub; docs |
+| Phase 0 — Observability (WP-6) | WP-obs | `orch/wp-observability` | **INTEGRATED** @ feat `25b000a` / `a8b3a8c` (merge `ed1456f`; tip fold `e8b79ce`←`1efd66d`) | Nest | span instrumentation on tools | JSON logger + ALS `runId`; HTTP/assess/tool logs; redaction; docs |
+| Phase 4 — CI eval gate | WP-p4-ci | `orch/wp-p4-ci-evals-gate` | **INTEGRATED** @ `3a07bd5` | WP-5 evals | GitHub secrets for live judges | `.github/workflows/ci.yml` + `npm run verify:ci`; `test/ci-gate.spec.ts` |
+| Phase 4 — OpenTelemetry foothold | WP-p4-otel | `orch/wp-p4-otel-foothold` | **INTEGRATED** @ `bcc831f` (merge `1575236`) | WP-obs | Prod collector URL | `OTEL_*` env; `NodeTracerProvider` OTLP/console; `createTracer` + bootstrap in `main.ts` |
 | Shared contracts (WP-0) | WP-0 | `orch/wp-shared-contracts` | **INTEGRATED** @ `3a269a2` | — | — | schemas OK |
 | WP-1 Nest foundation | WP-1 | `orch/wp-p0-nest-foundation` | **INTEGRATED** @ `dbf5cd3` (feat `b35d878`; merge `86d27ba`) | WP-0 | — | `src/main.ts` + health |
 | WP-2 SMHI weather history | WP-2 | `orch/wp-p1-weather-history` | **INTEGRATED** @ `cf472e9` (feat `149d347`) | WP-0 | — | `src/weather/` history tool + fixtures + Nest |
@@ -32,7 +34,7 @@
 | Phase 3 — Embeddings + pgvector persist | WP-p3-embeddings | `orch/wp-p3-embeddings` | **INTEGRATED** @ `d572fe7` (merge `a6dbe86`) | WP-p3-ingest + WP-11 | — | `GeminiEmbeddingService` + `PgVectorStore` + pipeline; `pg` declared; verify **217/217** + build + declare-deps |
 | Phase 3 — RAG retrieval + evals | WP-p3-retrieval | `orch/wp-p3-retrieval` | **INTEGRATED** @ `7b3bfbd` (merge `793b68a`) | WP-p3-embeddings | — | `retrieveKnowledgeBase` + RAG eval scorers; verify **229/229** + build + declare-deps |
 | Phase 3 — Wire `retrieveKnowledgeBase` on agent | WP-p3-rag-wire | `orch/wp-p3-rag-wire` | **INTEGRATED** @ `58b8e5e` | WP-p3-retrieval | Live DB/key optional (skipped path) | RagModule + AgentService tool; verify **238/238** + build + declare-deps |
-| Phase 2–4 | — | — | **partial** | prior phases | full OTel later | live RAG ingest/e2e optional; Phase 4 later |
+| Phase 2–4 | — | — | **partial** | prior phases | deploy / RAG eval depth | CI + OTel foothold landed; deploy + span wiring next |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
@@ -48,8 +50,11 @@
 - **2026-12-02 (WP-p3-embeddings INTEGRATED)**: Merged `orch/wp-p3-embeddings` @ `d572fe7` via `a6dbe86` onto `orch/integration`. Tip verify **217/217** (39 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-p3-retrieval INTEGRATED)**: Merged `orch/wp-p3-retrieval` @ `7b3bfbd` via `793b68a` onto `orch/integration`. Tip verify **229/229** (43 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-p3-rag-wire INTEGRATED)**: Merged `orch/wp-p3-rag-wire` @ `58b8e5e` onto `orch/integration`. Tip verify **238/238** (44 files), build OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **2026-12-02 (Phase 4 CI INTEGRATED)**: Merged `orch/wp-p4-ci-evals-gate` @ `3a07bd5` (fast-forward). `verify:ci` = test + evals + declare-deps + build. **Not pushed**; `main` untouched.
+- **2026-12-02 (Phase 4 OTel INTEGRATED)**: Merged `orch/wp-p4-otel-foothold` @ `bcc831f` via `1575236`. Tip verify **248/248** (47 files), evals **21/21**, `verify:ci` OK, build OK, declare-deps OK. **Not pushed**; `main` untouched.
+- **Next READY (ranked)**: (1) deploy readiness slice (Dockerfile / compose prod smoke); (2) instrument tool HTTP with `TRACER` spans; (3) RAG groundedness + citation eval scorers; (4) live Docker e2e (pgvector) if cheap; (5) eval score thresholds / `expectEvals` CI gate. **Not started** this dispatch.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — … + Phase 3 **ingest + embeddings + retrieval + agent RAG wire INTEGRATED** on `orch/integration` (tip verify **238/238**, build OK, declare-deps OK). Optional: live pg ingest + agent e2e RAG path; ask Sadish before main merge.
+**PARTIAL** — … + Phase 3 RAG wire + Phase 4 **CI eval gate + OTel foothold INTEGRATED** on `orch/integration` (tip verify **248/248**, evals **21/21**, `verify:ci`, build OK, declare-deps OK). Next: deploy readiness + deeper RAG evals; ask Sadish before main merge/push.
