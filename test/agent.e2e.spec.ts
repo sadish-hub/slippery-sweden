@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AgentService } from '../src/agent/agent.service';
 
-// Mock the fetch for geocoding tool
+// Mock the fetch for geocoding / SMHI tools
 global.fetch = vi.fn();
 
 // Mock the Mastra Agent with proper constructor and tool calling
@@ -22,38 +22,49 @@ vi.mock('@mastra/core/agent', () => ({
     }
 
     async generate(prompt: string) {
-      // Simulate tool calling for geocoding
+      // Simulate tool calling: geocode then weather history
       if (this.tools?.geocodeLocation) {
-        // Extract location from prompt
         const locationMatch = prompt.match(/(?:for|coordinates for):\s*(.+)/i);
         if (locationMatch) {
           const locationName = locationMatch[1].trim();
-          
-          // Call the actual geocodeLocation tool
+          const toolResults: Array<{ toolName: string; result: unknown }> = [];
+
           try {
-            const result = await this.tools.geocodeLocation.execute({ locationName });
+            const geo = await this.tools.geocodeLocation.execute({ locationName });
+            toolResults.push({ toolName: 'geocodeLocation', result: geo });
+
+            if (this.tools?.fetchWeatherHistory) {
+              const history = await this.tools.fetchWeatherHistory.execute({
+                lat: geo.lat,
+                lon: geo.lon,
+                hoursBack: 24,
+              });
+              toolResults.push({
+                toolName: 'fetchWeatherHistory',
+                result: history,
+              });
+            }
+
             return {
-              text: `Found coordinates for ${locationName}: ${result.lat}, ${result.lon}`,
-              toolResults: [{
-                toolName: 'geocodeLocation',
-                result
-              }]
+              text: `Assessed ${locationName} using geocode + weather history`,
+              toolResults,
             };
           } catch (error) {
             return {
-              text: `Could not find coordinates for ${locationName}`,
-              error: error instanceof Error ? error.message : String(error)
+              text: `Could not assess ${locationName}`,
+              error: error instanceof Error ? error.message : String(error),
+              toolResults,
             };
           }
         }
       }
-      
+
       return {
         text: 'Mocked response',
-        toolResults: []
+        toolResults: [],
       };
     }
-  }
+  },
 }));
 
 describe('AgentService E2E', () => {
@@ -62,22 +73,68 @@ describe('AgentService E2E', () => {
   beforeEach(() => {
     process.env.GEMINI_MODEL = 'gemini-3.8-flash';
     agentService = new AgentService();
-    
-    // Reset fetch mock
+
     (global.fetch as any).mockReset();
   });
 
-  it('should use geocoding tool when assessing location', async () => {
-    // Mock Nominatim response
-    (global.fetch as any).mockResolvedValue({
-      ok: true,
-      json: async () => [{
+  const nominatimStockholm = {
+    ok: true,
+    json: async () => [
+      {
         lat: '59.3293',
         lon: '18.0686',
         display_name: 'Stockholm, Stockholms län, Sweden',
-        address: { country: 'Sweden' }
-      }]
+        address: { country: 'Sweden' },
+      },
+    ],
+  };
+
+  const smhiStationCatalogue = {
+    ok: true,
+    json: async () => ({
+      station: [
+        {
+          id: 98210,
+          key: '98210',
+          name: 'Stockholm',
+          latitude: 59.34,
+          longitude: 18.06,
+          active: true,
+        },
+      ],
+    }),
+  };
+
+  const now = Date.now();
+  const smhiObsSeries = {
+    ok: true,
+    json: async () => ({
+      station: { key: '98210', name: 'Stockholm' },
+      value: [
+        { date: now - 2 * 60 * 60 * 1000, value: '1.2', quality: 'G' },
+        { date: now - 1 * 60 * 60 * 1000, value: '-0.5', quality: 'G' },
+      ],
+    }),
+  };
+
+  function mockGeocodeThenSmhi() {
+    (global.fetch as any).mockImplementation(async (url: string) => {
+      const href = String(url);
+      if (href.includes('nominatim.openstreetmap.org')) {
+        return nominatimStockholm;
+      }
+      if (href.includes('/parameter/1.json')) {
+        return smhiStationCatalogue;
+      }
+      if (href.includes('/data.json')) {
+        return smhiObsSeries;
+      }
+      return { ok: false, status: 404, statusText: 'Not Found' };
     });
+  }
+
+  it('should use geocoding tool when assessing location', async () => {
+    mockGeocodeThenSmhi();
 
     const result = await agentService.assess('Stockholm');
 
@@ -87,25 +144,60 @@ describe('AgentService E2E', () => {
     expect(result.toolResults?.[0].toolName).toBe('geocodeLocation');
   });
 
+  it('should call fetchWeatherHistory after geocoding', async () => {
+    mockGeocodeThenSmhi();
+
+    const result = await agentService.assess('Stockholm');
+
+    expect(result.toolResults?.map((t: { toolName: string }) => t.toolName)).toEqual([
+      'geocodeLocation',
+      'fetchWeatherHistory',
+    ]);
+    const history = result.toolResults?.[1]?.result as {
+      observations: unknown[];
+      attribution: string;
+    };
+    expect(history.observations.length).toBeGreaterThan(0);
+    expect(history.attribution).toMatch(/SMHI/i);
+  });
+
   it('should handle multiple locations in sequence', async () => {
-    // Mock responses for different cities
-    (global.fetch as any)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => [{
-          lat: '59.3293',
-          lon: '18.0686',
-          display_name: 'Stockholm, Sweden'
-        }]
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => [{
-          lat: '57.7089',
-          lon: '11.9746',
-          display_name: 'Göteborg, Sweden'
-        }]
-      });
+    let nominatimCalls = 0;
+    (global.fetch as any).mockImplementation(async (url: string) => {
+      const href = String(url);
+      if (href.includes('nominatim.openstreetmap.org')) {
+        nominatimCalls += 1;
+        if (nominatimCalls === 1) {
+          return {
+            ok: true,
+            json: async () => [
+              {
+                lat: '59.3293',
+                lon: '18.0686',
+                display_name: 'Stockholm, Sweden',
+              },
+            ],
+          };
+        }
+        return {
+          ok: true,
+          json: async () => [
+            {
+              lat: '57.7089',
+              lon: '11.9746',
+              display_name: 'Göteborg, Sweden',
+            },
+          ],
+        };
+      }
+      if (href.includes('/parameter/1.json')) {
+        return smhiStationCatalogue;
+      }
+      if (href.includes('/data.json')) {
+        return smhiObsSeries;
+      }
+      return { ok: false, status: 404, statusText: 'Not Found' };
+    });
 
     const result1 = await agentService.assess('Stockholm');
     const result2 = await agentService.assess('Göteborg');
@@ -115,53 +207,33 @@ describe('AgentService E2E', () => {
   });
 
   it('should handle geocoding errors gracefully', async () => {
-    // Mock API error
     (global.fetch as any).mockResolvedValue({
       ok: false,
       status: 500,
-      statusText: 'Internal Server Error'
+      statusText: 'Internal Server Error',
     });
 
     const result = await agentService.assess('InvalidLocation');
 
     expect(result).toBeDefined();
-    // Should have error information
     expect(result.error || result.text).toBeDefined();
   });
 
   it('should respect rate limiting in geocoding tool', async () => {
-    // Mock successful responses
-    (global.fetch as any).mockResolvedValue({
-      ok: true,
-      json: async () => [{
-        lat: '59.3293',
-        lon: '18.0686',
-        display_name: 'Stockholm, Sweden'
-      }]
-    });
+    mockGeocodeThenSmhi();
 
     const start = Date.now();
-    
-    // Make two sequential calls
+
     await agentService.assess('Stockholm');
     await agentService.assess('Göteborg');
-    
+
     const elapsed = Date.now() - start;
 
-    // Should take at least 1 second due to rate limiting
     expect(elapsed).toBeGreaterThanOrEqual(1000);
   });
 
   it('should extract coordinates from tool results', async () => {
-    (global.fetch as any).mockResolvedValue({
-      ok: true,
-      json: async () => [{
-        lat: '59.3293',
-        lon: '18.0686',
-        display_name: 'Stockholm, Stockholms län, Sweden',
-        address: { country: 'Sweden' }
-      }]
-    });
+    mockGeocodeThenSmhi();
 
     const result = await agentService.assess('Stockholm');
 

@@ -62,6 +62,55 @@ describe('AgentService', () => {
       expect(agent.tools.geocodeLocation).toHaveProperty('execute');
     });
 
+    it('should include fetchWeatherHistory tool', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('fetchWeatherHistory');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('description');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('parameters');
+      expect(agent.tools.fetchWeatherHistory).toHaveProperty('execute');
+    });
+
+    it('should instruct geocode then weather history before assessing', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.instructions).toMatch(/geocodeLocation/i);
+      expect(agent.instructions).toMatch(/fetchWeatherHistory/i);
+      const geocodeIdx = agent.instructions.toLowerCase().indexOf('geocode');
+      const historyIdx = agent.instructions
+        .toLowerCase()
+        .indexOf('fetchweatherhistory');
+      expect(geocodeIdx).toBeGreaterThanOrEqual(0);
+      expect(historyIdx).toBeGreaterThan(geocodeIdx);
+    });
+
+    it('routes fetchWeatherHistory execute through injected WeatherHistoryTool', async () => {
+      const execute = vi.fn().mockResolvedValue({
+        observations: [{ time: '2026-01-01T00:00:00.000Z', airTemp: -1 }],
+        stationId: '98210',
+        attribution: 'SMHI',
+      });
+      const weatherHistoryTool = { execute } as never;
+      const service = new AgentService(undefined, undefined, weatherHistoryTool);
+      const agent = service.getAgent();
+
+      await (
+        agent.tools as {
+          fetchWeatherHistory: { execute: (input: unknown) => Promise<unknown> };
+        }
+      ).fetchWeatherHistory.execute({
+        lat: 59.33,
+        lon: 18.07,
+        hoursBack: 24,
+      });
+
+      expect(execute).toHaveBeenCalledWith({
+        lat: 59.33,
+        lon: 18.07,
+        hoursBack: 24,
+      });
+    });
+
     it('should have Swedish persona in instructions', () => {
       const agent = agentService.getAgent();
       
