@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/wp-observability` @ `bc0b693` (feat `25b000a` COMPLETED atop `orch/integration` @ `4de9df8` + WP-7); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/wp-observability` @ `69f9f7a` (feat `25b000a` COMPLETED atop `orch/integration` @ `4de9df8` + WP-7); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,7 +25,7 @@
 
 ## Integration notes (supervisor)
 
-- **2026-12-02 (WP-obs COMPLETED)**: `orch/wp-observability` @ `25b000a` — structured JSON `AppLoggerService`, ALS `runId` (`RunContextInterceptor` + assess reuse), tool start/end/error logs (geocode + weather history/forecast), secret redaction, OTel `NoopTracer` stub, `docs/observability.md`. Verify: vitest **113/113** (19 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched; not merged to `orch/integration` by this WP.
+- **2026-12-02 (WP-obs COMPLETED)**: `orch/wp-observability` @ `69f9f7a` — structured JSON `AppLoggerService`, ALS `runId` (`RunContextInterceptor` + assess reuse), tool start/end/error logs (geocode + weather history/forecast), secret redaction, OTel `NoopTracer` stub, `docs/observability.md`. Verify: vitest **113/113** (19 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched; not merged to `orch/integration` by this WP.
 - **2026-12-02 (WP-7 INTEGRATED)**: Merged `orch/wp-trafikverket` @ `d88af9b` via `db4f926`. WeatherModule exports history + forecast + road weather; agent wire deferred. Verify on integration: **96/96**. **Not pushed**; `main` untouched.
 - **2026-12-02 (forecast / WP-5)**: Forecast tip `11b82c9` + `@mastra/evals` ancestors of `orch/integration`. Duplicate `orch/wp-agent-wire-weather` **PARKED**. **Not pushed**; `main` untouched.
 - **Next READY**: integrate observability onto `orch/integration` (if not already by supervisor); optional agent wire for `fetchRoadWeather`.
@@ -33,4 +33,4 @@
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + `@mastra/evals` + WP-7 Trafikverket `RoadWeatherTool` (module only) on `orch/integration`. Observability **COMPLETED** on `orch/wp-observability` @ `25b000a` (verify **113/113**). Remaining: integrate observability (supervisor); optional agent road-weather wire.
+**PARTIAL** — weather path + `@mastra/evals` + WP-7 Trafikverket `RoadWeatherTool` (module only) on `orch/integration`. Observability **COMPLETED** on `orch/wp-observability` @ `69f9f7a` (verify **113/113**). Remaining: integrate observability (supervisor); optional agent road-weather wire.
