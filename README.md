@@ -15,10 +15,8 @@ This is Phase 0 implementation - establishing the foundation with one working ge
   - Restricted to Swedish locations
   - Proper User-Agent header
 - **Evaluation Harness** with 5 hand-labeled test cases
-- **Test-Driven Development** with 30 passing tests
-  - 91.66% statement coverage
-  - 70.27% branch coverage
-  - 100% function coverage
+- **Observability** — structured JSON logs with shared `runId` (HTTP → assess → tools); secret redaction; OTel stub deferred to Phase 4 (see [docs/observability.md](docs/observability.md))
+- **Test-Driven Development** with Vitest unit/e2e coverage
 
 ### Tech Stack
 
@@ -86,6 +84,8 @@ swedish-slipperiness-predictor/
 │   ├── agent/
 │   │   ├── agent.service.ts       # Mastra agent with Gemini
 │   │   └── agent.service.spec.ts
+│   ├── common/
+│   │   └── observability/         # JSON logger, runId context, redaction
 │   ├── geocoding/
 │   │   ├── geocoding.tool.ts      # Nominatim geocoding tool
 │   │   └── geocoding.tool.spec.ts
@@ -98,7 +98,7 @@ swedish-slipperiness-predictor/
 │   └── phase0-geocoding.json      # Hand-labeled test cases
 ├── docs/
 │   ├── spec.md                    # Project specification
-│   ├── evaluation-strategy.md     # Eval approach
+│   ├── observability.md           # Structured logs / runId troubleshooting
 │   ├── open-questions.md          # Decisions & rationale
 │   └── plans/
 │       └── phase-0-plan.md        # This phase's implementation plan

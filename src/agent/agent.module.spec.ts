@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { loadConfig } from '../common/config/app.config';
+import { ObservabilityModule } from '../common/observability';
 import { AgentModule } from './agent.module';
 import { AgentService } from './agent.service';
 
@@ -55,6 +56,7 @@ describe('AgentModule DI', () => {
           isGlobal: true,
           load: [() => loadConfig()],
         }),
+        ObservabilityModule,
         AgentModule,
       ],
     }).compile();

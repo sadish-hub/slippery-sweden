@@ -1,6 +1,12 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Agent } from '@mastra/core/agent';
+import { AppLoggerService } from '../common/observability/app-logger.service';
+import {
+  createRunId,
+  getRunId,
+  runWithContext,
+} from '../common/observability/run-context';
 import { GeocodingTool, geocodingInputSchema } from '../geocoding/geocoding.tool';
 import {
   WeatherForecastTool,
@@ -21,6 +27,7 @@ export class AgentService {
     @Optional() geocodingTool?: GeocodingTool,
     @Optional() weatherHistoryTool?: WeatherHistoryTool,
     @Optional() weatherForecastTool?: WeatherForecastTool,
+    @Optional() private readonly logger?: AppLoggerService,
   ) {
     const modelName =
       this.configService?.get<string>('GEMINI_MODEL') ||
@@ -68,21 +75,27 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
             'Convert a location name to latitude/longitude coordinates. Use this first to get coordinates for the location before assessing conditions.',
           parameters: geocodingInputSchema,
           execute: async (input: unknown) =>
-            this.geocodingTool.execute(input as never),
+            this.instrumentedExecute('geocodeLocation', () =>
+              this.geocodingTool.execute(input as never),
+            ),
         },
         fetchWeatherHistory: {
           description:
             'Fetch recent SMHI weather observations (air temp, precipitation, wind) for coordinates. Call after geocodeLocation and before assessing slipperiness.',
           parameters: weatherHistoryInputSchema,
           execute: async (input: unknown) =>
-            this.weatherHistoryTool.execute(input as never),
+            this.instrumentedExecute('fetchWeatherHistory', () =>
+              this.weatherHistoryTool.execute(input as never),
+            ),
         },
         fetchWeatherForecast: {
           description:
             'Fetch SMHI SNOW1gv1 point forecast (next ~24h air temp, precip, wind, condition) for coordinates. Call after geocodeLocation / fetchWeatherHistory and before assessing slipperiness.',
           parameters: weatherForecastInputSchema,
           execute: async (input: unknown) =>
-            this.weatherForecastTool.execute(input as never),
+            this.instrumentedExecute('fetchWeatherForecast', () =>
+              this.weatherForecastTool.execute(input as never),
+            ),
         },
       },
     });
@@ -93,9 +106,62 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
   }
 
   async assess(locationName: string) {
-    const result = await this.agent.generate(
-      `Assess slipperiness for: ${locationName}`,
+    const existingRunId = getRunId();
+    if (existingRunId) {
+      return this.runAssess(locationName);
+    }
+    return runWithContext({ runId: createRunId() }, () =>
+      this.runAssess(locationName),
     );
-    return result;
+  }
+
+  private async runAssess(locationName: string) {
+    const started = Date.now();
+    this.logger?.info('assess.start', {
+      event: 'start',
+      locationName,
+    });
+    try {
+      const result = await this.agent.generate(
+        `Assess slipperiness for: ${locationName}`,
+      );
+      this.logger?.info('assess.end', {
+        event: 'end',
+        durationMs: Date.now() - started,
+      });
+      return result;
+    } catch (error) {
+      this.logger?.error('assess.end', {
+        event: 'end',
+        durationMs: Date.now() - started,
+        error: error instanceof Error ? error.message : 'unknown',
+      });
+      throw error;
+    }
+  }
+
+  private async instrumentedExecute<T>(
+    tool: string,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    const started = Date.now();
+    this.logger?.info('tool.start', { event: 'start', tool });
+    try {
+      const result = await fn();
+      this.logger?.info('tool.end', {
+        event: 'end',
+        tool,
+        durationMs: Date.now() - started,
+      });
+      return result;
+    } catch (error) {
+      this.logger?.error('tool.end', {
+        event: 'end',
+        tool,
+        durationMs: Date.now() - started,
+        error: error instanceof Error ? error.message : 'unknown',
+      });
+      throw error;
+    }
   }
 }
