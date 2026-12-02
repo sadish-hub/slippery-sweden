@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `a7c78dc` (WP-0/1/2 INTEGRATED + WP-3/WP-4 weather + WP-5 mastra-evals; agent geocodeLocation + fetchWeatherHistory + fetchWeatherForecast wired; verify 82/82 + build + declare-deps); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `a7c78dc` (WP-0/1/2 INTEGRATED + WP-3/WP-4 weather + WP-5 mastra-evals; agent geocodeLocation + fetchWeatherHistory + fetchWeatherForecast wired; verify 84/84 + build + declare-deps); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; no merge to main / push / deploy without Sadish approval; max 3 concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,7 +25,7 @@
 
 ## Integration notes
 
-- 2026-12-02 (forecast wire): AgentService registers fetchWeatherForecast (geocode then history then forecast). Merge ancestry includes 752f025 / d01b3b7. Vitest 82/82, build OK, declare-deps OK. Not pushed; main untouched.
+- 2026-12-02 (forecast wire): AgentService registers fetchWeatherForecast (geocode then history then forecast). Merge ancestry includes 752f025 / d01b3b7. Vitest 84/84, build OK, declare-deps OK. Not pushed; main untouched.
 - 2026-12-02 (STATUS cleanup): Rewrote STATUS after concurrent tip-pin races corrupted content; aborted redundant forecast re-merge that would delete WeatherModule. Not pushed; main untouched.
 - 2026-12-02 (WP-5): mastra-evals INTEGRATED @ 8c5ae92 ancestor; npm run evals 9/9. Not pushed; main untouched.
 - Next READY: Trafikverket road weather (API key) or observability.
@@ -33,4 +33,4 @@
 
 ## Phase 0 verified verdict
 
-PARTIAL — weather path + mastra-evals on orch/integration (verify 82/82). Remaining: observability, Trafikverket.
+PARTIAL — weather path + mastra-evals on orch/integration (verify 84/84). Remaining: observability, Trafikverket.
