@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `49a4a8a` (WP-0/1/2 **INTEGRATED** + WP-3 forecast + WP-4 agent wire + WP-5 mastra-evals); primary `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `PENDING` (WP-0/1/2 **INTEGRATED** + WP-3 forecast + WP-4 agent wire + WP-5 mastra-evals); primary `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -25,6 +25,7 @@
 
 ## Integration notes (supervisor)
 
+- **2026-12-02 (WP-5 tip)**: Merged `8c5ae92` (Nest DI timeout after `@mastra/evals`). Kept integration `NEST_DI_TIMEOUT_MS` / weather tool DI specs over branch per-test compile. **Not pushed**.
 - **2026-12-02 (supervisor cleanup)**: Nest WeatherModule wiring; WP-0/1/2 INTEGRATED; forecast + agent tools from parallel WPs; junk discarded. Verify: declare-deps OK, build OK; WeatherModule DI timeout hardened. **Not pushed**; main untouched.
 - **Next READY**: Trafikverket (blocked on API key) or observability.
 - Do **not** merge to main or push without Sadish approval.
