@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `55048b1` (WP-0 + WP-1 Nest + WP-2 history + WP-3 forecast + WP-4 agent wire; history+forecast tools on Mastra agent); primary worktree `main` @ `a90e1e3` left alone  
+**Git**: `orch/integration` @ `6e3a131` (WP-0 + WP-1 Nest + WP-2 history + WP-3 forecast + WP-4 agent wire; history+forecast tools on Mastra agent); primary worktree `main` @ `a90e1e3` left alone  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
