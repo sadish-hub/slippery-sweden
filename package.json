@@ -1,8 +1,8 @@
 {
-  "name": "tmp-36710226d81d6ff3",
-  "version": "1.0.0",
+  "name": "slippery-sweden",
+  "version": "0.1.0",
   "description": "A learning project exploring agentic AI with evaluations in a real-world context: predicting winter road and sidewalk conditions in Sweden.",
-  "main": "index.js",
+  "main": "dist/main.js",
   "directories": {
     "doc": "docs"
   },
@@ -17,14 +17,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://origin.cursor.com/git/sadishkumar-neelamegam/tmp-36710226d81d6ff3.git"
+    "url": "https://github.com/sadish-hub/slippery-sweden.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "agentic-ai",
+    "mastra",
+    "nestjs",
+    "evals",
+    "sweden",
+    "winter"
+  ],
+  "author": "Sadishkumar Neelamegam",
   "license": "ISC",
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
     "@nestjs/testing": "^12.6.3",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
@@ -36,5 +44,17 @@
     "tsconfig-paths": "^4.2.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@mastra/core": "^1.86.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "dotenv": "^18.0.10",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
   }
 }
