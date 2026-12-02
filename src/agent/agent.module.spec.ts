@@ -125,6 +125,22 @@ describe('AgentModule DI', () => {
     NEST_DI_TIMEOUT_MS,
   );
 
+  it(
+    'registers fetchRoadWeather on the agent via RoadWeatherTool DI',
+    () => {
+      const agentService = moduleRef.get(AgentService);
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('fetchRoadWeather');
+      expect(
+        typeof (
+          agent.tools as { fetchRoadWeather: { execute: unknown } }
+        ).fetchRoadWeather.execute,
+      ).toBe('function');
+    },
+    NEST_DI_TIMEOUT_MS,
+  );
+
   it('AgentService prefers ConfigService over process.env for GEMINI_MODEL', () => {
     const configService = {
       get: (key: string) => (key === 'GEMINI_MODEL' ? 'gemini-from-config' : undefined),

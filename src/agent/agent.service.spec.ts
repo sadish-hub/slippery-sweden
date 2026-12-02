@@ -82,19 +82,34 @@ describe('AgentService', () => {
       expect(agent.tools.fetchWeatherForecast).toHaveProperty('execute');
     });
 
+    it('should include fetchRoadWeather tool', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('fetchRoadWeather');
+      expect(agent.tools.fetchRoadWeather).toHaveProperty('description');
+      expect(agent.tools.fetchRoadWeather).toHaveProperty('parameters');
+      expect(agent.tools.fetchRoadWeather).toHaveProperty('execute');
+    });
+
     it('should instruct geocode then history then forecast before assessing', () => {
       const agent = agentService.getAgent();
 
       expect(agent.instructions).toMatch(/geocodeLocation/i);
       expect(agent.instructions).toMatch(/fetchWeatherHistory/i);
       expect(agent.instructions).toMatch(/fetchWeatherForecast/i);
+      expect(agent.instructions).toMatch(/fetchRoadWeather/i);
+      expect(agent.instructions).toMatch(
+        /skipped|unavailable|SMHI/i,
+      );
       const lower = agent.instructions.toLowerCase();
       const geocodeIdx = lower.indexOf('geocode');
       const historyIdx = lower.indexOf('fetchweatherhistory');
       const forecastIdx = lower.indexOf('fetchweatherforecast');
+      const roadIdx = lower.indexOf('fetchroadweather');
       expect(geocodeIdx).toBeGreaterThanOrEqual(0);
       expect(historyIdx).toBeGreaterThan(geocodeIdx);
       expect(forecastIdx).toBeGreaterThan(historyIdx);
+      expect(roadIdx).toBeGreaterThan(geocodeIdx);
     });
 
     it('routes fetchWeatherHistory execute through injected WeatherHistoryTool', async () => {
@@ -151,6 +166,89 @@ describe('AgentService', () => {
         lat: 59.33,
         lon: 18.07,
       });
+    });
+
+    it('routes fetchRoadWeather execute through injected RoadWeatherTool', async () => {
+      const execute = vi.fn().mockResolvedValue({
+        status: 'ok',
+        stations: [
+          {
+            stationId: '1401',
+            roadTemp: -2,
+            airTemp: -1,
+          },
+        ],
+        attribution: 'Trafikverket',
+      });
+      const roadWeatherTool = { execute } as never;
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        roadWeatherTool,
+      );
+      const agent = service.getAgent();
+
+      await (
+        agent.tools as {
+          fetchRoadWeather: { execute: (input: unknown) => Promise<unknown> };
+        }
+      ).fetchRoadWeather.execute({
+        lat: 59.33,
+        lon: 18.07,
+        radiusKm: 25,
+      });
+
+      expect(execute).toHaveBeenCalledWith({
+        lat: 59.33,
+        lon: 18.07,
+        radiusKm: 25,
+      });
+    });
+
+    it('returns skipped/unavailable road weather without throwing (SMHI-only path)', async () => {
+      const execute = vi
+        .fn()
+        .mockResolvedValueOnce({
+          status: 'skipped',
+          reason: 'missing_api_key',
+          message: 'TRAFIKVERKET_API_KEY is not set; proceed with meteorological data only.',
+        })
+        .mockResolvedValueOnce({
+          status: 'unavailable',
+          reason: 'no_stations',
+          message: 'No road weather stations within radius.',
+        });
+      const roadWeatherTool = { execute } as never;
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        roadWeatherTool,
+      );
+      const agent = service.getAgent() as {
+        tools: {
+          fetchRoadWeather: { execute: (input: unknown) => Promise<unknown> };
+        };
+      };
+
+      await expect(
+        agent.tools.fetchRoadWeather.execute({
+          lat: 59.33,
+          lon: 18.07,
+          radiusKm: 25,
+        }),
+      ).resolves.toMatchObject({ status: 'skipped' });
+      await expect(
+        agent.tools.fetchRoadWeather.execute({
+          lat: 59.33,
+          lon: 18.07,
+          radiusKm: 25,
+        }),
+      ).resolves.toMatchObject({ status: 'unavailable' });
+      expect(execute).toHaveBeenCalledTimes(2);
     });
 
     it('should have Swedish persona in instructions', () => {
@@ -246,6 +344,7 @@ describe('AgentService', () => {
         undefined,
         undefined,
         undefined,
+        undefined,
         logger,
       );
       mockStructuredGenerate(service, {
@@ -274,6 +373,7 @@ describe('AgentService', () => {
         { write: (line) => writes.push(line) },
       );
       const service = new AgentService(
+        undefined,
         undefined,
         undefined,
         undefined,
@@ -314,11 +414,17 @@ describe('AgentService', () => {
         hours: [],
         attribution: 'SMHI',
       });
+      const roadExecute = vi.fn().mockResolvedValue({
+        status: 'skipped',
+        reason: 'missing_api_key',
+        message: 'skipped',
+      });
       const service = new AgentService(
         undefined,
         { execute: geocodeExecute } as never,
         { execute: historyExecute } as never,
         { execute: forecastExecute } as never,
+        { execute: roadExecute } as never,
         logger,
       );
       const agent = service.getAgent() as {
@@ -326,6 +432,7 @@ describe('AgentService', () => {
           geocodeLocation: { execute: (i: unknown) => Promise<unknown> };
           fetchWeatherHistory: { execute: (i: unknown) => Promise<unknown> };
           fetchWeatherForecast: { execute: (i: unknown) => Promise<unknown> };
+          fetchRoadWeather: { execute: (i: unknown) => Promise<unknown> };
         };
       };
 
@@ -336,12 +443,18 @@ describe('AgentService', () => {
         hoursBack: 24,
       });
       await agent.tools.fetchWeatherForecast.execute({ lat: 59.3, lon: 18.0 });
+      await agent.tools.fetchRoadWeather.execute({
+        lat: 59.3,
+        lon: 18.0,
+        radiusKm: 25,
+      });
 
       const entries = writes.map((line) => JSON.parse(line));
       for (const tool of [
         'geocodeLocation',
         'fetchWeatherHistory',
         'fetchWeatherForecast',
+        'fetchRoadWeather',
       ]) {
         const start = entries.find(
           (e) => e.message === 'tool.start' && e.tool === tool,
@@ -356,6 +469,7 @@ describe('AgentService', () => {
       expect(geocodeExecute).toHaveBeenCalled();
       expect(historyExecute).toHaveBeenCalled();
       expect(forecastExecute).toHaveBeenCalled();
+      expect(roadExecute).toHaveBeenCalled();
     });
 
     it('propagates assess runId onto tool start/end/error logs', async () => {
@@ -375,6 +489,7 @@ describe('AgentService', () => {
       const service = new AgentService(
         undefined,
         { execute: geocodeExecute } as never,
+        undefined,
         undefined,
         undefined,
         logger,
