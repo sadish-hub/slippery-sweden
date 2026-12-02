@@ -1,13 +1,22 @@
+import { Injectable, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Agent } from '@mastra/core/agent';
 import { GeocodingTool, geocodingInputSchema } from '../geocoding/geocoding.tool';
 
+@Injectable()
 export class AgentService {
   private agent: Agent;
   private geocodingTool: GeocodingTool;
 
-  constructor() {
-    const modelName = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-    this.geocodingTool = new GeocodingTool();
+  constructor(
+    @Optional() private readonly configService?: ConfigService,
+    @Optional() geocodingTool?: GeocodingTool,
+  ) {
+    const modelName =
+      this.configService?.get<string>('GEMINI_MODEL') ||
+      process.env.GEMINI_MODEL ||
+      'gemini-3.8-flash';
+    this.geocodingTool = geocodingTool ?? new GeocodingTool();
 
     this.agent = new Agent({
       id: 'slipperinessAgent',

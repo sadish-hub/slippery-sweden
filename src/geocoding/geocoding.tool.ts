@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import {
   geocodingInputSchema,
   type GeocodingInput,
@@ -11,6 +12,7 @@ export {
   type GeocodingOutput,
 } from '../common/schemas/geocoding.schemas';
 
+@Injectable()
 export class GeocodingTool {
   private lastRequestTime = 0;
   private readonly MIN_INTERVAL_MS = 1000; // Nominatim: max 1 req/sec
