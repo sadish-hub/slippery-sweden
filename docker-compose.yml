@@ -1,0 +1,24 @@
+# Local PostgreSQL + pgvector for Phase 3 RAG foothold.
+# Start: docker compose up -d
+# Stop:  docker compose down
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: slippery_sweden
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d slippery_sweden"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

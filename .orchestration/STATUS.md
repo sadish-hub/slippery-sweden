@@ -2,7 +2,7 @@
 
 **Generated**: 2026-12-02  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `1a45e9b` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket + Observability + WP-8 structured assessment **INTEGRATED**; post-WP-8 tip verify **122/122** + evals **11/11** + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**)  
+**Git**: `orch/integration` @ `MERGE` (WP-0/1/2 **INTEGRATED** + WP-3/WP-4 weather + WP-5 `@mastra/evals` + WP-7 Trafikverket + Observability + WP-8 structured assessment + WP-11 pgvector foothold **INTEGRATED**; post-WP-11 verify pending); primary `main` @ `a90e1e3` left alone (**no push**)  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
 **Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
@@ -21,20 +21,22 @@
 | WP-4 Wire weather tools into Mastra agent | WP-4 | `orch/wp-agent-weather-wire` | **INTEGRATED** @ `c490f45` | WP-2 | Duplicate `orch/wp-agent-wire-weather` **PARKED** — do not re-merge | fetchWeatherHistory (+ forecast) |
 | Phase 1 — Trafikverket road weather (WP-7) | WP-7 | `orch/wp-trafikverket` | **INTEGRATED** @ `d88af9b` (merge `db4f926`) | WeatherModule + schemas | Live key optional | RoadWeatherTool in WeatherModule; Zod skip paths; history+forecast+road kept; **`fetchRoadWeather` still not on agent** |
 | WP-8 Structured AssessmentResponse | WP-8 | `orch/wp-structured-assessment` | **INTEGRATED** @ `8f2d9c6` (feat `61cfc7d`; merge `062a975`) | WP-0 schema | — | `parseAssessmentResponse` + `AgentService.assessStructured`; tip verify **122/122** + evals **11/11** + build + declare-deps |
-| Phase 2–4 | — | — | **blocked** | prior phases | — | per plan |
+| WP-11 Phase 3 pgvector foothold | WP-11 | `orch/wp-pgvector-foothold` | **INTEGRATED** @ `a3efc50` (feat `927f81b`) | — | — | `docker-compose.yml` (pg17) + `db/init` embeddings stub + `.env.example` `DATABASE_URL` + docs; smoke `docker compose config` + foothold spec; **no ingest** |
+| Phase 2–4 | — | — | **blocked** | prior phases | — | per plan (WP-11 unblocks local vector DB foothold only) |
 | Supervisor bootstrap docs | planning | `orch/supervisor-bootstrap` | **done** | — | — | .orchestration/ |
 
 ## Integration notes (supervisor)
 
+- **2026-12-02 (WP-11 INTEGRATED)**: Merged `orch/wp-pgvector-foothold` @ `a3efc50` (feat `927f81b`). Docker `pgvector/pgvector:pg17`, `db/init/001_embeddings.sql` stub (`vector(768)`), `DATABASE_URL` in `.env.example`, `docs/pgvector.md` + README, D-004 kept. Verify pending on this tip. **Not pushed**; `main` untouched.
 - **2026-12-02 (post-WP-8 tip verify)**: Independent verify on `orch/integration` after merge `062a975` (+ STATUS tip folds). Clean tree. `npm test` **122/122** (20 files), `npm run evals` **11/11**, `npm run build` OK, declare-deps OK. WP-8 **INTEGRATED** green; Observability remains **INTEGRATED** @ `ed1456f` / `25b000a`; Trafikverket still **INTEGRATED** with `fetchRoadWeather` **not** registered on the Mastra agent. **Not pushed**; `main` untouched.
 - **2026-12-02 (Observability tip fold)**: Merged `orch/wp-observability` @ `1efd66d` via `e8b79ce` into `orch/integration` (STATUS-only; feat `25b000a` already via `ed1456f`). Kept **INTEGRATED**. Verify: `npm test` **122/122** (20 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-8 INTEGRATED)**: Merged `orch/wp-structured-assessment` @ `8f2d9c6` (feat `61cfc7d`). Pure `parseAssessmentResponse` (Zod via `assessmentResponseSchema`; requires `riskLevel` + `confidence`) + thin `AgentService.assessStructured` (generate → validate). Tip verify before merge: `npm test` **91/91**, `npm run evals` **9/9**, `npm run build` OK. Post-merge on integration: `npm test` **122/122** (20 files), `npm run evals` **11/11**, `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (Observability / WP-6 INTEGRATED)**: Merged `orch/wp-observability` feat `25b000a` (equiv. `a8b3a8c` / `e64a558` code) via `ed1456f`. Structured JSON `AppLoggerService`, ALS `runId` (`RunContextInterceptor` + assess reuse), tool start/end/error logs (geocode + weather), secret redaction, OTel `NoopTracer` stub, `docs/observability.md`. Isolated archive verify: `npm ci` + `npm test` **113/113** (19 files), `npm run build` OK, declare-deps OK. **Not pushed**; `main` untouched.
 - **2026-12-02 (WP-7 INTEGRATED)**: Merged `orch/wp-trafikverket` @ `d88af9b` via `db4f926`. WeatherModule exports history + forecast + road weather; agent wire deferred. **Not pushed**; `main` untouched.
 - **2026-12-02 (forecast / WP-5)**: Forecast tip `11b82c9` + `@mastra/evals` ancestors of `orch/integration`. Duplicate `orch/wp-agent-wire-weather` **PARKED**. **Not pushed**; `main` untouched.
-- **Next READY**: optional agent wire for `fetchRoadWeather`; Phase 2–4 still blocked; full OTel deferred to Phase 4.
+- **Next READY**: optional agent wire for `fetchRoadWeather`; remaining Phase 2–4 still blocked; full OTel deferred to Phase 4.
 - Do **not** merge to `main` or push without Sadish approval.
 
 ## Phase 0 verified verdict
 
-**PARTIAL** — weather path + `@mastra/evals` + WP-7 Trafikverket `RoadWeatherTool` (module only; `fetchRoadWeather` not on agent) + Observability + WP-8 structured assessment **INTEGRATED** on `orch/integration` (tip verify **122/122**, evals **11/11**, build OK, declare-deps OK). Remaining: optional agent road-weather wire; Phase 2–4.
+**PARTIAL** — weather path + `@mastra/evals` + WP-7 Trafikverket `RoadWeatherTool` (module only; `fetchRoadWeather` not on agent) + Observability + WP-8 structured assessment + WP-11 pgvector foothold **INTEGRATED** on `orch/integration`. Remaining: optional agent road-weather wire; Phase 2–4 (local vector DB foothold unblocked).
