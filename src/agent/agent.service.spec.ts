@@ -96,6 +96,15 @@ describe('AgentService', () => {
       expect(agent.tools.fetchRoadWeather).toHaveProperty('execute');
     });
 
+    it('should include retrieveKnowledgeBase tool', () => {
+      const agent = agentService.getAgent();
+
+      expect(agent.tools).toHaveProperty('retrieveKnowledgeBase');
+      expect(agent.tools.retrieveKnowledgeBase).toHaveProperty('description');
+      expect(agent.tools.retrieveKnowledgeBase).toHaveProperty('parameters');
+      expect(agent.tools.retrieveKnowledgeBase).toHaveProperty('execute');
+    });
+
     it('should instruct geocode then history then forecast before assessing', () => {
       const agent = agentService.getAgent();
 
@@ -103,8 +112,9 @@ describe('AgentService', () => {
       expect(agent.instructions).toMatch(/fetchWeatherHistory/i);
       expect(agent.instructions).toMatch(/fetchWeatherForecast/i);
       expect(agent.instructions).toMatch(/fetchRoadWeather/i);
+      expect(agent.instructions).toMatch(/retrieveKnowledgeBase/i);
       expect(agent.instructions).toMatch(
-        /skipped|unavailable|SMHI/i,
+        /skipped|unavailable|SMHI|RAG/i,
       );
       const lower = agent.instructions.toLowerCase();
       const geocodeIdx = lower.indexOf('geocode');
@@ -171,6 +181,69 @@ describe('AgentService', () => {
         lat: 59.33,
         lon: 18.07,
       });
+    });
+
+    it('routes retrieveKnowledgeBase execute through injected KnowledgeBaseRetrievalTool', async () => {
+      const execute = vi.fn().mockResolvedValue({
+        status: 'ok',
+        query: 'halkskydd',
+        topK: 3,
+        chunks: [],
+      });
+      const knowledgeBaseRetrievalTool = { execute } as never;
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        knowledgeBaseRetrievalTool,
+      );
+      const agent = service.getAgent();
+
+      await (
+        agent.tools as {
+          retrieveKnowledgeBase: { execute: (input: unknown) => Promise<unknown> };
+        }
+      ).retrieveKnowledgeBase.execute({
+        query: 'halkskydd för äldre',
+        topK: 3,
+      });
+
+      expect(execute).toHaveBeenCalledWith({
+        query: 'halkskydd för äldre',
+        topK: 3,
+      });
+    });
+
+    it('returns skipped knowledge-base retrieval without throwing', async () => {
+      const execute = vi.fn().mockResolvedValue({
+        status: 'skipped',
+        reason: 'missing_database_url',
+        message: 'DATABASE_URL is not set',
+        query: 'fall prevention',
+        topK: 5,
+        chunks: [],
+      });
+      const knowledgeBaseRetrievalTool = { execute } as never;
+      const service = new AgentService(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        knowledgeBaseRetrievalTool,
+      );
+      const agent = service.getAgent();
+
+      await expect(
+        agent.tools.retrieveKnowledgeBase.execute({
+          query: 'fall prevention',
+          topK: 5,
+        }),
+      ).resolves.toMatchObject({ status: 'skipped', reason: 'missing_database_url' });
     });
 
     it('routes fetchRoadWeather execute through injected RoadWeatherTool', async () => {

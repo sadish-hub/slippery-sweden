@@ -24,13 +24,29 @@ describe('KnowledgeBaseRetrievalTool (retrieveKnowledgeBase)', () => {
       },
     ]);
 
-    const tool = new KnowledgeBaseRetrievalTool(queryEmbedder, store);
+    const tool = new KnowledgeBaseRetrievalTool(undefined, queryEmbedder, store);
     const result = await tool.execute({
       query: 'prevent falls indoors',
       topK: 1,
     });
 
+    expect(result.status).toBe('ok');
     expect(result.query).toBe('prevent falls indoors');
     expect(result.chunks[0]!.url).toContain('1177.se');
+  });
+
+  it('returns skipped when embedder and store are not wired', async () => {
+    const tool = new KnowledgeBaseRetrievalTool();
+    delete process.env.DATABASE_URL;
+    delete process.env.GOOGLE_API_KEY;
+
+    const result = await tool.execute({
+      query: 'winter footwear',
+      topK: 3,
+    });
+
+    expect(result.status).toBe('skipped');
+    expect(result.chunks).toHaveLength(0);
+    expect(result.reason).toMatch(/missing_api_key|missing_database_url/);
   });
 });

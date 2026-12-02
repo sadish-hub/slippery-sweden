@@ -6,6 +6,7 @@ const baseEnvSchema = z.object({
   GOOGLE_API_KEY: z.string().min(1).optional(),
   GEMINI_MODEL: z.string().min(1).default('gemini-3.8-flash'),
   TRAFIKVERKET_API_KEY: z.string().min(1).optional(),
+  DATABASE_URL: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });
 

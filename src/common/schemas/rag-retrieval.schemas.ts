@@ -20,11 +20,30 @@ export const retrievedKnowledgeChunkSchema = z.object({
   score: z.number().min(0).max(1),
 });
 
-export const retrieveKnowledgeBaseOutputSchema = z.object({
+export const retrieveKnowledgeBaseOkSchema = z.object({
+  status: z.literal('ok'),
   query: z.string().min(1),
   topK: z.number().int().min(1),
   chunks: z.array(retrievedKnowledgeChunkSchema),
 });
+
+export const retrieveKnowledgeBaseSkippedSchema = z.object({
+  status: z.literal('skipped'),
+  reason: z.enum([
+    'missing_api_key',
+    'missing_database_url',
+    'not_configured',
+  ]),
+  message: z.string().min(1),
+  query: z.string().min(1),
+  topK: z.number().int().min(1),
+  chunks: z.array(retrievedKnowledgeChunkSchema).default([]),
+});
+
+export const retrieveKnowledgeBaseOutputSchema = z.discriminatedUnion(
+  'status',
+  [retrieveKnowledgeBaseOkSchema, retrieveKnowledgeBaseSkippedSchema],
+);
 
 export type RetrievedKnowledgeChunk = z.infer<
   typeof retrievedKnowledgeChunkSchema

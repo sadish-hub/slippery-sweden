@@ -9,6 +9,10 @@ import {
 } from '../common/observability/run-context';
 import { GeocodingTool, geocodingInputSchema } from '../geocoding/geocoding.tool';
 import {
+  KnowledgeBaseRetrievalTool,
+  retrieveKnowledgeBaseInputSchema,
+} from '../rag/rag-retrieval.tool';
+import {
   RoadWeatherTool,
   WeatherForecastTool,
   WeatherHistoryTool,
@@ -44,6 +48,7 @@ export class AgentService {
   private weatherHistoryTool: WeatherHistoryTool;
   private weatherForecastTool: WeatherForecastTool;
   private roadWeatherTool: RoadWeatherTool;
+  private knowledgeBaseRetrievalTool: KnowledgeBaseRetrievalTool;
 
   constructor(
     @Optional() private readonly configService?: ConfigService,
@@ -52,6 +57,7 @@ export class AgentService {
     @Optional() weatherForecastTool?: WeatherForecastTool,
     @Optional() roadWeatherTool?: RoadWeatherTool,
     @Optional() private readonly logger?: AppLoggerService,
+    @Optional() knowledgeBaseRetrievalTool?: KnowledgeBaseRetrievalTool,
   ) {
     const modelName =
       this.configService?.get<string>('GEMINI_MODEL') ||
@@ -63,6 +69,9 @@ export class AgentService {
     this.weatherForecastTool =
       weatherForecastTool ?? new WeatherForecastTool();
     this.roadWeatherTool = roadWeatherTool ?? new RoadWeatherTool();
+    this.knowledgeBaseRetrievalTool =
+      knowledgeBaseRetrievalTool ??
+      new KnowledgeBaseRetrievalTool(this.configService);
 
     this.agent = new Agent({
       id: 'slipperinessAgent',
@@ -89,9 +98,10 @@ Always:
 2. Call fetchWeatherHistory with those coordinates (typically hoursBack 24–48)
 3. Call fetchWeatherForecast with those coordinates for the next ~24h outlook
 4. Optionally call fetchRoadWeather with { lat, lon, radiusKm } for nearby Trafikverket road-surface readings after geocode. If status is skipped or unavailable (e.g. missing API key / no stations), continue using SMHI history + forecast only — do not fail the assessment
-5. Assess slipperiness using history + forecast (and road weather when status is ok); cite specific data points
-6. Provide clear risk level (LOW/MODERATE/HIGH)
-7. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
+5. Optionally call retrieveKnowledgeBase with a short query about footwear / fall prevention for the situation. If status is skipped (missing DATABASE_URL / API key / not configured), continue without RAG — do not fail the assessment
+6. Assess slipperiness using history + forecast (and road weather when status is ok); cite specific data points and any retrieved knowledge-base snippets when present
+7. Provide clear risk level (LOW/MODERATE/HIGH)
+8. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
 
 Production guardrails (mandatory):
 - Never invent weather data. If a tool returns an error / unavailable envelope, say so clearly, set confidence to low, and do not fabricate temperatures, precipitation, observations, or forecasts.
@@ -137,6 +147,15 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
           execute: async (input: unknown) =>
             this.instrumentedExecute('fetchRoadWeather', () =>
               this.roadWeatherTool.execute(input as never),
+            ),
+        },
+        retrieveKnowledgeBase: {
+          description:
+            'Retrieve relevant winter-safety and footwear guidance from the curated knowledge base (1177, NTF, etc.). Use a focused query. If status is skipped, continue without RAG context.',
+          parameters: retrieveKnowledgeBaseInputSchema,
+          execute: async (input: unknown) =>
+            this.instrumentedExecute('retrieveKnowledgeBase', () =>
+              this.knowledgeBaseRetrievalTool.execute(input as never),
             ),
         },
       },

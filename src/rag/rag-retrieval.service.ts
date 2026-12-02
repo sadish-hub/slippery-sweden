@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import {
   retrieveKnowledgeBaseInputSchema,
-  retrieveKnowledgeBaseOutputSchema,
+  retrieveKnowledgeBaseOkSchema,
   type RetrieveKnowledgeBaseInput,
-  type RetrieveKnowledgeBaseOutput,
   type RetrievedKnowledgeChunk,
 } from '../common/schemas/rag-retrieval.schemas';
 import type { QueryEmbedder } from './embedding.service';
@@ -49,7 +48,11 @@ export class RagRetrievalService {
 
   async retrieveKnowledgeBase(
     input: RetrieveKnowledgeBaseInput,
-  ): Promise<RetrieveKnowledgeBaseOutput> {
+  ): Promise<{
+    query: string;
+    topK: number;
+    chunks: RetrievedKnowledgeChunk[];
+  }> {
     const { query, topK } = retrieveKnowledgeBaseInputSchema.parse(input);
     const queryVector = await this.queryEmbedder.embedQuery(query);
     const hits = await this.vectorStore.searchSimilar(queryVector, topK);
@@ -58,6 +61,8 @@ export class RagRetrievalService {
       topK,
       chunks: hits.map(mapHit),
     };
-    return retrieveKnowledgeBaseOutputSchema.parse(output);
+    return retrieveKnowledgeBaseOkSchema
+      .omit({ status: true })
+      .parse(output);
   }
 }
