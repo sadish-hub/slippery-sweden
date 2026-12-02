@@ -35,4 +35,32 @@ describe('PgVectorStore', () => {
     expect(params[2]).toMatch(/^\[0\.01/);
     expect(release).toHaveBeenCalled();
   });
+
+  it('searches by cosine distance and returns similarity scores', async () => {
+    const query = vi.fn().mockResolvedValue({
+      rows: [
+        {
+          id: 'uuid-1',
+          content: 'CE-märkta halkskydd',
+          metadata: { sourceId: 'ntf', url: 'https://ntf.se/', title: 'NTF' },
+          score: '0.88',
+        },
+      ],
+    });
+    const release = vi.fn();
+    const connect = vi.fn().mockResolvedValue({ query, release });
+    const pool = { connect } as never;
+
+    const store = new PgVectorStore(pool);
+    const embedding = Array.from({ length: EMBEDDING_DIMENSIONS }, () => 0.02);
+    const hits = await store.searchSimilar(embedding, 3);
+
+    expect(hits).toHaveLength(1);
+    expect(hits[0]!.score).toBeCloseTo(0.88);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('embedding <=>'),
+      expect.any(Array),
+    );
+    expect(release).toHaveBeenCalled();
+  });
 });

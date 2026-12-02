@@ -18,6 +18,7 @@ import { createKeywordCoverageScorer } from '@mastra/evals/scorers/prebuilt';
  *
  * Phase 2 — LLM-as-judge foothold (humour / Swedish sayings):
  * See `humour-judge.scorers.ts` + `datasets/humour-swedish-saying.json`
+ * Phase 3: `rag-retrieval.scorers.ts` + `datasets/rag-retrieval-hand-labeled.json`
  * and `docs/evaluation-strategy.md` (points at `docs/evals.md`).
  * Prebuilt judges (`createFaithfulnessScorer`, …) remain available beside
  * these custom `createScorer({ judge })` rubrics. Unit tests use `mockAnalyze`

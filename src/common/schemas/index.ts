@@ -60,6 +60,24 @@ export {
 } from './guardrail.schemas';
 
 export {
+  ragEvalCaseSchema,
+  ragEvalDatasetSchema,
+  ragRelevantChunkSchema,
+  type RagEvalCase,
+  type RagEvalDataset,
+  type RagRelevantChunk,
+} from './rag-eval-case.schemas';
+
+export {
+  retrieveKnowledgeBaseInputSchema,
+  retrieveKnowledgeBaseOutputSchema,
+  retrievedKnowledgeChunkSchema,
+  type RetrieveKnowledgeBaseInput,
+  type RetrieveKnowledgeBaseOutput,
+  type RetrievedKnowledgeChunk,
+} from './rag-retrieval.schemas';
+
+export {
   guardrailExpectationSchema,
   humourExpectationSchema,
   phase2EvalCaseSchema,
