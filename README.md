@@ -2,9 +2,9 @@
 
 A learning project exploring agentic AI with evaluations in a real-world context: predicting winter road and sidewalk conditions in Sweden.
 
-## Phase 0: Foundation Complete ✅
+## Status: Phases 0–4 implemented locally ✅
 
-This is Phase 0 implementation - establishing the foundation with one working geocoding tool.
+Phases 0–4 are implemented on `main` (see [Phase Status](#phase-status)). Phase 0 foundation details:
 
 ### What's Implemented
 
@@ -15,7 +15,7 @@ This is Phase 0 implementation - establishing the foundation with one working ge
   - Restricted to Swedish locations
   - Proper User-Agent header
 - **Evaluation Harness** with 5 hand-labeled test cases
-- **Observability** — structured JSON logs with shared `runId` (HTTP → assess → tools); secret redaction; OTel stub deferred to Phase 4 (see [docs/observability.md](docs/observability.md))
+- **Observability** — structured JSON logs with shared `runId` (HTTP → assess → tools); secret redaction; OpenTelemetry foothold (see [docs/observability.md](docs/observability.md))
 - **Test-Driven Development** with Vitest unit/e2e coverage
 
 ### Tech Stack
@@ -48,7 +48,7 @@ cp .env.example .env
 
 ### Local PostgreSQL + pgvector
 
-Phase 3 foothold (schema stub only — no ingest yet). See [docs/pgvector.md](docs/pgvector.md).
+Used by the Phase 3 RAG pipeline (ingest, embeddings, retrieval). See [docs/pgvector.md](docs/pgvector.md).
 
 ```bash
 docker compose up -d
@@ -194,30 +194,30 @@ The agent has a Swedish persona with:
 - Occasional Swedish proverbs (e.g., "Det finns inget dåligt väder, bara dåliga kläder")
 - Warm but direct communication style
 
-## Next Phases
+## Phase Status
 
-### Phase 1: Weather Data Tools
-- SMHI weather observations
-- SMHI forecasts
-- Trafikverket road weather (optional)
+### Phase 1: Weather Data Tools — done
+- [x] SMHI weather history and forecasts
+- [x] Trafikverket road weather (optional key)
 
-### Phase 2: Full Reasoning & Persona Enhancement
-- Enhanced reasoning examples
-- Structured output schema
-- Production guardrails
-- LLM-as-judge evaluations
+### Phase 2: Reasoning & Persona — done
+- [x] Structured `AssessmentResponse` + `POST /assess`
+- [x] Production guardrails
+- [x] Humour / Swedish-saying judge evals
 
-### Phase 3: RAG Knowledge Base
-- PostgreSQL + pgvector setup (**foothold**: `docker compose up -d` + `db/init` schema stub)
-- Document ingestion pipeline (1177, NTF, Trafikverket, Seniorval)
-- Semantic chunking and embeddings
-- Retrieval tool integration
+### Phase 3: RAG Knowledge Base — done
+- [x] PostgreSQL + pgvector
+- [x] Document ingest, chunking, Gemini embeddings
+- [x] `retrieveKnowledgeBase` agent tool + RAG evals
+- [ ] Additional offline fixtures (NTF, Trafikverket, Seniorval)
 
-### Phase 4: REST API & Production
-- Assessment controller
-- Error handling & logging
-- OpenTelemetry tracing
-- CI pipeline with eval gates
+### Phase 4: Production — footholds done
+- [x] CI workflow with eval gate (`npm run verify:ci`)
+- [x] OpenTelemetry foothold
+- [x] Dockerfile + compose app health
+- [ ] CI live Gemini judges (needs `GOOGLE_API_KEY` secret)
+- [ ] Cloud deploy (see [docs/deploy-readiness.md](docs/deploy-readiness.md))
+- [ ] OTel against a real collector
 
 ## Contributing
 
@@ -229,7 +229,7 @@ ISC
 
 ---
 
-**Phase 0 Status**: ✅ Complete  
-**Test Coverage**: 91.66%  
-**Tests Passing**: 30/30  
-**Next Phase**: Weather Data Tools
+**Status**: Phases 0–4 local implementation complete on `main` @ `760e3f5`  
+**Tests**: 278 passed, 2 skipped (opt-in live/docker)  
+**Evals**: 31/31  
+**Remaining**: ops gates (CI secrets, deploy) and optional polish

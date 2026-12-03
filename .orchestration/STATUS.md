@@ -1,10 +1,10 @@
 # Orchestration Status — slippery-sweden
 
-**Generated**: 2026-12-02  
+**Generated**: 2026-12-03  
 **Repo**: `/Users/SNEELAME/Desktop/projects/personal/slippery-sweden`  
-**Git**: `orch/integration` @ `7c45d8e` (ingest HTTP wiring); tip verify **278/278** passed + **2** skipped opt-in live (56 files) + evals **31/31** + `verify:ci` + build + declare-deps); primary `main` @ `a90e1e3` left alone (**no push**). **Blocked on human (Sadish):** merge to `main`, `git push`, cloud deploy, CI/GitHub secrets for live Gemini judges — do not proceed without approval.  
+**Git**: `main` @ `760e3f5` is the source of truth; all orch WPs are merged and `main` == `origin/main` (pushed). Verified 2026-12-03 after `npm ci`: **278 passed + 2 skipped** opt-in live/docker, evals **31/31**, `verify:ci`, build, declare-deps all OK. **Remaining human gates (Sadish):** GitHub `GOOGLE_API_KEY` secret for live Gemini judges, optional Trafikverket key, cloud deploy.  
 **Remote**: `git@github.com:sadish-hub/slippery-sweden.git`  
-**Rules**: worktrees + dedicated branches per agent; integration branch only; **no merge to main / push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
+**Rules** (historical orchestration; now work directly on `main`, one task at a time); **no push / deploy without Sadish approval**; max **3** concurrent impl agents; TDD + evals; declare-dependencies enforced
 
 | Task | Agent | Branch | Status | Dependencies | Blockers | Verification |
 |------|-------|--------|--------|--------------|----------|--------------|
@@ -71,4 +71,4 @@
 
 ## Phase 0 verified verdict
 
-**LOCAL ORCH COMPLETE (pending human)** — Phase 0–4 local work packages **INTEGRATED** on `orch/integration` @ `7c45d8e` (tip verify **278/278** + 2 skipped opt-in live/docker, evals **31/31**, `verify:ci`, build OK, declare-deps OK). **Blocked on Sadish:** `main` merge, push, deploy, CI live-judge secrets. Optional polish (no blockers): extra offline fixtures for NTF/Trafikverket/Seniorval, `phase-1-plan.md` doc, README checkbox sync.
+**LOCAL ORCH COMPLETE; MERGED TO `main`** — Phase 0–4 work packages merged; `main` @ `760e3f5` (== `origin/main`) verified 2026-12-03: **278 passed + 2 skipped**, evals **31/31**, `verify:ci`, build, declare-deps OK. **Blocked on Sadish:** deploy, CI live-judge secrets. Optional polish (no blockers): extra offline fixtures for NTF/Trafikverket/Seniorval, `phase-1-plan.md` doc, README checkbox sync.
