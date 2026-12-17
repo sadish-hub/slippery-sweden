@@ -24,8 +24,7 @@ export { DOCUMENT_SCRAPER } from './document-scraper.factory';
     {
       provide: RAG_PG_POOL,
       useFactory: (config: ConfigService): Pool | null => {
-        const url =
-          config.get<string>('DATABASE_URL') ?? process.env.DATABASE_URL;
+        const url = config.get<string>('DATABASE_URL');
         if (!url) {
           return null;
         }
@@ -39,8 +38,7 @@ export { DOCUMENT_SCRAPER } from './document-scraper.factory';
         config: ConfigService,
         tracer?: Tracer,
       ): GeminiEmbeddingService | null => {
-        const apiKey =
-          config.get<string>('GOOGLE_API_KEY') ?? process.env.GOOGLE_API_KEY;
+        const apiKey = config.get<string>('GOOGLE_API_KEY');
         if (!apiKey) {
           return null;
         }

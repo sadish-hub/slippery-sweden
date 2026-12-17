@@ -60,8 +60,7 @@ export class AgentService {
     @Optional() knowledgeBaseRetrievalTool?: KnowledgeBaseRetrievalTool,
   ) {
     const modelName =
-      this.configService?.get<string>('GEMINI_MODEL') ||
-      process.env.GEMINI_MODEL ||
+      (this.configService ?? new ConfigService()).get<string>('GEMINI_MODEL') ||
       'gemini-3.8-flash';
     this.geocodingTool = geocodingTool ?? new GeocodingTool();
     this.weatherHistoryTool =

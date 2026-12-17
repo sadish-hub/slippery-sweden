@@ -35,7 +35,7 @@ export class KnowledgeBaseRetrievalTool {
   private readonly retrieval: RagRetrievalService | null;
 
   constructor(
-    @Optional() private readonly configService?: ConfigService,
+    @Optional() private readonly configService: ConfigService = new ConfigService(),
     @Optional() queryEmbedder?: QueryEmbedder,
     @Optional() vectorStore?: VectorStoreReader,
   ) {
@@ -71,9 +71,7 @@ export class KnowledgeBaseRetrievalTool {
   }
 
   private resolveSkipReason(): { reason: SkipReason; message: string } {
-    const apiKey =
-      this.configService?.get<string>('GOOGLE_API_KEY') ??
-      process.env.GOOGLE_API_KEY;
+    const apiKey = this.configService.get<string>('GOOGLE_API_KEY');
     if (!apiKey) {
       return {
         reason: 'missing_api_key',
@@ -81,9 +79,7 @@ export class KnowledgeBaseRetrievalTool {
           'GOOGLE_API_KEY is not set; knowledge-base retrieval skipped. Proceed with weather and general reasoning only.',
       };
     }
-    const databaseUrl =
-      this.configService?.get<string>('DATABASE_URL') ??
-      process.env.DATABASE_URL;
+    const databaseUrl = this.configService.get<string>('DATABASE_URL');
     if (!databaseUrl) {
       return {
         reason: 'missing_database_url',

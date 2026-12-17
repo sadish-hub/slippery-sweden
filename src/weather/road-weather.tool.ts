@@ -63,7 +63,7 @@ type TrafikverketJsonResponse = {
 @Injectable()
 export class RoadWeatherTool {
   constructor(
-    @Optional() private readonly configService?: ConfigService,
+    @Optional() private readonly configService: ConfigService = new ConfigService(),
     @Optional() @Inject(TRACER) private readonly tracer?: Tracer,
   ) {}
 
@@ -129,13 +129,9 @@ export class RoadWeatherTool {
   }
 
   private resolveApiKey(): string | undefined {
-    const fromConfig = this.configService?.get<string>('TRAFIKVERKET_API_KEY');
+    const fromConfig = this.configService.get<string>('TRAFIKVERKET_API_KEY');
     if (typeof fromConfig === 'string' && fromConfig.trim().length > 0) {
       return fromConfig.trim();
-    }
-    const fromEnv = process.env.TRAFIKVERKET_API_KEY;
-    if (typeof fromEnv === 'string' && fromEnv.trim().length > 0) {
-      return fromEnv.trim();
     }
     return undefined;
   }
