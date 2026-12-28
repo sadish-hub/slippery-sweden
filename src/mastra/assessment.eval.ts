@@ -1,10 +1,10 @@
 import 'reflect-metadata';
 import { setTimeout as delay } from 'node:timers/promises';
-import { Mastra } from '@mastra/core';
 import { NestFactory } from '@nestjs/core';
 import { AgentService, finalizeAssessment } from '../agent/agent.service';
 import { AppModule } from '../app.module';
 import { loadConfig } from '../common/config/app.config';
+import { MASTRA_AGENT_KEY, createAppMastra } from './app-mastra';
 import { cities, cityStartIntervalMs, passedJudges, type GeminiModel } from './eval.config';
 import {
   redact,
@@ -20,8 +20,9 @@ import { safetyScorer } from './scorers/safety.scorer';
 import { weatherEvidence } from './scorers/weather-evidence.scorer';
 
 function createEvalMastra(service: AgentService, model: GeminiModel) {
-  return new Mastra({
-    agents: { slipperiness: service.getAgent() },
+  return createAppMastra({
+    agent: service.getAgent(),
+    inMemory: true,
     scorers: { safety: safetyScorer(model) },
     logger: false,
   });
@@ -30,7 +31,7 @@ function createEvalMastra(service: AgentService, model: GeminiModel) {
 type EvalMastra = ReturnType<typeof createEvalMastra>;
 
 async function evaluateCity(mastra: EvalMastra, city: string, model: GeminiModel) {
-  const run = await runAssessment(mastra.getAgent('slipperiness'), city);
+  const run = await runAssessment(mastra.getAgent(MASTRA_AGENT_KEY), city);
   reportRun(city, model, run);
   if (!run.toolChecksPassed) return false;
 

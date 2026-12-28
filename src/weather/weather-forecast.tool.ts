@@ -1,6 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import { TRACER, tracedFetch } from '../common/observability';
-import type { Tracer } from '../common/observability/tracing.stub';
+import { Injectable } from '@nestjs/common';
 import {
   weatherForecastInputSchema,
   weatherForecastOutputSchema,
@@ -83,8 +81,6 @@ type SmhiForecastResponse = {
  */
 @Injectable()
 export class WeatherForecastTool {
-  constructor(@Optional() @Inject(TRACER) private readonly tracer?: Tracer) {}
-
   async execute(input: WeatherForecastInput): Promise<WeatherForecastOutput> {
     const validated = weatherForecastInputSchema.parse(input);
     // SNOW1gv1 rejects points with more than six decimal places (HTTP 404).
@@ -162,11 +158,7 @@ export class WeatherForecastTool {
 
   private async fetchJson<T>(url: string, label: string): Promise<T> {
     let response: Response;
-    const request = () => tracedFetch(url, undefined, {
-      tracer: this.tracer,
-      tool: 'fetchWeatherForecast',
-      label,
-    });
+    const request = () => fetch(url);
     try {
       response = await request();
       // Retry a transient outage once. Don't retry early if SMHI requested a longer pause.

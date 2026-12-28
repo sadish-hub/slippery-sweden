@@ -1,6 +1,6 @@
-# Observability (Phase 0 + Phase 4 foothold)
+# Observability
 
-Structured JSON logging (Phase 0) plus optional OpenTelemetry trace export (Phase 4 foothold).
+Structured JSON logging with `runId` correlation, plus Mastra traces for agent, model, and tool runs.
 
 ## Structured JSON logs
 
@@ -20,46 +20,44 @@ Structured JSON logging (Phase 0) plus optional OpenTelemetry trace export (Phas
 
 1. **HTTP** — `RunContextInterceptor` (global) binds AsyncLocalStorage for each request, sets response header `x-run-id`, and reuses an incoming `x-run-id` when present.
 2. **`AgentService.assess`** — reuses the request `runId` if already set; otherwise mints one so CLI / direct calls still correlate.
-3. **Tools** — `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, and `fetchRoadWeather` log `tool.start` / `tool.end` (with `durationMs` / error message) inside the same context. Payloads are not dumped; secrets never appear in fields.
+3. **Tools** — `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, `fetchRoadWeather`, and `retrieveKnowledgeBase` log `tool.start` / `tool.end` (with `durationMs` / error message) inside the same context. Payloads are not dumped; secrets never appear in fields.
 
 ## Redaction
 
 `redactSecrets` strips known secret keys (`GOOGLE_API_KEY`, `TRAFIKVERKET_API_KEY`, `apiKey`, tokens, passwords, …) and known secret substrings inside string values before a log line is written.
 
-## Tracing
+Mastra spans also pass through `SensitiveDataFilter`, which redacts common secret field names before export.
+
+## Mastra traces
+
+Production `assess()` runs through a Mastra instance (`src/mastra/app-mastra.ts`) configured with:
+
+- `@mastra/observability` `Observability`
+- `MastraStorageExporter` (local persistence, no Langfuse)
+- LibSQL storage at `MASTRA_STORAGE_URL` (default `file:./mastra.db`)
+
+Mastra records agent runs, model generations, and tool calls. Application JSON logs stay in place for HTTP / `runId` correlation.
 
 | Env | Behaviour |
 |-----|-----------|
-| `OTEL_ENABLED=false` (default) | `NoopTracer` — same as Phase 0 stub |
-| `NODE_ENV=test` | Always noop (no SDK registration) |
-| `OTEL_ENABLED=true` | `createTracer` uses `@opentelemetry/api`; `maybeInitOpenTelemetry` (in `main.ts`) registers `NodeTracerProvider` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` set | OTLP/HTTP trace export |
-| endpoint unset | `ConsoleSpanExporter` for local/dev |
+| default | LibSQL file `./mastra.db` in the process working directory |
+| `MASTRA_STORAGE_URL` | Override the LibSQL URL (use an absolute `file:` path if Studio runs from another cwd) |
+| `NODE_ENV=test` | In-memory storage so unit tests do not write `mastra.db` |
 
-`TRACER` still exposes the same span API (`startSpan`, `setAttributes`, `end`). Span-like fields (`tool`, `durationMs`, `event`) also ride on JSON logs.
+`mastra.db` is gitignored. Do not commit it.
 
-### Tool outbound HTTP (`tool.http`)
+### Enable and inspect traces locally
 
-Agent tools that call external HTTP APIs use `tracedFetch` (`src/common/observability/traced-fetch.ts`) with the module-provided `TRACER`:
+Tracing is on whenever the Nest app boots outside `NODE_ENV=test`. No extra flag is required.
 
-| Span name | Attributes |
-|-----------|------------|
-| `tool.http` | `tool`, optional `label`, `http.method`, `http.url.host`, `http.status_code`, `durationMs`, `error` on failure |
+1. Start the Nest app (`make start-dev`) and call `POST /assess` so a run is recorded.
+2. Confirm LibSQL created `mastra.db` in the process working directory (gitignored).
+3. Mastra Studio is the documented UI for those traces. `mastra studio` connects to a Mastra server (default `http://localhost:4111`). This Nest app does not start that Mastra HTTP server, so Studio is not bundled into `make start-dev`. To use Studio, run a Mastra server that shares the same `MASTRA_STORAGE_URL`, then open Observability.
 
-Covered tools: `geocodeLocation`, `fetchWeatherHistory`, `fetchWeatherForecast`, `fetchRoadWeather`, `ragIngest` (document-scraper HTTP). In `NODE_ENV=test` spans are noop (same as other tracing).
+If another process reads the database from a different working directory, set `MASTRA_STORAGE_URL` to an absolute path such as `file:/absolute/path/to/slippery-sweden/mastra.db`.
 
-### Tool embeddings (`tool.embedding`)
-
-RAG paths that call Gemini embeddings use `tracedEmbed` (`src/common/observability/traced-embed.ts`):
-
-| Span name | Attributes |
-|-----------|------------|
-| `tool.embedding` | `tool`, optional `label`, `embedding.model`, `durationMs`, `error` on failure |
-
-Covered: `retrieveKnowledgeBase` (`gemini.embedQuery`), ingest pipeline (`gemini.embedDocument`).
-
-Optional env (see `.env.example`): `OTEL_SERVICE_NAME` (default `slippery-sweden`).
+DuckDB / ClickHouse are not required for this local trace path. Studio metrics dashboards that need a dedicated observability store are out of scope here.
 
 ## Module wiring
 
-`ObservabilityModule` is `@Global()`, imported from `AppModule`, exports `AppLoggerService` + `TRACER`, and registers `RunContextInterceptor` via `APP_INTERCEPTOR`.
+`ObservabilityModule` is `@Global()`, imported from `AppModule`, exports `AppLoggerService`, and registers `RunContextInterceptor` via `APP_INTERCEPTOR`. `AgentModule` builds the Mastra instance and binds it to `AgentService`.

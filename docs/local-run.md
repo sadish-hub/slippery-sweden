@@ -32,7 +32,7 @@ Edit `.env`. Do not commit it.
 | `TRAFIKVERKET_API_KEY` | No | Road weather is skipped (`not_configured`) when unset |
 | `DATABASE_URL` | For RAG against Postgres | See [Docker / pgvector](#6-docker-and-pgvector) |
 | `LOG_LEVEL` | No | `debug` / `info` / `warn` / `error` |
-| `OTEL_ENABLED` | No | Default off; see [observability.md](./observability.md) |
+| `MASTRA_STORAGE_URL` | No | LibSQL URL for local Mastra traces. Default `file:./mastra.db`. See [observability.md](./observability.md) |
 
 `src/main.ts` validates config **before** Nest finishes bootstrapping. Nest `ConfigModule` reads `.env` later, so the process environment must already include `GOOGLE_API_KEY` for a normal start. `make start` and `make start-dev` source `.env` for you. Plain `npm start` / `npm run start:dev` do not, unless you export the variables yourself.
 

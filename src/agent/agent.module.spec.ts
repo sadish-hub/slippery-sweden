@@ -1,34 +1,10 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { loadConfig } from '../common/config/app.config';
 import { ObservabilityModule } from '../common/observability';
 import { AgentModule } from './agent.module';
 import { AgentService } from './agent.service';
-
-vi.mock('@mastra/core/agent', () => ({
-  Agent: class MockAgent {
-    id: string;
-    name: string;
-    model: string;
-    instructions: string;
-    tools: unknown;
-
-    constructor(config: {
-      id: string;
-      name: string;
-      model: string;
-      instructions: string;
-      tools: unknown;
-    }) {
-      this.id = config.id;
-      this.name = config.name;
-      this.model = config.model;
-      this.instructions = config.instructions;
-      this.tools = config.tools;
-    }
-  },
-}));
 
 /** Nest TestingModule cold-start is slow under parallel load / @mastra/evals; keep assertions strict. */
 const NEST_DI_TIMEOUT_MS = 20_000;
@@ -95,64 +71,58 @@ describe('AgentModule DI', () => {
 
   it(
     'registers fetchWeatherHistory on the agent via WeatherHistoryTool DI',
-    () => {
+    async () => {
       const agentService = moduleRef.get(AgentService);
-      const agent = agentService.getAgent();
+      const tools = await agentService.getAgent().listTools();
 
-      expect(agent.tools).toHaveProperty('fetchWeatherHistory');
-      expect(
-        typeof (
-          agent.tools as { fetchWeatherHistory: { execute: unknown } }
-        ).fetchWeatherHistory.execute,
-      ).toBe('function');
+      expect(tools).toHaveProperty('fetchWeatherHistory');
+      expect(typeof tools.fetchWeatherHistory.execute).toBe('function');
     },
     NEST_DI_TIMEOUT_MS,
   );
 
   it(
     'registers fetchWeatherForecast on the agent via WeatherForecastTool DI',
-    () => {
+    async () => {
       const agentService = moduleRef.get(AgentService);
-      const agent = agentService.getAgent();
+      const tools = await agentService.getAgent().listTools();
 
-      expect(agent.tools).toHaveProperty('fetchWeatherForecast');
-      expect(
-        typeof (
-          agent.tools as { fetchWeatherForecast: { execute: unknown } }
-        ).fetchWeatherForecast.execute,
-      ).toBe('function');
+      expect(tools).toHaveProperty('fetchWeatherForecast');
+      expect(typeof tools.fetchWeatherForecast.execute).toBe('function');
     },
     NEST_DI_TIMEOUT_MS,
   );
 
   it(
     'registers retrieveKnowledgeBase on the agent via KnowledgeBaseRetrievalTool DI',
-    () => {
+    async () => {
       const agentService = moduleRef.get(AgentService);
-      const agent = agentService.getAgent();
+      const tools = await agentService.getAgent().listTools();
 
-      expect(agent.tools).toHaveProperty('retrieveKnowledgeBase');
-      expect(
-        typeof (
-          agent.tools as { retrieveKnowledgeBase: { execute: unknown } }
-        ).retrieveKnowledgeBase.execute,
-      ).toBe('function');
+      expect(tools).toHaveProperty('retrieveKnowledgeBase');
+      expect(typeof tools.retrieveKnowledgeBase.execute).toBe('function');
     },
     NEST_DI_TIMEOUT_MS,
   );
 
   it(
     'registers fetchRoadWeather on the agent via RoadWeatherTool DI',
+    async () => {
+      const agentService = moduleRef.get(AgentService);
+      const tools = await agentService.getAgent().listTools();
+
+      expect(tools).toHaveProperty('fetchRoadWeather');
+      expect(typeof tools.fetchRoadWeather.execute).toBe('function');
+    },
+    NEST_DI_TIMEOUT_MS,
+  );
+
+  it(
+    'binds a Mastra instance with observability for production assess()',
     () => {
       const agentService = moduleRef.get(AgentService);
-      const agent = agentService.getAgent();
-
-      expect(agent.tools).toHaveProperty('fetchRoadWeather');
-      expect(
-        typeof (
-          agent.tools as { fetchRoadWeather: { execute: unknown } }
-        ).fetchRoadWeather.execute,
-      ).toBe('function');
+      expect(agentService.getMastra()).toBeDefined();
+      expect(agentService.getMastra()?.getStorage()).toBeDefined();
     },
     NEST_DI_TIMEOUT_MS,
   );

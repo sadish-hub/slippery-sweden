@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tracer } from '../common/observability/tracing.stub';
 import {
   createDocumentScraper,
   isLiveIngestHttpEnabled,
@@ -90,16 +89,5 @@ describe('createDocumentScraper', () => {
       fixtures: {},
     });
     await expect(scraper.fetchDocument('ntf')).rejects.toThrow(/offline/);
-  });
-
-  it('accepts optional tracer without changing offline path', async () => {
-    const tracer: Tracer = { startSpan: () => ({ setAttributes() {}, end() {} }) };
-    const scraper = createDocumentScraper({
-      liveHttp: false,
-      tracer,
-      fixtures: { '1177': fixture1177 },
-    });
-    const doc = await scraper.fetchDocument('1177');
-    expect(doc.sourceId).toBe('1177');
   });
 });

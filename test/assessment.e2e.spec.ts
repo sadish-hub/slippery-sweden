@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { AgentService } from '../src/agent/agent.service';
+import { MASTRA } from '../src/agent/agent.module';
 import type { AssessmentResponse } from '../src/common/schemas';
 
 const fixtureAssessment: AssessmentResponse = {
@@ -48,6 +49,8 @@ describe('AssessmentController (e2e)', () => {
         assessStructured,
         assess,
       })
+      .overrideProvider(MASTRA)
+      .useValue({})
       .compile();
 
     app = moduleRef.createNestApplication();

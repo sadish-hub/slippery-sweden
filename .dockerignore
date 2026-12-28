@@ -12,3 +12,5 @@ agent-transcripts
 **/*.spec.ts
 test
 vitest.config.ts
+mastra.db
+mastra.db-*

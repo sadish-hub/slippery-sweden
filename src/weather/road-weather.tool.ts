@@ -1,6 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import { TRACER, tracedFetch } from '../common/observability';
-import type { Tracer } from '../common/observability/tracing.stub';
+import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   roadWeatherInputSchema,
@@ -64,7 +62,6 @@ type TrafikverketJsonResponse = {
 export class RoadWeatherTool {
   constructor(
     @Optional() private readonly configService: ConfigService = new ConfigService(),
-    @Optional() @Inject(TRACER) private readonly tracer?: Tracer,
   ) {}
 
   async execute(input: RoadWeatherInput): Promise<RoadWeatherOutput> {
@@ -198,19 +195,11 @@ export class RoadWeatherTool {
   private async postXml(body: string): Promise<TrafikverketJsonResponse> {
     let response: Response;
     try {
-      response = await tracedFetch(
-        TRAFIKVERKET_DATA_URL,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/xml' },
-          body,
-        },
-        {
-          tracer: this.tracer,
-          tool: 'fetchRoadWeather',
-          label: 'WeatherMeasurePoint',
-        },
-      );
+      response = await fetch(TRAFIKVERKET_DATA_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/xml' },
+        body,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(

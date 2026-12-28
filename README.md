@@ -14,7 +14,7 @@ A learning project exploring agentic AI with evaluations in a real-world context
 - **`POST /assess`** — structured slipperiness assessment for a Swedish place name
 - **RAG foothold** — PostgreSQL + pgvector, ingest, embeddings, `retrieveKnowledgeBase`
 - **Live Mastra evaluations** — real agent, tool checks, weather evidence, safety and faithfulness judges
-- **Observability** — structured JSON logs with shared `runId` (HTTP → assess → tools); secret redaction; OpenTelemetry foothold (see [docs/observability.md](docs/observability.md))
+- **Observability** — structured JSON logs with shared `runId` (HTTP → assess → tools); secret redaction; Mastra traces stored locally (see [docs/observability.md](docs/observability.md))
 - **Test-Driven Development** with Vitest unit/e2e coverage
 
 ### Tech Stack
@@ -188,11 +188,10 @@ The agent has a Swedish persona with:
 ### Phase 4: Production — footholds done
 
 - [x] Offline CI (`npm run verify:ci`) and a separate manual live-evals job on `main`
-- [x] OpenTelemetry foothold
+- [x] Mastra observability with local LibSQL traces
 - [x] Dockerfile + compose app health
 - [ ] Configure and verify the live job with the `GOOGLE_API_KEY` secret
 - [ ] Cloud deploy (see [docs/deploy-readiness.md](docs/deploy-readiness.md))
-- [ ] OTel against a real collector
 
 ## Contributing
 

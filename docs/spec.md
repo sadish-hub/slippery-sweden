@@ -500,7 +500,7 @@ A lightweight **safety guardrail** runs after agent produces output. It does NOT
 
 ### Observability
 - **Logging**: Structured JSON logs (Pino or Winston)
-- **Tracing**: OpenTelemetry tracing for agent tool calls and external API requests
+- **Tracing**: Mastra observability traces for agent, model, and tool runs
 - **Metrics**: Prometheus metrics for eval pass rates, API latency, guardrail activation rate
 
 ---

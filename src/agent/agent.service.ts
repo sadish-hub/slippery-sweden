@@ -1,6 +1,8 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
+import { MASTRA_AGENT_KEY } from '../mastra/app-mastra';
 import { AppLoggerService } from '../common/observability/app-logger.service';
 import {
   createRunId,
@@ -62,6 +64,7 @@ export function finalizeAssessment(result: unknown): AssessmentResponse {
 @Injectable()
 export class AgentService {
   private agent: Agent;
+  private mastra?: Mastra;
   private geocodingTool: GeocodingTool;
   private weatherHistoryTool: WeatherHistoryTool;
   private weatherForecastTool: WeatherForecastTool;
@@ -196,7 +199,18 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
     });
   }
 
+  bindMastra(mastra: Mastra): void {
+    this.mastra = mastra;
+  }
+
+  getMastra(): Mastra | undefined {
+    return this.mastra;
+  }
+
   getAgent(): Agent {
+    if (this.mastra) {
+      return this.mastra.getAgent(MASTRA_AGENT_KEY);
+    }
     return this.agent;
   }
 
@@ -243,7 +257,10 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
       locationName,
     });
     try {
-      const result = await this.agent.generate(assessmentPrompt(locationName), assessmentOptions);
+      const result = await this.getAgent().generate(
+        assessmentPrompt(locationName),
+        assessmentOptions,
+      );
       const assessment = finalizeAssessment(result);
       this.logger?.info('assess.end', {
         event: 'end',

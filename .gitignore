@@ -26,6 +26,10 @@ coverage/
 *.log
 npm-debug.log*
 
+# Local Mastra LibSQL traces
+mastra.db
+mastra.db-*
+
 # OS
 .DS_Store
 Thumbs.db

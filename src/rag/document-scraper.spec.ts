@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Span, Tracer } from '../common/observability/tracing.stub';
 import { FixtureDocumentScraper, HttpDocumentScraper } from './document-scraper';
 
 describe('FixtureDocumentScraper', () => {
@@ -29,32 +28,15 @@ describe('HttpDocumentScraper', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('uses tracedFetch with ragIngest tool and source label', async () => {
+  it('fetches catalog HTML over HTTP', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
       new Response('<html><body>test</body></html>', { status: 200 }),
     );
 
-    const spans: Array<{ name: string; attrs: Record<string, unknown> }> = [];
-    const tracer: Tracer = {
-      startSpan(name, attributes) {
-        const record = { name, attrs: { ...(attributes ?? {}) } };
-        spans.push(record);
-        const span: Span = {
-          setAttributes(attrs) {
-            Object.assign(record.attrs, attrs);
-          },
-          end() {},
-        };
-        return span;
-      },
-    };
-
-    const scraper = new HttpDocumentScraper(tracer);
+    const scraper = new HttpDocumentScraper();
     const doc = await scraper.fetchDocument('ntf');
 
     expect(doc.html).toContain('test');
-    expect(spans[0]?.name).toBe('tool.http');
-    expect(spans[0]?.attrs.tool).toBe('ragIngest');
-    expect(spans[0]?.attrs.label).toBe('document-scraper.ntf');
+    expect(globalThis.fetch).toHaveBeenCalled();
   });
 });

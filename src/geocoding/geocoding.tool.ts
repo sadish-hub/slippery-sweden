@@ -1,6 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import { TRACER, tracedFetch } from '../common/observability';
-import type { Tracer } from '../common/observability/tracing.stub';
+import { Injectable } from '@nestjs/common';
 import {
   geocodingInputSchema,
   type GeocodingInput,
@@ -16,8 +14,6 @@ export {
 
 @Injectable()
 export class GeocodingTool {
-  constructor(@Optional() @Inject(TRACER) private readonly tracer?: Tracer) {}
-
   private lastRequestTime = 0;
   private readonly MIN_INTERVAL_MS = 1000; // Nominatim: max 1 req/sec
 
@@ -40,15 +36,11 @@ export class GeocodingTool {
     url.searchParams.set('limit', '1');
     url.searchParams.set('countrycodes', 'se'); // Restrict to Sweden
 
-    const response = await tracedFetch(
-      url.toString(),
-      {
-        headers: {
-          'User-Agent': 'Swedish-Slipperiness-Predictor/0.1 (learning project)',
-        },
+    const response = await fetch(url.toString(), {
+      headers: {
+        'User-Agent': 'Swedish-Slipperiness-Predictor/0.1 (learning project)',
       },
-      { tracer: this.tracer, tool: 'geocodeLocation', label: 'nominatim.search' },
-    );
+    });
 
     if (!response.ok) {
       throw new Error(`Nominatim API error: ${response.status} ${response.statusText}`);

@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Tracer } from '../common/observability/tracing.stub';
 import {
   FixtureDocumentScraper,
   HttpDocumentScraper,
@@ -30,7 +29,6 @@ export function loadDefaultIngestFixtures(): Partial<
 
 export interface CreateDocumentScraperOptions {
   liveHttp: boolean;
-  tracer?: Tracer;
   fixtures?: Partial<Record<KnowledgeSourceId, string>>;
 }
 
@@ -64,9 +62,7 @@ export function createDocumentScraper(
 ): DocumentScraper {
   const fixtures = options.fixtures ?? loadDefaultIngestFixtures();
   const fixture = new FixtureDocumentScraper(fixtures);
-  const http = options.liveHttp
-    ? new HttpDocumentScraper(options.tracer)
-    : null;
+  const http = options.liveHttp ? new HttpDocumentScraper() : null;
   return new ResilientDocumentScraper(http, fixture);
 }
 

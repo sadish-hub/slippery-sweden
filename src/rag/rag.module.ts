@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
-import { TRACER } from '../common/observability';
-import type { Tracer } from '../common/observability/tracing.stub';
 import type { DocumentScraper } from './document-scraper';
 import {
   createDocumentScraper,
@@ -34,17 +32,14 @@ export { DOCUMENT_SCRAPER } from './document-scraper.factory';
     },
     {
       provide: GeminiEmbeddingService,
-      useFactory: (
-        config: ConfigService,
-        tracer?: Tracer,
-      ): GeminiEmbeddingService | null => {
+      useFactory: (config: ConfigService): GeminiEmbeddingService | null => {
         const apiKey = config.get<string>('GOOGLE_API_KEY');
         if (!apiKey) {
           return null;
         }
-        return new GeminiEmbeddingService(apiKey, undefined, undefined, tracer);
+        return new GeminiEmbeddingService(apiKey);
       },
-      inject: [ConfigService, { token: TRACER, optional: true }],
+      inject: [ConfigService],
     },
     {
       provide: PgVectorStore,
@@ -72,12 +67,10 @@ export { DOCUMENT_SCRAPER } from './document-scraper.factory';
     },
     {
       provide: DOCUMENT_SCRAPER,
-      useFactory: (tracer?: Tracer) =>
+      useFactory: () =>
         createDocumentScraper({
           liveHttp: isLiveIngestHttpEnabled(),
-          tracer,
         }),
-      inject: [{ token: TRACER, optional: true }],
     },
     {
       provide: IngestionService,
