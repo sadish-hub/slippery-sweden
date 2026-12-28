@@ -30,7 +30,7 @@ Mastra spans also pass through `SensitiveDataFilter`, which redacts common secre
 
 ## Mastra traces
 
-Production `assess()` runs through a Mastra instance (`src/mastra/app-mastra.ts`) configured with:
+Production `assess()` runs through a Mastra instance (`src/agent/app-mastra.ts`) configured with:
 
 - `@mastra/observability` `Observability`
 - `MastraStorageExporter` (local persistence, no Langfuse)

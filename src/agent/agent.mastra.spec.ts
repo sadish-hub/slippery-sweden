@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AgentService } from './agent.service';
-import { MASTRA_AGENT_KEY, createAppMastra } from '../mastra/app-mastra';
+import { MASTRA_AGENT_KEY, createAppMastra } from './app-mastra';
 
 describe('AgentService Mastra binding', () => {
   it('routes generate through the Mastra-registered agent after bindMastra', () => {

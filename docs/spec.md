@@ -400,6 +400,7 @@ src/
   agent/
     agent.module.ts             # Agent module (Mastra integration)
     agent.service.ts            # Agent orchestration
+    app-mastra.ts               # Shared Mastra factory for assess() and evals
     agent.config.ts             # Agent & model config
     tools/
       geocoding.tool.ts
@@ -434,7 +435,7 @@ src/
       app.config.ts             # Env var config
       secrets.config.ts         # API keys management
   
-  mastra/
+  evals/
     assessment.eval.ts          # Live evaluation flow and CLI
     run-assessment.ts           # Single agent run and captured tool results
     eval.config.ts              # Cities, pacing and score thresholds

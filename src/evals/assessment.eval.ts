@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { AgentService, finalizeAssessment } from '../agent/agent.service';
 import { AppModule } from '../app.module';
 import { loadConfig } from '../common/config/app.config';
-import { MASTRA_AGENT_KEY, createAppMastra } from './app-mastra';
+import { MASTRA_AGENT_KEY, createAppMastra } from '../agent/app-mastra';
 import { cities, cityStartIntervalMs, passedJudges, type GeminiModel } from './eval.config';
 import {
   redact,

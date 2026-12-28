@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GeocodingModule } from '../geocoding/geocoding.module';
-import { createAppMastra } from '../mastra/app-mastra';
+import { createAppMastra } from './app-mastra';
 import { RagModule } from '../rag/rag.module';
 import { WeatherModule } from '../weather';
 import { AgentService } from './agent.service';

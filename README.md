@@ -112,11 +112,11 @@ slippery-sweden/
 │   ├── main.ts                    # Boot; validates env before listen
 │   ├── app.controller.ts          # GET /health
 │   ├── assessment/                # POST /assess
-│   ├── agent/                     # Mastra agent, guardrails
+│   ├── agent/                     # Mastra agent, shared factory, guardrails
 │   ├── geocoding/                 # Nominatim tool
 │   ├── weather/                   # SMHI + Trafikverket tools
 │   ├── rag/                       # Ingest, embeddings, pgvector
-│   ├── mastra/                    # Live evaluation entry point and scorers
+│   ├── evals/                     # Live evaluation entry point and scorers
 │   └── common/                    # Config, schemas, observability
 ├── test/                          # E2E and fixtures
 ├── db/init/                       # pgvector schema

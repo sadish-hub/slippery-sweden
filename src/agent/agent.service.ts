@@ -2,7 +2,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Mastra } from '@mastra/core';
 import { Agent } from '@mastra/core/agent';
-import { MASTRA_AGENT_KEY } from '../mastra/app-mastra';
+import { MASTRA_AGENT_KEY } from './app-mastra';
 import { AppLoggerService } from '../common/observability/app-logger.service';
 import {
   createRunId,

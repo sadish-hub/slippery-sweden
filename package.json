@@ -14,7 +14,7 @@
     "test:docker-rag-e2e": "DOCKER_RAG_E2E=1 vitest run test/docker-rag-e2e.spec.ts",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "evals": "node --env-file-if-exists=.env -r ts-node/register src/mastra/assessment.eval.ts",
+    "evals": "node --env-file-if-exists=.env -r ts-node/register src/evals/assessment.eval.ts",
     "verify:ci": "npm test && node .cursor/hooks/check-declared-deps.mjs --root . && npm run build",
     "lint": "eslint \"{src,test}/**/*.ts\""
   },
