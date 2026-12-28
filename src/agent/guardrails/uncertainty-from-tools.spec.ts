@@ -3,6 +3,19 @@ import { toToolErrorEnvelope } from './tool-error-envelope';
 import { uncertaintyFlagsFromToolResults } from './uncertainty-from-tools';
 
 describe('uncertaintyFlagsFromToolResults', () => {
+  it('reads the error envelope inside a native Mastra tool-result chunk', () => {
+    const flags = uncertaintyFlagsFromToolResults({
+      toolResults: [{
+        type: 'tool-result',
+        payload: {
+          toolName: 'fetchWeatherForecast',
+          result: toToolErrorEnvelope('fetchWeatherForecast', new Error('SMHI 404')),
+        },
+      }],
+    });
+    expect(flags.weatherFailed).toBe(true);
+  });
+
   it('flags geocode failure from tool error envelopes', () => {
     const flags = uncertaintyFlagsFromToolResults({
       toolResults: [

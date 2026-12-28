@@ -2,11 +2,7 @@
 
 A learning project exploring agentic AI with evaluations in a real-world context: predicting winter road and sidewalk conditions in Sweden.
 
-## Status: Phases 0–4 implemented locally ✅
-
-Phases 0–4 are implemented on `main` (see [Phase Status](#phase-status)). Phase 0 foundation details:
-
-### What's Implemented
+## What's Implemented
 
 - **NestJS Project Structure** with TypeScript strict mode
 - **Mastra Agent Integration** with Google Gemini model
@@ -14,7 +10,10 @@ Phases 0–4 are implemented on `main` (see [Phase Status](#phase-status)). Phas
   - Rate-limited (1 req/sec as per Nominatim guidelines)
   - Restricted to Swedish locations
   - Proper User-Agent header
-- **Evaluation Harness** with 5 hand-labeled test cases
+- **Weather tools** — SMHI history/forecasts; Trafikverket road weather when `TRAFIKVERKET_API_KEY` is set
+- **`POST /assess`** — structured slipperiness assessment for a Swedish place name
+- **RAG foothold** — PostgreSQL + pgvector, ingest, embeddings, `retrieveKnowledgeBase`
+- **Live Mastra evaluations** — real agent, tool checks, weather evidence, safety and faithfulness judges
 - **Observability** — structured JSON logs with shared `runId` (HTTP → assess → tools); secret redaction; OpenTelemetry foothold (see [docs/observability.md](docs/observability.md))
 - **Test-Driven Development** with Vitest unit/e2e coverage
 
@@ -22,36 +21,41 @@ Phases 0–4 are implemented on `main` (see [Phase Status](#phase-status)). Phas
 
 - **Framework**: NestJS (TypeScript)
 - **Agent Framework**: Mastra (`@mastra/core`)
-- **AI Model**: Google Gemini (configurable via `GEMINI_MODEL` env var)
+- **AI Model**: Google Gemini (configurable via `GEMINI_MODEL`; code default `gemini-3.8-flash`)
 - **Testing**: Vitest with coverage reporting
 - **Geocoding API**: Nominatim (OpenStreetMap)
+- **Weather**: SMHI; optional Trafikverket
+- **Vector store**: PostgreSQL + pgvector (Docker)
 
 ## Setup
 
+Full local checklist (health, assess curl, tests, evals, Docker, troubleshooting): **[docs/local-run.md](docs/local-run.md)**.
+
 ### Prerequisites
 
-- Node.js 20+ and npm
-- Google API key for Gemini (optional for Phase 0 - tests use mocks)
+- Node.js 22.13+ and npm (CI and the Docker image use Node 22)
+- `make`
+- Google API key for Gemini — required for the server and live evals; unnecessary for unit tests
 - Docker (optional until RAG) for local PostgreSQL + pgvector
 
 ### Installation
 
 ```bash
-# Install dependencies
-npm install
-
-# Copy environment template
-cp .env.example .env
-
-# Edit .env and add your GOOGLE_API_KEY (optional for Phase 0)
+make setup
+# npm ci (or npm install); copies .env.example -> .env if .env is missing
 ```
+
+Edit `.env` and set `GOOGLE_API_KEY` before `make start` / `make start-dev`. Do not commit `.env`.
+
+`make help` lists Makefile targets.
 
 ### Local PostgreSQL + pgvector
 
 Used by the Phase 3 RAG pipeline (ingest, embeddings, retrieval). See [docs/pgvector.md](docs/pgvector.md).
 
 ```bash
-docker compose up -d
+docker compose up -d postgres
+# or full stack (app + postgres): make docker-up
 # DATABASE_URL is documented in .env.example
 ```
 
@@ -63,132 +67,99 @@ Create a `.env` file based on `.env.example`:
 NODE_ENV=development
 PORT=3000
 GEMINI_MODEL=gemini-3.8-flash
-GOOGLE_API_KEY=your_google_api_key_here  # Optional for Phase 0
+GOOGLE_API_KEY=your_google_api_key_here
+# TRAFIKVERKET_API_KEY=your_trafikverket_key
 LOG_LEVEL=info
-DATABASE_URL=postgresql://app_user:dev_password@localhost:5432/slippery_sweden  # docker compose
+DATABASE_URL=postgresql://app_user:dev_password@localhost:5432/slippery_sweden
 ```
+
+`GEMINI_MODEL` is configurable. The app default and `.env.example` use `gemini-3.8-flash`. Other ids noted in this repo include `gemini-3.6-flash` and `gemini-4-hydrogen` (see [docs/open-questions.md](docs/open-questions.md) and [docs/local-run.md](docs/local-run.md)). Restart after changing the model.
+
+`src/main.ts` validates config before Nest loads `.env`. Use `make start` / `make start-dev` so `.env` is sourced into the process environment.
 
 ## Development
 
 ```bash
-# Run tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Run tests with coverage
-npm run test:cov
-
-# Build the project
-npm run build
-
-# Start (requires .env with GOOGLE_API_KEY)
-npm start
+make start-dev    # npm run start:dev, .env loaded
+make start        # build if needed, then npm start, .env loaded
+make health       # GET /health
+make test         # npm test
+make test-cov
+make evals        # live Gemini agent and judges (billable)
+make build
+make lint
 ```
+
+Live check (server already running):
+
+```bash
+curl -sS http://127.0.0.1:3000/health
+
+curl -sS -X POST http://127.0.0.1:3000/assess \
+  -H 'Content-Type: application/json' \
+  -d '{"locationName":"Stockholm"}'
+```
+
+`POST /assess` returns **201** with a structured assessment and `runId`. Upstream Gemini failures become HTTP **503** (`Assessment service temporarily unavailable`). Details: [docs/local-run.md](docs/local-run.md).
+
+npm equivalents still work (`npm test`, `npm run start:dev`, `npm run evals`). Prefer Make so `.env` is loaded for boot.
 
 ## Project Structure
 
 ```
-swedish-slipperiness-predictor/
+slippery-sweden/
 ├── src/
-│   ├── agent/
-│   │   ├── agent.service.ts       # Mastra agent with Gemini
-│   │   └── agent.service.spec.ts
-│   ├── common/
-│   │   └── observability/         # JSON logger, runId context, redaction
-│   ├── geocoding/
-│   │   ├── geocoding.tool.ts      # Nominatim geocoding tool
-│   │   └── geocoding.tool.spec.ts
-│   └── evals/
-│       ├── evals.service.ts       # Evaluation harness
-│       └── evals.service.spec.ts
-├── test/
-│   ├── geocoding.e2e.spec.ts      # E2E tests for geocoding
-│   ├── agent.e2e.spec.ts          # E2E tests for agent
-│   └── phase0-geocoding.json      # Hand-labeled test cases
+│   ├── main.ts                    # Boot; validates env before listen
+│   ├── app.controller.ts          # GET /health
+│   ├── assessment/                # POST /assess
+│   ├── agent/                     # Mastra agent, guardrails
+│   ├── geocoding/                 # Nominatim tool
+│   ├── weather/                   # SMHI + Trafikverket tools
+│   ├── rag/                       # Ingest, embeddings, pgvector
+│   ├── mastra/                    # Live evaluation entry point and scorers
+│   └── common/                    # Config, schemas, observability
+├── test/                          # E2E and fixtures
+├── db/init/                       # pgvector schema
 ├── docs/
-│   ├── spec.md                    # Project specification
-│   ├── observability.md           # Structured logs / runId troubleshooting
-│   ├── open-questions.md          # Decisions & rationale
+│   ├── local-run.md               # Local setup, run, verify
+│   ├── spec.md
+│   ├── evals.md
+│   ├── pgvector.md
+│   ├── observability.md
 │   └── plans/
-│       └── phase-0-plan.md        # This phase's implementation plan
-└── README.md                      # This file
+├── Makefile
+├── docker-compose.yml
+├── Dockerfile
+└── README.md
 ```
 
 ## Testing
 
-The project uses Test-Driven Development (TDD) throughout:
+The project uses Test-Driven Development (TDD). **`make test` / `npm test` mock Gemini and external APIs.** They do not prove a live key or model id.
 
 ### Unit Tests
-- Input validation
-- Error handling
-- Output structure validation
-- Coordinate bounds checking
+
+- Input validation, error handling, schemas, tools, RAG, guardrails
 
 ### E2E Tests (Mocked)
-- Full agent workflow with tool calling
-- Rate limiting verification
-- API request format validation
 
-### Evaluation Tests
-- 5 hand-labeled Swedish locations
-- Coordinate range validation
-- Distance-based accuracy scoring
-- Coverage tracking
+- HTTP `/health` and `/assess`
+- Agent workflow with tool calling
 
-### Current Test Results
+Two suites stay skipped unless opted in: live ingest HTTP (`LIVE_INGEST_HTTP`) and Docker RAG e2e (`DOCKER_RAG_E2E`).
 
-```
-Test Files:  5 passed (5)
-Tests:       30 passed (30)
-Coverage:    91.66% statements
-             70.27% branches
-             100% functions
-             91.54% lines
-```
-
-## Evaluation Harness
-
-### Custom geocoding evals (`EvalsService`)
-
-The eval harness validates geocoding accuracy against known Swedish locations:
-
-1. **Stockholm** - Capital city
-2. **Nacka, Stockholm** - Suburb
-3. **Göteborg** - Second largest city
-4. **Malmö** - Southern city
-5. **Kiruna** - Northern city
-
-Scoring:
-- Perfect score (1.0) if within 1km of expected center
-- Linear decay to 0.5 at 10km
-- Tests pass if score ≥ 0.9 and coordinates within expected range
-
-### Mastra org-ready evals (`@mastra/evals`)
-
-Thin adapter: `src/evals/mastra-evals.harness.ts` — parallel to Nest `EvalsService`:
-
-- **Keyword-coverage** via `createKeywordCoverageScorer` from `@mastra/evals`
-- **Phase 0 geocoding fixtures** via Mastra `createScorer` range check over
-  `test/phase0-geocoding.json` (`runMastraPhase0GeocodingEvals`)
-- Offline `scorer.run` paths — no live Gemini / Nominatim in unit tests
-- `runEvals` wrapper available for live agents
+## Live Mastra evaluations
 
 ```bash
-# Custom EvalsService + Mastra harness (mocked fixtures)
-npm run evals
+npm run evals  # or make evals
 ```
 
-**Phase 2 humour / Swedish-saying LLM-judge foothold:**
-`src/evals/humour-judge.scorers.ts` + `src/evals/datasets/humour-swedish-saying.json`
-(`createScorer` with mocked `mockAnalyze` in CI). Criteria summary:
-`docs/evaluation-strategy.md` (canonical detail in `docs/evals.md`).
-Prebuilt judges (`createFaithfulnessScorer`, …) remain available beside these.
+This runs the application's Gemini agent for Stockholm and Kiruna using live Nominatim and SMHI data. Each city must pass tool checks, evidence checks and both model-based scores. These calls can incur charges. See [how to run and read the scores](docs/evals.md). `npm run verify:ci` checks code only; a green build says nothing about live agent quality.
 
 ## Agent Persona
 
 The agent has a Swedish persona with:
+
 - Practical and safety-focused approach
 - Light humor about winter challenges
 - Occasional Swedish proverbs (e.g., "Det finns inget dåligt väder, bara dåliga kläder")
@@ -197,25 +168,29 @@ The agent has a Swedish persona with:
 ## Phase Status
 
 ### Phase 1: Weather Data Tools — done
+
 - [x] SMHI weather history and forecasts
 - [x] Trafikverket road weather (optional key)
 
 ### Phase 2: Reasoning & Persona — done
+
 - [x] Structured `AssessmentResponse` + `POST /assess`
 - [x] Production guardrails
-- [x] Humour / Swedish-saying judge evals
+- [x] Safety judge checks whether humour weakens warnings
 
 ### Phase 3: RAG Knowledge Base — done
+
 - [x] PostgreSQL + pgvector
 - [x] Document ingest, chunking, Gemini embeddings
-- [x] `retrieveKnowledgeBase` agent tool + RAG evals
+- [x] `retrieveKnowledgeBase` agent tool
 - [ ] Additional offline fixtures (NTF, Trafikverket, Seniorval)
 
 ### Phase 4: Production — footholds done
-- [x] CI workflow with eval gate (`npm run verify:ci`)
+
+- [x] Offline CI (`npm run verify:ci`) and a separate manual live-evals job on `main`
 - [x] OpenTelemetry foothold
 - [x] Dockerfile + compose app health
-- [ ] CI live Gemini judges (needs `GOOGLE_API_KEY` secret)
+- [ ] Configure and verify the live job with the `GOOGLE_API_KEY` secret
 - [ ] Cloud deploy (see [docs/deploy-readiness.md](docs/deploy-readiness.md))
 - [ ] OTel against a real collector
 
@@ -226,10 +201,3 @@ This is a learning project. Feedback welcome!
 ## License
 
 ISC
-
----
-
-**Status**: Phases 0–4 local implementation complete on `main` @ `760e3f5`  
-**Tests**: 278 passed, 2 skipped (opt-in live/docker)  
-**Evals**: 31/31  
-**Remaining**: ops gates (CI secrets, deploy) and optional polish

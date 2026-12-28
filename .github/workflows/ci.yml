@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, orch/integration]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -15,7 +16,6 @@ jobs:
     timeout-minutes: 15
     env:
       NODE_ENV: test
-      GOOGLE_API_KEY: ci-placeholder-not-used-in-unit-tests
     steps:
       - uses: actions/checkout@v4
 
@@ -27,5 +27,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Org-ready verify (tests, evals, declare-deps, build)
+      - name: Offline tests, dependency checks and build
         run: npm run verify:ci
+
+  live-evals:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Mastra live assessments and judges
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+        run: npm run evals

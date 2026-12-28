@@ -56,19 +56,30 @@ type SmhiDataResponse = {
   value?: SmhiValue[];
 };
 
-/**
- * Station selection strategy (v1):
- * 1. Load the active-station catalogue for air temperature (parameter 1).
- * 2. Pick the nearest active station by haversine distance → `stationId`.
- * 3. Request parameters 1 / 7 / 4 from that same station for a consistent series.
- *    Missing optional series (e.g. wind 404 on that station) are skipped;
- *    a failed/empty required air-temp series fails the call.
- * 4. Filter merged timestamps to `hoursBack` relative to `Date.now()`
- *    (inclusive lower bound).
- *
- * Follow-up: some stations lack wind or precip; a later revision may pick the
- * nearest station *per parameter* and document cross-station merge caveats.
- */
+const HOUR_MS = 3_600_000;
+const MAX_PRECIPITATION_PROXY_KM = 50;
+
+// The tool emits sorted, unique timestamps. Skip wind-only rows, but never
+// fill a missing hour or missing precipitation with a forecast or a zero.
+function observedDay(observations: WeatherObservation[]): WeatherHistoryOutput['observed24h'] {
+  const day = observations.filter(row => row.airTemp != null).slice(-24);
+  if (day.length !== 24) return;
+  const start = Date.parse(day[0].time);
+  const temperatures: number[] = [];
+  let total = 0;
+  for (const [i, row] of day.entries()) {
+    if (Date.parse(row.time) !== start + i * HOUR_MS || row.precipitation == null) return;
+    temperatures.push(row.airTemp!);
+    total += row.precipitation;
+  }
+  return {
+    observationTime: day[23].time,
+    currentTemp: temperatures[23],
+    tempRange24h: { min: Math.min(...temperatures), max: Math.max(...temperatures) },
+    precipitation24h: Number(total.toFixed(6)),
+  };
+}
+
 @Injectable()
 export class WeatherHistoryTool {
   constructor(@Optional() @Inject(TRACER) private readonly tracer?: Tracer) {}
@@ -83,44 +94,72 @@ export class WeatherHistoryTool {
       validated.lon,
     );
 
-    const [tempSeries, precipSeries, windSeries] = await Promise.all([
+    const cutoffMs = Date.now() - validated.hoursBack * HOUR_MS;
+    const [tempSeries, precipitation, windSeries] = await Promise.all([
       this.fetchSeries(SMHI_PARAMETERS.airTemp, station.id, period, {
-        required: true,
+        required: true, cutoffMs,
       }),
-      this.fetchSeries(SMHI_PARAMETERS.precipitation, station.id, period, {
-        required: false,
-      }),
+      this.fetchPrecipitation(station.id, validated, period, cutoffMs),
       this.fetchSeries(SMHI_PARAMETERS.windSpeed, station.id, period, {
-        required: false,
+        required: false, cutoffMs,
       }),
     ]);
 
-    const cutoffMs = Date.now() - validated.hoursBack * 60 * 60 * 1000;
     const observations = this.mergeObservations(
       tempSeries,
-      precipSeries,
+      precipitation.series,
       windSeries,
-      cutoffMs,
     );
 
-    if (observations.length === 0) {
+    if (!tempSeries.size) {
       throw new Error(
         `No observations within the last ${validated.hoursBack}h for SMHI station ${station.id}`,
       );
     }
 
     return weatherHistoryOutputSchema.parse({
+      observed24h: observedDay(observations),
+      precipitationProxy: precipitation.proxy,
       observations,
       stationId: station.id,
       attribution: SMHI_ATTRIBUTION,
     });
   }
 
+  // Prefer a single station. If it has no precipitation series, use one
+  // explicitly identified nearby gauge, never a mixture of the two series.
+  private async fetchPrecipitation(
+    stationId: string,
+    { lat, lon }: WeatherHistoryInput,
+    period: 'latest-day' | 'latest-months',
+    cutoffMs: number,
+  ): Promise<{ series: Map<number, number>; proxy?: WeatherHistoryOutput['precipitationProxy'] }> {
+    const parameter = SMHI_PARAMETERS.precipitation;
+    const options = { required: false, cutoffMs };
+    const local = await this.fetchSeries(parameter, stationId, period, options);
+    if (local.size) return { series: local };
+
+    const gauge = await this.findNearestActiveStation(parameter, lat, lon).catch(() => undefined);
+    if (!gauge || gauge.id === stationId || gauge.distanceKm > MAX_PRECIPITATION_PROXY_KM) {
+      return { series: local };
+    }
+    const series = await this.fetchSeries(parameter, gauge.id, period, options);
+    if (!series.size) return { series };
+    return {
+      series,
+      proxy: {
+        stationId: gauge.id,
+        name: gauge.name,
+        distanceKm: Number(gauge.distanceKm.toFixed(1)),
+      },
+    };
+  }
+
   private async findNearestActiveStation(
     parameter: number,
     lat: number,
     lon: number,
-  ): Promise<{ id: string; name?: string }> {
+  ): Promise<{ id: string; name?: string; distanceKm: number }> {
     const catalogue = await this.fetchJson<{ station?: SmhiStation[] }>(
       `${METOBS_BASE}/parameter/${parameter}.json`,
       `station catalogue for parameter ${parameter}`,
@@ -157,14 +196,14 @@ export class WeatherHistoryTool {
       }
     }
 
-    return { id: String(best.id ?? best.key), name: best.name };
+    return { id: String(best.id ?? best.key), name: best.name, distanceKm: bestDistance };
   }
 
   private async fetchSeries(
     parameter: number,
     stationId: string,
     period: 'latest-day' | 'latest-months',
-    options: { required: boolean },
+    options: { required: boolean; cutoffMs: number },
   ): Promise<Map<number, number>> {
     const url = `${METOBS_BASE}/parameter/${parameter}/station/${stationId}/period/${period}/data.json`;
     try {
@@ -176,7 +215,7 @@ export class WeatherHistoryTool {
       const series = new Map<number, number>();
       for (const row of data.value ?? []) {
         const numeric = Number(row.value);
-        if (!Number.isFinite(numeric) || !Number.isFinite(row.date)) {
+        if (!Number.isFinite(numeric) || !Number.isFinite(row.date) || row.date < options.cutoffMs) {
           continue;
         }
         series.set(row.date, numeric);
@@ -194,7 +233,6 @@ export class WeatherHistoryTool {
     airTemp: Map<number, number>,
     precipitation: Map<number, number>,
     windSpeed: Map<number, number>,
-    cutoffMs: number,
   ): WeatherObservation[] {
     const timestamps = [
       ...new Set<number>([
@@ -204,9 +242,7 @@ export class WeatherHistoryTool {
       ]),
     ];
 
-    const sorted = timestamps
-      .filter((t) => t >= cutoffMs)
-      .sort((a, b) => a - b);
+    const sorted = timestamps.sort((a, b) => a - b);
 
     return sorted.map((timeMs) => {
       const observation: WeatherObservation = {

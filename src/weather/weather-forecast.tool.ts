@@ -87,7 +87,10 @@ export class WeatherForecastTool {
 
   async execute(input: WeatherForecastInput): Promise<WeatherForecastOutput> {
     const validated = weatherForecastInputSchema.parse(input);
-    const url = `${METFCST_BASE}/geotype/point/lon/${validated.lon}/lat/${validated.lat}/data.json`;
+    // SNOW1gv1 rejects points with more than six decimal places (HTTP 404).
+    const lon = Number(validated.lon.toFixed(6));
+    const lat = Number(validated.lat.toFixed(6));
+    const url = `${METFCST_BASE}/geotype/point/lon/${lon}/lat/${lat}/data.json`;
     const payload = await this.fetchJson<SmhiForecastResponse>(
       url,
       'point forecast',
@@ -159,12 +162,19 @@ export class WeatherForecastTool {
 
   private async fetchJson<T>(url: string, label: string): Promise<T> {
     let response: Response;
+    const request = () => tracedFetch(url, undefined, {
+      tracer: this.tracer,
+      tool: 'fetchWeatherForecast',
+      label,
+    });
     try {
-      response = await tracedFetch(url, undefined, {
-        tracer: this.tracer,
-        tool: 'fetchWeatherForecast',
-        label,
-      });
+      response = await request();
+      // Retry a transient outage once. Don't retry early if SMHI requested a longer pause.
+      if (response.status === 503 && !response.headers?.has('retry-after')) {
+        await response.body?.cancel();
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        response = await request();
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(

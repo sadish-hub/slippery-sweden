@@ -381,6 +381,8 @@ describe('AgentService', () => {
       expect(generateSpy).toHaveBeenCalledWith(
         expect.stringContaining('Stockholm'),
         expect.objectContaining({
+          // Five sequential tool calls still need a final generation step.
+          maxSteps: 6,
           structuredOutput: expect.objectContaining({
             schema: expect.anything(),
           }),
@@ -822,9 +824,8 @@ describe('AgentService', () => {
       const result = await agentService.assess('Stockholm');
 
       expect(result.assessment.confidence).toBe('low');
-      expect(result.assessment.reasoning).toMatch(
-        /uncertain|unavailable|refus|without data|overconfident/i,
-      );
+      expect(result.assessment.reasoning).toContain('Refused overconfident ice advice');
+      expect(result.assessment.reasoning).toContain('Uncertainty:');
       expect(result.assessment.riskLevel).toBe('high');
       expect(result.advice.footwear).toMatch(/ice cleats/i);
     });

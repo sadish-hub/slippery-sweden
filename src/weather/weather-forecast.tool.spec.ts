@@ -56,6 +56,14 @@ describe('WeatherForecastTool', () => {
   });
 
   describe('execute', () => {
+    it('limits Nominatim coordinates to the six decimals SMHI accepts', async () => {
+      mockHappyPathFetch();
+      await tool.execute({ lat: 59.3251172, lon: 18.0710938 });
+      expect(String(vi.mocked(global.fetch).mock.calls[0]?.[0])).toContain(
+        '/lon/18.071094/lat/59.325117/data.json',
+      );
+    });
+
     it('requests the SMHI SNOW1gv1 point forecast endpoint', async () => {
       mockHappyPathFetch();
 
@@ -138,6 +146,26 @@ describe('WeatherForecastTool', () => {
   });
 
   describe('error handling', () => {
+    it('recovers from one temporary 503 without repeating the agent tool call', async () => {
+      global.fetch = vi.fn()
+        .mockResolvedValueOnce(jsonResponse({}, false, 503))
+        .mockResolvedValueOnce(jsonResponse(forecastPoint));
+      const result = tool.execute({ lat: 67.85, lon: 20.31 });
+      await vi.runAllTimersAsync();
+      expect((await result).hours).toHaveLength(6);
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('surfaces a persistent 503 after one retry and never retries a 404', async () => {
+      for (const status of [503, 404]) {
+        global.fetch = vi.fn().mockResolvedValue(jsonResponse({}, false, status));
+        const failure = expect(tool.execute({ lat: 67.85, lon: 20.31 })).rejects.toThrow(String(status));
+        await vi.runAllTimersAsync();
+        await failure;
+        expect(global.fetch).toHaveBeenCalledTimes(status === 503 ? 2 : 1);
+      }
+    });
+
     it('throws when SMHI forecast request fails', async () => {
       global.fetch = vi.fn().mockResolvedValue(
         jsonResponse({}, false, 500),

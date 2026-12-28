@@ -19,6 +19,17 @@ export const weatherObservationSchema = z.object({
 export const weatherHistoryOutputSchema = z.object({
   observations: z.array(weatherObservationSchema).min(1),
   stationId: z.string().min(1).optional(),
+  observed24h: z.object({
+    observationTime: z.string().min(1),
+    currentTemp: z.number(),
+    tempRange24h: z.object({ min: z.number(), max: z.number() }),
+    precipitation24h: z.number(),
+  }).optional(),
+  precipitationProxy: z.object({
+    stationId: z.string().min(1),
+    name: z.string().optional(),
+    distanceKm: z.number().nonnegative(),
+  }).optional(),
   attribution: z.string().min(1),
 });
 

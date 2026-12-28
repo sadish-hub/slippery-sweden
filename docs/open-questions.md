@@ -388,16 +388,16 @@ const assessmentSchema = z.object({
 **Approach**:
 - Unit tests: mock all external API calls
 - Integration tests: tag with `@slow`, hit real APIs
-- Evals: use mocked API responses (pre-recorded)
+- Evals: run the real agent, tools and judges on demand
 
 **Pros**:
 - Fast, deterministic unit tests
 - Integration tests catch API contract changes
-- Evals are reproducible
+- Evals expose failures in live agent behavior and integrations
 
 **Cons**:
 - Need to maintain mock fixtures
-- Integration tests require network, may be flaky
+- Live runs depend on external services, incur model costs and vary with weather
 
 #### B. Always Mock
 **Pros**: Fastest, no flakiness
@@ -409,7 +409,7 @@ const assessmentSchema = z.object({
 
 ### Recommendation
 
-**Option A: Mocks for units, live for integration, mocks for evals.**
+**Mocks for unit tests, live integrations and [live Mastra evals](./evals.md).**
 
 **Implementation**:
 ```typescript
@@ -828,7 +828,7 @@ Which additional sources (if any) should be ingested into the knowledge base?
 | 5b | SMHI metobs station selection (history) | **v1: nearest active station by air-temp catalogue (param 1); same station for precip/wind; optional series may be sparse** — see `WeatherHistoryTool` comment; revisit per-parameter nearest if coverage gaps hurt evals | P1 | Phase 1 |
 | 6 | Guardrail Scope | **Minimal (3 rules)** | P0 | Phase 2 |
 | 7 | Structured Output | **Yes (Zod schema)** | P1 | Phase 1 |
-| 8 | Testing Strategy | **Mocks for units, live for integration, mocks for evals** | P1 | Phase 0 |
+| 8 | Testing Strategy | **Mocks for units, live for integration and evals** | P1 | Phase 0 |
 | 9 | Error Handling | **Retry + graceful degradation** | P2 | Phase 1 |
 | 10 | Commit Approval | **Show diff + message before each commit** | P2 | Phase 1 |
 | 11 | Humour & Swedish Sayings | **One quip always; Swedish ~20-30% contextual; translation context-dependent** | P1 | Phase 2 |

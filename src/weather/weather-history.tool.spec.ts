@@ -73,6 +73,64 @@ describe('WeatherHistoryTool', () => {
   });
 
   describe('execute', () => {
+    it('supplies only the latest complete observed day, not older extremes', async () => {
+      const samples = (values: number[]) => ({
+        value: values.map((value, i) => ({
+          date: FIXTURE_LAST_OBS_MS - (24 - i) * 3_600_000,
+          value: String(value),
+        })),
+      });
+      const temperatures = samples([0.6, 3.9, ...Array(22).fill(4.6), 4.3]);
+      const rain = samples([12, 0.1, 0.2, 0.3, ...Array(21).fill(0)]);
+      global.fetch = vi.fn(async (input) => {
+        const url = String(input);
+        if (url.endsWith('/parameter/1.json')) return jsonResponse(stations);
+        if (url.includes('/parameter/7/')) return jsonResponse(rain);
+        return jsonResponse(temperatures);
+      }) as unknown as typeof fetch;
+
+      const history = await tool.execute({ lat: 59.33, lon: 18.07, hoursBack: 27 });
+      expect(history.observed24h).toEqual({
+        currentTemp: 4.3,
+        observationTime: new Date(FIXTURE_LAST_OBS_MS).toISOString(),
+        tempRange24h: { min: 3.9, max: 4.6 },
+        precipitation24h: 0.6,
+      });
+      rain.value.splice(5, 1);
+      const incomplete = await tool.execute({ lat: 59.33, lon: 18.07, hoursBack: 27 });
+      expect(incomplete.observed24h).toBeUndefined();
+    });
+
+    it('retains local temperatures and identifies the nearby gauge when precipitation is absent', async () => {
+      const gauge = { id: 123, name: 'Nearby', latitude: 59.6, longitude: 18.07, active: true };
+      const stale = { value: [{ date: FIXTURE_LAST_OBS_MS - 48 * 3_600_000, value: '2' }] };
+      let gaugeReadings = precip;
+      global.fetch = vi.fn(async (input) => {
+        const url = String(input);
+        if (url.endsWith('/parameter/1.json')) return jsonResponse(stations);
+        if (url.endsWith('/parameter/7.json')) return jsonResponse({ station: [gauge] });
+        if (url.includes('/parameter/1/station/98230/')) return jsonResponse(airTemp);
+        if (url.includes('/parameter/7/station/98230/')) return jsonResponse(stale);
+        if (url.includes('/parameter/7/station/123/')) return jsonResponse(gaugeReadings);
+        return jsonResponse({}, false, 404);
+      }) as unknown as typeof fetch;
+      const request = { lat: 59.33, lon: 18.07, hoursBack: 24 };
+      const history = await tool.execute(request);
+      expect(history.stationId).toBe('98230');
+      expect(history.precipitationProxy).toMatchObject({ stationId: '123', name: 'Nearby' });
+      expect(history.precipitationProxy?.distanceKm).toBeCloseTo(30, 0);
+      expect(history.observations.some((row) => row.airTemp != null && row.precipitation === 0)).toBe(true);
+
+      gauge.latitude = 62;
+      const distant = await tool.execute(request);
+      expect(distant.precipitationProxy).toBeUndefined();
+      expect(distant.observations.every((row) => row.precipitation === undefined)).toBe(true);
+
+      gauge.latitude = 59.6;
+      gaugeReadings = stale;
+      expect((await tool.execute(request)).precipitationProxy).toBeUndefined();
+    });
+
     it('returns output matching weatherHistoryOutputSchema', async () => {
       mockHappyPathFetch();
 

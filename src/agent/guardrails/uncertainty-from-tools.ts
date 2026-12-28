@@ -1,3 +1,4 @@
+import { weatherHistoryOutputSchema } from '../../common/schemas';
 import { isToolErrorEnvelope } from './tool-error-envelope';
 import type { UncertaintyFlags } from './flag-uncertainty';
 
@@ -7,7 +8,7 @@ type ToolResultLike = {
 };
 
 type PayloadWithToolResults = {
-  toolResults?: ToolResultLike[];
+  toolResults?: (ToolResultLike & { payload?: ToolResultLike })[];
   toolCalls?: unknown;
 };
 
@@ -28,7 +29,16 @@ export function uncertaintyFlagsFromToolResults(
   }
 
   const flags: UncertaintyFlags = {};
-  for (const entry of toolResults) {
+  for (const chunk of toolResults) {
+    const entry = chunk?.payload ?? chunk;
+    if (entry?.toolName === 'fetchWeatherHistory') {
+      const history = weatherHistoryOutputSchema.safeParse(entry.result);
+      if (history.success) {
+        const { observed24h, precipitationProxy } = history.data;
+        if (!observed24h) flags.missingDataFields = ['complete 24-hour weather history'];
+        if (precipitationProxy) flags.precipitationProxy = precipitationProxy;
+      }
+    }
     if (!isToolErrorEnvelope(entry?.result)) {
       continue;
     }

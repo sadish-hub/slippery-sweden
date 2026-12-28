@@ -174,10 +174,11 @@ The agent has access to the following tools:
 #### 2. `fetchWeatherHistory`
 - **Purpose**: Get recent weather observations (past 24-48 hours)
 - **Input**: `{ lat: number, lon: number, hoursBack: number }`
-- **Output**: Time-series of temperature, precipitation, wind
+- **Output**: Hourly observations and, when complete, `observed24h` (current temperature, timestamp, min/max and total precipitation). The agent requests 27 hours to allow for reporting delays. The last 24 hourly observations ending at the latest measured temperature define the summary; forecasts never contribute.
+- **Station selection**: Keep the nearest active temperature station. If it has no hourly precipitation in the requested window, use a single active precipitation gauge within 50 km of the requested location, if available. `precipitationProxy` identifies its station and distance. The assessment discloses the proxy and sets confidence to low. Incomplete history also forces low confidence.
 - **Data Source**: SMHI Meteorological Observations API
-  - Endpoint: `https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/{parameter}/station/{station}/period/latest-day/data.json`
-  - Parameters: 1=air temp, 5=precipitation, 4=wind speed
+  - Endpoint: `https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/{parameter}/station/{station}/period/{period}/data.json` (`latest-day` up to 24 hours, otherwise `latest-months`)
+  - Parameters: 1=air temp, 7=hourly precipitation, 4=wind speed
   - License: CC BY 4.0 SE (attribution required)
   - Ref: [SMHI Open Data docs](https://opendata.smhi.se/apidocs/metobs)
 
@@ -186,9 +187,8 @@ The agent has access to the following tools:
 - **Input**: `{ lat: number, lon: number }`
 - **Output**: Hourly forecast with temp, precipitation, conditions
 - **Data Source**: SMHI Meteorological Forecast API
-  - Endpoint: `https://opendata-download-metfcst.smhi.se/api/category/pmp3g/version/2/geotype/point/lon/{lon}/lat/{lat}/data.json`
-  - Note: PMP3gv2 is being replaced by SNOW1gv1; legacy endpoint deprecated March 31, 2026
-  - Recommendation: Use SNOW1gv1 endpoint for forward compatibility
+  - Endpoint: `https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/{lon}/lat/{lat}/data.json`
+  - Retry a 503 once after one second if no `Retry-After` header is present. Persistent errors remain tool failures.
   - License: CC BY 4.0 SE
   - Ref: [SMHI forecast docs](https://opendata.smhi.se/apidocs/metfcst)
 
@@ -434,27 +434,26 @@ src/
       app.config.ts             # Env var config
       secrets.config.ts         # API keys management
   
-  evals/
-    evals.module.ts
-    evals.service.ts            # Eval runner
-    datasets/
-      hand-labeled.json         # Hand-crafted scenarios
-      historical.json           # Real-world cases
-    scorers/
-      llm-judge.scorer.ts       # LLM grading
-      guardrail-pass.scorer.ts  # Check guardrails fired correctly
+  mastra/
+    assessment.eval.ts          # Live evaluation flow and CLI
+    run-assessment.ts           # Single agent run and captured tool results
+    eval.config.ts              # Cities, pacing and score thresholds
+    checks/                     # Tool gates and call order
+    scorers/                    # Weather evidence, safety and faithfulness
+    reporters/                  # Redacted console output
+    tests/                      # Offline scoring rules
 ```
 
 ---
 
-## Evaluation Harness
+## Live evaluations
 
 See [evals.md](./evals.md) for full evaluation strategy. Key points:
 
-- **Dataset sources**: Hand-labeled tricky scenarios, historical cases with Trafikverket ground truth, LLM-as-judge for fuzzy qualities
-- **Metrics**: Tool-call trajectory accuracy, factual correctness, advice safety, reasoning clarity
-- **CI Integration**: Eval suite runs on every PR; regressions block merge
-- **Guardrail testing**: Eval dataset includes cases where guardrails should fire
+- **Inputs**: Stockholm and Kiruna with current Nominatim and SMHI results, not historical labels.
+- **Metrics**: Tool order and errors, weather evidence, safety and faithfulness of the guarded assessment.
+- **CI**: Live evaluations run on manual dispatch on `main`. PR checks are offline.
+- **Limits**: Live weather does not guarantee coverage of specific hazards or guardrail triggers. The success criteria below are goals, not measured results.
 
 ---
 

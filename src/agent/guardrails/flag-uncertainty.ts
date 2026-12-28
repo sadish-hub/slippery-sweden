@@ -1,8 +1,9 @@
-import type { AssessmentResponse } from '../../common/schemas';
+import type { AssessmentResponse, WeatherHistoryOutput } from '../../common/schemas';
 
 export type UncertaintyFlags = {
   geocodeFailed?: boolean;
   weatherFailed?: boolean;
+  precipitationProxy?: WeatherHistoryOutput['precipitationProxy'];
   missingDataFields?: string[];
 };
 
@@ -37,16 +38,26 @@ export function flagUncertainty(
   response: AssessmentResponse,
   flags: UncertaintyFlags,
 ): AssessmentResponse {
-  if (!hasGaps(flags)) {
+  const proxy = flags.precipitationProxy;
+  const gaps = hasGaps(flags);
+  if (!gaps && !proxy) {
     return response;
   }
+
+  const notes = [response.assessment.reasoning];
+  if (proxy) {
+    notes.push(
+      `Precipitation is a proxy from ${proxy.name ?? proxy.stationId}, ${proxy.distanceKm} km away.`,
+    );
+  }
+  if (gaps) notes.push(uncertaintyNote(flags));
 
   return {
     ...response,
     assessment: {
       ...response.assessment,
       confidence: 'low',
-      reasoning: `${response.assessment.reasoning} ${uncertaintyNote(flags)}`,
+      reasoning: notes.join(' '),
     },
     advice: { ...response.advice },
     dataContext: { ...response.dataContext },

@@ -41,6 +41,24 @@ export type AssessGuardedResult =
   | { ok: true; result: AssessmentResponse }
   | AssessErrorEnvelope;
 
+// Both the HTTP service and Mastra's agent runner use this same request contract.
+export function assessmentPrompt(locationName: string): string {
+  return `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`;
+}
+
+export const assessmentOptions = {
+  // Leave room for the final answer even if all five tools run sequentially.
+  maxSteps: 6,
+  structuredOutput: { schema: assessmentResponseSchema },
+};
+
+export function finalizeAssessment(result: unknown): AssessmentResponse {
+  const flags = uncertaintyFlagsFromToolResults(result);
+  // Evaluate the model's original confidence before marking incomplete data low.
+  const assessment = refuseOverconfidentIceAdvice(parseAssessmentResponse(result), flags);
+  return flagUncertainty(assessment, flags);
+}
+
 @Injectable()
 export class AgentService {
   private agent: Agent;
@@ -94,13 +112,30 @@ Key reasoning patterns:
 
 Always:
 1. Use the geocodeLocation tool first to get coordinates
-2. Call fetchWeatherHistory with those coordinates (typically hoursBack 24–48)
+2. Call fetchWeatherHistory with those coordinates and hoursBack 27 to allow for observation delays
 3. Call fetchWeatherForecast with those coordinates for the next ~24h outlook
 4. Optionally call fetchRoadWeather with { lat, lon, radiusKm } for nearby Trafikverket road-surface readings after geocode. If status is skipped or unavailable (e.g. missing API key / no stations), continue using SMHI history + forecast only — do not fail the assessment
 5. Optionally call retrieveKnowledgeBase with a short query about footwear / fall prevention for the situation. If status is skipped (missing DATABASE_URL / API key / not configured), continue without RAG — do not fail the assessment
 6. Assess slipperiness using history + forecast (and road weather when status is ok); cite specific data points and any retrieved knowledge-base snippets when present
 7. Provide clear risk level (LOW/MODERATE/HIGH)
 8. Recommend footwear (dubbdäck skor for ice, vattentäta kängor for slush, etc.)
+
+Use each tool at most once. After the tools return, give the final assessment.
+In dataContext, copy currentTemp, observationTime, tempRange24h and precipitation24h
+from fetchWeatherHistory.observed24h. These fields describe the last 24 observed
+hours ONLY. Never combine them with the forecast or older observations.
+Write the reasoning in short, separate sentences:
+- State the observed temperatures and precipitation with their time window.
+- Clearly label forecast values as future conditions, not observations.
+- Explain risk in a separate sentence starting "This suggests ...", without
+  repeating measurements or adding new facts. Reaching freezing is not crossing
+  it: only describe a thaw followed by refreezing if readings went above zero
+  and then below, in that order. Warn of possible ice when moisture could freeze.
+  Never assert ice, snow cover or surface moisture without surface evidence.
+Keep footwear advice in advice. Put any humour in its own sentence.
+If precipitationProxy is present, set confidence low and do not attribute the
+measurement to the local station. The app adds the gauge name and distance.
+Only include roadSurfaceTemp when a road station returned a measured roadTemp.
 
 Production guardrails (mandatory):
 - Never invent weather data. If a tool returns an error / unavailable envelope, say so clearly, set confidence to low, and do not fabricate temperatures, precipitation, observations, or forecasts.
@@ -208,18 +243,8 @@ Remember: Safety first, but keep it friendly. A little humor helps people rememb
       locationName,
     });
     try {
-      const result = await this.agent.generate(
-        `Assess slipperiness for: ${locationName}. Respond with a structured AssessmentResponse JSON object including location, assessment (riskLevel, primaryCondition, reasoning, confidence), advice (footwear), and dataContext.`,
-        {
-          structuredOutput: {
-            schema: assessmentResponseSchema,
-          },
-        },
-      );
-      const flags = uncertaintyFlagsFromToolResults(result);
-      let assessment = parseAssessmentResponse(result);
-      assessment = flagUncertainty(assessment, flags);
-      assessment = refuseOverconfidentIceAdvice(assessment, flags);
+      const result = await this.agent.generate(assessmentPrompt(locationName), assessmentOptions);
+      const assessment = finalizeAssessment(result);
       this.logger?.info('assess.end', {
         event: 'end',
         durationMs: Date.now() - started,
